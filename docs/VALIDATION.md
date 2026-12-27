@@ -60,16 +60,53 @@ The December 26, 2026 records below came from individual Saaras v4 exports with 
 
 The earlier Hindi sweep never exceeded its 25% limit. It used a different clip from S1. Multiple conditions on one clip share the utterance and speaker. Equal rates can mask different edits.
 
-## IndicVoices human speech protocol
+## IndicVoices human speech evaluation
 
-**Planned study, no measured results yet.** [AI4Bharat IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices) (Javed et al., 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) lists audio, duration, speaker IDs and transcript fields for all five languages. Hugging Face requires users to accept access conditions before downloading the files. The 149,207-pair evaluator baseline below contains no audio.
+On December 27, 2026, VoiceBench evaluated **100 human recordings from 100 distinct speaker IDs** with Saaras v4. Each language contributed 20 clips. All 100 requests returned HTTP 200, the requested language code and a nonempty, scorable transcript. There were no failed Sarvam requests or retries. This study is separate from the 149,207 text pairs in the evaluator baseline.
 
-1. Pin dataset revision `c96f9088f138cf89d419da7e8e643e1f05c00a87`. Use the `valid` split in filename and row order. Target 20 clips each for Hindi, Marathi, Tamil, Telugu and Bengali. Use the supplied `text` reference and record missing references, duplicates, decode failures and clips outside 0.1–30 seconds.
-2. Within each language, rank rows by the SHA-256 digest of `20261227:language:row` in UTF-8, using the lowercase configuration name and zero-based split row. Take one eligible clip per known speaker before filling any gaps in rank order. Freeze the selection before inference.
-3. Run the first clip per language as a five-clip pilot included in the 100. Use Saaras v4 in `transcribe` mode with explicit language codes (`hi-IN`, `mr-IN`, `ta-IN`, `te-IN`, `bn-IN`), mono 16 kHz WAV and no hints or retries. Keep failed attempts in the log without replacing them.
-4. Apply VoiceBench strict WER, code-point CER and normalized WER. Pool edit counts and reference lengths per language and overall. Record unscored rows, latency and spending separately. Keep transcripts and recordings private. Report the first exact match and first discrepancy in sample order where available.
+| Language | Audio (s) | Strict WER | Strict CER | Normalized WER | Median / p95 latency (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hindi | 113.97 | 32.27% | 13.69% | 18.21% | 0.576 / 1.623 |
+| Marathi | 157.17 | 25.75% | 8.38% | 12.57% | 0.692 / 2.176 |
+| Tamil | 96.23 | 48.42% | 13.43% | 32.58% | 0.623 / 1.844 |
+| Telugu | 101.22 | 40.12% | 12.16% | 26.54% | 0.624 / 1.580 |
+| Bengali | 106.54 | 28.39% | 9.16% | 10.17% | 0.600 / 0.975 |
+| **Overall** | **575.13** | **33.65%** | **11.23%** | **18.80%** | **0.616 / 1.721** |
 
-The split identifies the source of the recordings. Saaras training overlap is unknown.
+Rates pool edits and reference lengths. The totals were 426 word edits over 1,266 words, 847 character edits over 7,541 Unicode code points and 238 normalized word edits over 1,266 normalized words. A separate dynamic programming check reproduced the edit counts on all 100 pairs. **40 clips matched after normalization. None matched word for word under strict scoring.**
+
+### What changed in the transcripts
+
+These examples are the first three pilot rows in the predetermined order. Each illustrates a different scoring outcome.
+
+- **Hindi, row 2894.** A final danda after `है` changed one of two words under strict scoring. Normalized WER was zero.
+- **Marathi, row 870.** Seven strict edits fell to one after normalization. The spoken word `दोन` and the digit `2` represent the same number but still count as different words.
+- **Tamil, row 1153.** Seven edits remained across twelve normalized words, including an insertion of `பண்ணுறாங்க` relative to the reference. This is an alignment discrepancy. Attribution would require listening and bilingual review.
+
+Tamil had 11 normalized matches yet the highest pooled normalized WER in this sample. Five of those matches were single-word references. Longer clips contribute more words to the pooled score. With 20 recordings per language, these results describe the sample and cannot establish a general language ranking.
+
+### Sampling and reproduction
+
+Data from [AI4Bharat IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices), [Javed et al., 2024](https://arxiv.org/abs/2403.01926), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hugging Face requires acceptance of the dataset access conditions. Overlap with Saaras training data is unknown.
+
+1. Use revision `c96f9088f138cf89d419da7e8e643e1f05c00a87`, split `valid`, the supplied `text` field and zero-based split indices. Within each language, sort by ascending SHA-256 digest of the UTF-8 string `20261227:language:row` using the lowercase English language name and decimal index.
+2. Take the first 20 eligible distinct speaker IDs per language. Three candidates were deferred by the speaker rule (Hindi 1325, Marathi 383, Telugu 227). No missing references, duplicate audio, invalid decodes or duration exclusions occurred among the selected candidates. Temporary Hugging Face throttling delayed retrieval without changing the ranks.
+3. Stream the selected FLAC files, verify the revision and convert with [VoiceBench audio processing](../backend/audio.py) to mono 16 kHz PCM WAV. Clips ranged from 0.303 to 25.409 seconds. Freeze all hashes and references before inference.
+4. Send one clip per language as a pilot in table order, then the remaining 95 in round-robin order. Use `saaras:v4`, `transcribe`, explicit codes `hi-IN`, `mr-IN`, `ta-IN`, `te-IN`, `bn-IN`, no hints and no retries. The five pilot responses are included once.
+5. Apply [VoiceBench scoring](../backend/metrics.py) to the originals and separately to both normalized strings with default digit and punctuation rules. Latency measures elapsed time around each HTTP request including network time, excluding decoding and pauses. The p95 uses nearest rank.
+
+<details>
+<summary>Selected validation rows in request order within each language</summary>
+
+- **Hindi** 2894, 3652, 2294, 4653, 2257, 2702, 1346, 3011, 1025, 2921, 2497, 4799, 4211, 4334, 2398, 5275, 5041, 1510, 864, 2111
+- **Marathi** 870, 330, 616, 419, 3399, 377, 2576, 3327, 3657, 1740, 352, 171, 2466, 1652, 1059, 932, 1521, 3564, 3579, 1951
+- **Tamil** 1153, 5008, 3960, 397, 1086, 3566, 5073, 3321, 3702, 3210, 3448, 2360, 4098, 5222, 281, 583, 2823, 1540, 4891, 1308
+- **Telugu** 470, 827, 569, 2098, 1294, 2595, 1944, 2216, 2526, 2958, 1824, 201, 3, 2818, 709, 1975, 1801, 1077, 2056, 1415
+- **Bengali** 2689, 949, 2043, 3904, 3683, 683, 2330, 2151, 1578, 3262, 3858, 407, 3245, 1481, 32, 2270, 2111, 3031, 3583, 591
+
+</details>
+
+**Cost and evidence.** At the [pay-as-you-go rate](https://www.sarvam.ai/api-pricing) of ₹0.49/minute, 575.1335625 seconds imply **₹4.70** before tax. [Sarvam bills per second](https://docs.sarvam.ai/api/getting-started/pricing). Rounding each clip up to a whole second gives 628 seconds and an estimated **₹5.13**. The separate local evaluation reserved ₹8.03 against a ₹32 cap including safety margins. The responses contained no charge field and no billing statement was available. Actual billed expenditure remains unverified. Recordings, full references, hypotheses, request IDs, per-clip timings and checksums are retained privately outside Git.
 
 ## Evaluator baseline
 
