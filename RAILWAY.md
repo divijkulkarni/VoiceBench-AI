@@ -1,6 +1,6 @@
 # Public VoiceBench AI V11 hackathon deployment
 
-[Open the demo](https://voicebench-production-a387dab8.up.railway.app/). No presenter login is required. The old /live address redirects to the home page. Use Explore Demo or Findings Lab to browse saved examples without making provider requests.
+[Open the demo](https://voicebench-production-a387dab8.up.railway.app/). No sign-in is required. Use Explore Demo or Findings Lab to browse saved examples without making provider requests.
 
 Live access runs through **30 December 2026 at 11:59 PM IST**, including the final minute. The server refuses new provider attempts starting at 18:30 UTC on 30 December. A call already in flight may finish. The saved examples remain available while hosting is available.
 
@@ -45,8 +45,10 @@ An optional JSON manifest argument to railpack.py verifies every release blob ag
 
 ## Operator notes
 
-Use the existing production service and its original /data volume. The Railway infrastructure file leaves variables unmanaged. Keep a single replica and never apply a plan that deletes or detaches the ledger. Configure SARVAM_API_KEY privately. Set RAILWAY_RUN_UID=0 for volume ownership. The process drops privileges to UID 10001 before accepting requests. Railway supplies PORT and RAILWAY_PUBLIC_DOMAIN. Both VB_LIVE and VB_PUBLIC must equal 1. The previous presenter password has no role and should never be placed in the bundle.
+Use the existing production service and its original /data volume. The Railway infrastructure file leaves variables unmanaged. Keep a single replica and never apply a plan that deletes or detaches the ledger. Configure SARVAM_API_KEY privately. Set RAILWAY_RUN_UID=0 for volume ownership. The process drops privileges to UID 10001 before accepting requests. Railway supplies PORT and RAILWAY_PUBLIC_DOMAIN. Both VB_LIVE and VB_PUBLIC must equal 1.
 
 On the existing service, keep VB_REQUIRE_LEDGER=1 to refuse a missing or empty database. A genuinely new installation needs its ledger initialized on an empty mounted volume before enabling this check. Do not replace a missing ledger with a fresh budget. VB_END is an offset-aware exclusive cutoff, defaulting to `2026-12-31T00:00:00+05:30`. Extension requires an explicit operator change and redeployment. Recheck provider prices before extending. The event total does not reset when extending.
 
 Upload only the verified bundle with `railway up "$bundle" --path-as-root --service voicebench --environment production` from the linked project. Check /health, /api/config, browser fallback and usage after each change. For an emergency stop set VB_PUBLIC=0 and redeploy the same image. Never expose a key in Git, a frontend build variable, a log, a URL or a shell argument. No Railway subscription upgrade is needed for these settings.
+
+[Back to VoiceBench AI](README.md)

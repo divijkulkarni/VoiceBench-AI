@@ -1,74 +1,52 @@
-# From a transcript score to a reviewable speech benchmark
+# Development journey
 
-[Home](../README.md) · [Issue history](ISSUE_HISTORY.md) · [Decisions](ENGINEERING_DECISIONS.md) · [Benchmark evidence](BENCHMARK_RESULTS.md) · [Limits](KNOWN_LIMITATIONS.md)
+[VoiceBench AI](../README.md) · [Architecture](ARCHITECTURE.md) · [Validation](VALIDATION.md)
 
-The first successful demonstration produced an attractive number. On a familiar ticket request, enhanced WER fell to zero. A different request then exposed a vocabulary dependency. That contrast explains why the released product keeps a literal score, a separate review of protected information and an explicit way to leave a comparison unresolved.
+A ticket request once scored zero experimental word errors. A different flight request exposed why the result looked so good. The vocabulary rules recognized familiar phrases but missed unfamiliar ones. That failure shaped the rest of VoiceBench. A reviewer should always be able to recover the original words and see why a score changed.
 
-## Reading the chronology
+## From word counts to aligned evidence
 
-The owner’s *Complete Project Handover* and *Complete Development and Issue Timeline* describe the project **before V8 implementation**. The latter numbers 21 phases from 0 to 20. Those numbers are retained below. Private source documents and recordings are excluded. Later entries use implementation logs, fixtures, audit dispositions, release manifests and saved report measurements. The [issue register](ISSUE_HISTORY.md) gives the failure, attempted fix, decision and evidence for each case.
+The December 2026 prototype compared Saaras output with a reference. Switching from Romanized Hindi to Devanagari could push literal WER close to 100%. At the other extreme, a missing negation could hide inside a low error rate.
 
-The owner dates initialization to **December 23, 2026** and the V8 handoff to **December 26**. All 15 locally available Git commits have **December 24** author dates, including the V7 checkpoint. The handoff date cannot establish when that commit was made. Version order below follows the evidence without assigning missing dates. Git abbreviations identify actual local objects. The later releases were working-tree snapshots, with no verified V8, V9 or freeze commit.
+The first revisions introduced Unicode normalization, currency and digit handling, and separate checks for high-impact changes. Canonicalizing a spoken rupee alias repaired one example. It did little for unfamiliar vocabulary. The team kept the strict result alongside every experimental reading.
 
-## December 23–24 and the original phases
-
-| Phase | Work, failure and consequence | Checkpoint or evidence |
+| What failed | Engineering decision | What a reviewer can check |
 | --- | --- | --- |
-| 0 · Dec 23 | Establish local credentials and prove an STT request can return text. This tested connectivity only. | Owner chronology, initial integration d1e9d78 |
-| 1 · Dec 23–24 | Build the conventional word and character edit workflow. Romanized references could approach 100% WER against Devanagari. Variable-length numbers also shifted raw token displays. | Platform 235d371, dataset label guard d4ce4d4, issues 001–005 |
-| 2 · V1 | Add multilingual normalization and protected checks. Keep strict scoring available while checking profiles and exports. | 6b5e6a2, 505d0e0, V1 checkpoint 8d9d74c |
-| 3 · V2 | Canonicalize INR across scripts. A spoken rupee alias still left 9.52% enhanced WER in the observed example. | 32a47f1, issue 006 |
-| 4 · V3 | Cover the rupee alias. The repeated case reached 21 matched canonical words, yet an unfamiliar flight request lost the enhanced result. Inspection found vocabulary overlap. | 997f086, issues 007–008 |
-| 5 · Feasibility | Evaluate open vocabulary on a CPU laptop. Fairseq resolution failed on the Python 3.14 wheel path. A pinned INT8 ONNX export ran both ways, with weaker exact reverse spelling. | Local feasibility report, issues 009–012 |
-| 6 · V4 | Separate Unicode scoring from IndicXlit suggestions. Leave validated cross-script scores unavailable when evidence is insufficient. Positional highlights still needed repair. | 8af78cb, issues 013–015 |
-| 7 · V5 | Attempt a replacement alignment and broader sound matching. Patch context failed, parallel alignment paths remained and phonetic folding risked losing distinctions. Reject that build as a baseline. | Patch review, issues 016–019 |
-| 8 · V6 | Consolidate canonical alignment with original offsets. Whitespace-tolerant patching exposed duplicate JSX and TS1381. A stale build passed 17/20 browser cases. Rebuild before trusting the 20/20 rerun. | 49e8fdd, issues 020–022 |
-| 9 · V6 Live | Explicit Hindi improved the experimental rate from 28.6% to about 19%. Audio routing helped the output more than the reference. Spellings still diverged. | Issues 023–024 |
-| 10 · V7 attempts | Incomplete development-agent runs delayed delivery. Retain progress notes and verify actual files after handoff. | Issues 025–026, workflow failures |
-| 11 · V7 initial | Share routing evidence and project each side separately. Two ticket occurrences and budget remained unresolved on the familiar input. | [V7 progress](../VOICEBENCH_V7_PROGRESS.md), intermediate 407 checks |
-| 12 · V7 refinement | Guard spelling proposals and retain uncertainty. The familiar case reached zero experimental WER, while small Bengali and Marathi probes still had errors. | Issues 027–029 |
-| 13 · External rerun | 384 ordinary backend passes but only 12/20 model checks succeeded without all local artifacts. Browser tests were not repeated externally. | Handover, issues 030–031 |
-| 14 · Technical | A protected negative and an informal final vowel accounted for two experimental edits. Test both as separate components. | Issues 032–033 |
-| 15 · Medical | Distinguish loanword and weekday spelling from omissions and a possible procedure change. No supplied critical vocabulary covered the latter. | Issues 034–037, audio attribution unverified |
-| 16 · Financial | Reverse spelling differed despite plausible forward transliteration. Exact agreement could sacrifice recall. | Issue 038 |
-| 17 · Combined | Deduplicate the repeated financial input. Eight experimental edits over 41 words contrasted with three owner-assessed edits. The owner assessment is provisional. | [V8 progress](../VOICEBENCH_V8_PROGRESS.md), issues 039–040 |
-| 18 · Testing strategy | Reduce repeated recording by separating authored text tests, synthetic round trips and independent speech. Only the first two could be automated here. | Issues 041–043 |
-| 19 · Handoff | Checkpoint V7 at 8be1226. The originally untracked progress file appears in 71b9ac5. The timeline places creation of the V8 branch here. | Issues 044–045, local Git log |
-| 20 · V8 objectives | Request contextual handling, uncertainty and reproducible validation. These were objectives at handoff. | Compare the implementation evidence below |
+| Different token counts shifted highlights | Align canonical units while preserving the original spans | Which original words produced each edit |
+| Broad phonetic folding risked merging distinct words | Reject the V5 approach and consolidate alignment in V6 | Ambiguous candidates can remain unresolved |
+| An optional model was difficult to install on the target CPU setup | Pin the community IndicXlit INT8 ONNX export and verify its files | Model revision, availability and missing evidence |
+| A familiar example improved more than unseen examples | In V7, compare forward and reverse suggestions and investigate new domains | Eight experimental edits in 41 words across three deduplicated probes |
 
-## From V8 to the December 26 freeze
+## When to withhold a decision
 
-| Milestone | Discovery and decision | Verification and remaining boundary |
-| --- | --- | --- |
-| V8 | Scoped negators and model-backed final vowels helped specific failures. Add partitioned text fixtures and a separately authorized synthetic loop. | [V8 validation](../VOICEBENCH_V8_VALIDATION.md), held-out gains concentrated on negation. |
-| V8.1 | A leading fraction could lose punctuation and negator counts missed class changes. Preserve signs, distinguish units, score specified targets only. | [V8 progress](../VOICEBENCH_V8_PROGRESS.md), 15 added tests. One normalized ID tokenization changed. Strict scores remained stable in replay. |
-| V9 | A mixed-script unit conflict could yield experimental zero. Withhold conflicting zeroes, preserve uncertainty and add local annotation and selective metrics. Fix a timing-sensitive mock and strengthen file-import privacy. | [V9 validation](../VOICEBENCH_V9_VALIDATION.md), 52 prior rows stable apart from timing. New eight-case probe lacks independent labels. |
-| Cross-script investigation | A correct possible reading could be below rank one or absent. Inspect forward, reverse and competing candidates, while keeping edit decisions frozen. | 68 focused probes. Six of ten loanwords remained unresolved. See [decisions](ENGINEERING_DECISIONS.md). |
-| Dataset baseline | Author 10,000 VCRD pairs. Combine eligible development and regression data with Dakshina words and sentences. Measure withholding separately. | [149,207 text pairs](BENCHMARK_RESULTS.md). Exclude the VCRD reserve and disclose overlaps. |
-| Hybrid evaluation | Test Sarvam text projection and Groq review separately and together. Boundary loss, collisions and missing responses limit coverage. Retain corrected local as default. | [Five policies](BENCHMARK_RESULTS.md), same 1,000 development examples. |
-| Audit and remediation | A tracked-only import failed. Shared protected fields, history access checks, damaged-row recovery, retry accounting and portable PCM tests address confirmed failures. | F01–F23 map to issues 061–083. Clean bundle passed. Publication and independent speech work remain separate. |
-| Linguistic and metrics review | Add constrained Marathi suffix groups, guarded Roman spelling and separate reference coverage. Preserve older method IDs and strict scoring. | Twenty saved exports, 23 scored rows in the linguistic comparison. A saved report is a regression input, not a new recording. |
-| Independent review | A longer minimal pair defeated a length threshold. Preserve vowel uncertainty, decimal prefixes and written-precision warnings. | F-IA1–3, issues 093–095. Reduced proposal recall was accepted. |
-| Backend freeze | A missing Hindi command variant triggered false warnings. Restrict correction to the command vocabulary and keep dropped negation detectable. | Six new cases, seven invariant rows, 132-file archive. |
-| UI freeze | Simplify the speech workflow, show extra output separately and retain contextual explanations alongside literal edits. Fix print and amount labels. | 27 exports represented 26 runs and 34 conditions. 133-file archive, all 50 backend files identical to backend freeze. |
-| Dec 26 · Final Live evidence | Inspect four completed exports covering ten rows. Translation remained unscored. No threshold crossing was observed in the Hindi sweep. | [Final observations](BENCHMARK_RESULTS.md). No new calls, general robustness claim or independent adjudication. |
+V8 added contextual checks for negators and final vowels. The largest improvement on the small inspected split involved negation. Follow-up tests exposed leading fractions, signs, units and negator substitutions that simpler counting missed. V9 withheld experimental zeroes that conflicted with protected fields and introduced a bilingual annotation workflow.
 
-The [decision record](ENGINEERING_DECISIONS.md) explains why seemingly better benchmark numbers did not automatically become scoring rules. The [limitations](KNOWN_LIMITATIONS.md) describe what would require new evidence.
+The evaluation then separated **coverage** from **correctness among decided pairs**. On 946 eligible development pairs the corrected local policy made 411 decisions, with nine errors. The hybrid policy decided only 232. It recovered some additional critical changes at a cost in precision. That trade-off kept assisted review optional. The [comparison table](VALIDATION.md#cross-script-policy-comparison) preserves the denominators.
 
-## V11 · Separating measurement from attribution
+Projection also exposed a practical integration problem. Four historical batches lost expected separators, affecting 87 hypothesis sides. The collector quarantined those outputs. Without reliable boundaries, a reviewer cannot map a projected word back to its input. This observation alone cannot identify the underlying provider cause.
 
-After the 827-test UI freeze, the product added repeatable input comparisons. The original scoring functions stayed in place. The same Marathi clip scored 33.3% strict WER and zero normalized WER because a period became a danda. In a separate Hindi test, adding noise changed two words. Both differences are inspectable in [saved cases](../V11_BENCHMARK_RESULTS.md). Neither establishes which model caused an error.
+## Making failures reproducible
 
-A generic Companion response to a metric question led to tighter topic instructions and a bounded fallback. A hidden demo player interfered with stress previews, so saved panels now mount only when opened. A translation test initially expected case folding in strict mode. Correcting the assertion kept the scoring contract intact. The [V11 report](../V11_IMPLEMENTATION_REPORT.md) records the 864 internal passes and separate clean-source results.
+| Finding | Repair or safeguard |
+| --- | --- |
+| Duplicate stereo channels inflated measured RMS | Bound downmix gain and test multiple sample rates and channel layouts |
+| A failing noise point hid missing conditions and later recovery | Track gaps and recoveries and retain the selected threshold |
+| Invalid trims and slow variants could fail after work began | Validate the requested interval and expanded duration before submission |
+| A late cancel could affect a completed run | Give cancellation and deletion separate operations |
+| Polling errors could leave an incomplete report on screen | Clear the incomplete view and support recovery from available history |
+| A stale frontend passed some browser checks | Build the production assets before browser verification |
+| A tracked-only checkout missed dependencies or data | Test the filtered source independently of the development workspace |
 
-## V11 release review and final demonstration
+The [original issue register](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/docs/ISSUE_HISTORY.md) preserves the individual cases, earlier decisions and their status at the time.
 
-**Protect the measurements.** The original stress result passed a single noisy score to Companion. A reader could inspect the Clean comparison on screen while the answer still said it was unavailable. Retaining the measured series and resolving catalogue IDs locally made the original inputs auditable. Translation now keeps both routes, and replay distinguishes paired from unmatched runs.
+## V11 and the public demo
 
-**Protect the user.** Local review remained the default. Browser-scoped history and shared request accounting reduced accidental exposure and repeated spending. Public packaging started from a reviewed inventory. The release preserves the four sets of measured examples and omits the audio, private regression material, databases and developer exports. That choice limits exact waveform replay. New synthesis is another trial.
+**Separate an observation from a diagnosis.** Findings Lab distinguishes authored contrasts from provider observations. The Hindi noise example and the Marathi punctuation example show why transcript content, scoring policy and provider attribution need separate checks. Generated recordings were excluded from the public source edition. Measurements and aligned edits remain inspectable.
 
-**Test conversation as a separate problem.** The first live classifier often supplied several plausible topics for one question. Tests exposed unsolicited advice, wrong units and generic refusals. The team narrowed the classifier contract, validated candidate operations and computed the translation gap locally. In the final cycle all four previously partial questions passed a focused retest. The broader 100-question development set still had 22 failures and nine partials. The fresh set had 18 passes and two failures. The original compound S1 prompt remained inconsistent. The final measurement readback was tested offline.
+**Constrain Companion.** A fluent answer could still describe the wrong measurement. Sarvam 105B now selects operations and VoiceBench renders the evidence. In one voice test, recognition expanded `5 dB` to `5 decibels`. The first answer gave RMS instead of word changes. The Railway overlay recognizes spoken units, checks the selected condition and preserves explicit requests for signal measurements. The [recorded outcomes](VALIDATION.md#companion) include failures from before this fix.
 
-**Verify what the user hears.** English and Hindi initially passed synthetic browser playback. Marathi first failed, then played to completion on a later run with an incorrect initial explanation. A subsequent text retest returned the noise comparison. Finally, the presenter confirmed English microphone input, correct S1 evidence, explanation and audible Bulbul playback on physical hardware. The [validation matrix](../VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) separates those observations.
+**Make public access bounded.** The public service separates volatile visitor history from permanent usage accounting. A shared ledger reserves retries and concurrent requests. The browser switches to saved results when live requests cannot proceed. The [Railway guide](../RAILWAY.md) describes the operational limits.
 
-**Freeze the evidence.** The final candidate uses the tested Companion implementation. Only publication documents, screenshots and inventory changed during the freeze. Its intended use is a supervised demonstration of Hindi and Marathi evaluation, including Romanized transcripts and English code-mixing. General speech accuracy and unattended public operation remain open questions.
+## What still needs evidence
+
+The next meaningful test would use consented speakers across devices, accents and environments, references written before inference and independent bilingual review. Keep speakers and related prompts in one partition. Do not relabel a previously inspected set as fresh. The [technical notes](TECHNICAL_NOTES.md) describe the evaluation and privacy requirements.

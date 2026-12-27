@@ -222,7 +222,7 @@ Source checkouts install these dependencies separately. The following declaratio
 
 ### Native components and SDK
 
-- The [Sarvam SDK](https://github.com/sarvamai/sarvam-python-sdk) is imported by the standalone smoke script. Its installed 0.1.52 distribution does not contain a license file or declaration. This project does not sublicense or vendor it. Confirm redistribution terms with the provider before distributing an environment containing the SDK. The application calls the REST service through HTTPX.
+- The [Sarvam SDK](https://pypi.org/project/sarvamai/0.1.52/) is imported by the standalone smoke script. Its installed 0.1.52 distribution does not contain a license file or declaration. This project does not sublicense or vendor it. Confirm redistribution terms with the provider before distributing an environment containing the SDK. The application calls the REST service through HTTPX.
 - The imageio-ffmpeg wrapper and its executable have separate licenses. The Windows executable reported GPL-3.0-or-later via ffmpeg -L. Other wheels can differ. See [FFmpeg licensing](https://ffmpeg.org/legal.html).
 - SoundFile uses libsndfile and codecs with separate LGPL and BSD terms. See the installed SoundFile license notes. NumPy includes additional notices for bundled native libraries.
 - When distributing a container or executable environment, inventory that exact build, preserve all upstream licenses and satisfy applicable corresponding-source and relinking obligations. This review covers the source release and its web bundle only.
@@ -235,4 +235,4 @@ Vite, TypeScript, Playwright, Prettier and type packages are build or testing to
 
 [AI4Bharat IndicXlit](https://github.com/AI4Bharat/IndicXlit), Madhani et al., Aksharantar, 2022. [Community INT8 export](https://huggingface.co/wasi-master/indicxlit-onnx/tree/d9399ad9426d6e78ffd9a6b1792adb91e480776c) for WM Keyboard. [MIT notice](docs/xlit-LICENSE.txt). No weights are bundled. Original checkpoint parity has not been certified.
 
-Optional wheels retain their upstream notices. [ONNX Runtime](https://github.com/microsoft/onnxruntime) MIT, [FlatBuffers](https://github.com/google/flatbuffers) Apache-2.0 and [Protobuf](https://github.com/protocolbuffers/protobuf) BSD-3-Clause. See [external evaluation data credits](docs/xlit-gate.md). No dataset is distributed here.
+Optional wheels retain their upstream notices. [ONNX Runtime](https://github.com/microsoft/onnxruntime) MIT, [FlatBuffers](https://github.com/google/flatbuffers) Apache-2.0 and [Protobuf](https://github.com/protocolbuffers/protobuf) BSD-3-Clause. See [external evaluation data credits](docs/TECHNICAL_NOTES.md#datasets-and-attribution). No dataset is distributed here.
