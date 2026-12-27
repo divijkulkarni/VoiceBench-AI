@@ -4,7 +4,7 @@
 
 ## Privacy and scope
 
-The main evaluation scope is Hindi and Marathi, Romanized writing and English code-mixing. Language choices in the provider interface extend beyond the evaluated examples. The evidence does not establish performance across dialects, microphones, devices or speaker populations.
+Evaluation focuses on Hindi, Marathi, Romanized writing and English code-mixing. Results describe the tested examples, a subset of the languages and recording conditions the interface supports.
 
 | Stage | What happens |
 | --- | --- |
@@ -59,21 +59,21 @@ A blank reference is unscored. Empty output against a nonempty reference deletes
 
 Literal alignment, normalized edits, canonical projections and experimental grouped units answer different questions. Grouping can treat a multiword quantity as one unit. Projections can join distinct originals, especially names, homophones, dates and informal spellings. A model suggestion, reviewer agreement or compatible transliteration cannot grant strict recognition credit.
 
-Inspect quantities, signs, leading decimals, currency, negation, commands, dates, identifiers and marked terms separately. Uncertain protected fields can suppress a grouped estimate. A warning calls for review. Its absence does not prove preserved intent. Latin letters alone do not identify English. Language-switch analysis depends on supplied tags.
+Review quantities, signs, leading decimals, currency, negation, commands, dates, identifiers and marked terms separately. Flags guide human review of intent. Uncertain protected fields can suppress a grouped estimate. Language-switch analysis uses supplied tags because Latin script alone does not identify English.
 
 The optional local Sarvam Transliteration and Groq review experiments can share both proposed texts externally when enabled. Historical results are in the [policy comparison](VALIDATION.md#cross-script-policy-comparison). Their suggestion paths are separate from the four public integrations.
 
 ### Audio and stress
 
-Clips are limited to 12 MB and 30 seconds. The decoder produces mono 16 kHz audio. Input inspection treats 20 ms frames below 0.003 RMS as quiet and absolute samples of at least 0.999 as clipping candidates. Voice Quality Lab separately measures full scale at 32767/32768, near scale from 0.98 up to that threshold, and internal quiet spans of at least 200 ms. Boundary silence is reported separately. Waveform bins show peak absolute amplitude. None of these measurements establishes naturalness or intelligibility.
+Clips are limited to 12 MB and 30 seconds. The decoder produces mono 16 kHz audio. Input inspection treats 20 ms frames below 0.003 RMS as quiet and absolute samples of at least 0.999 as clipping candidates. Voice Quality Lab separately measures full scale at 32767/32768, near scale from 0.98 up to that threshold, and internal quiet spans of at least 200 ms. Boundary silence is reported separately. Waveform bins show peak absolute amplitude. Listeners assess naturalness and intelligibility separately.
 
 For a target SNR, the added noise RMS is `clip RMS / 10^(SNR / 20)`. White noise is seeded Gaussian noise. Pink noise uses inverse-square-root frequency shaping. Uniform gain keeps the mixture peak within 0.98. Existing noise is part of the input signal. The requested SNR describes the added perturbation, not ambient conditions.
 
-Keep the clip, seed, reference and mode fixed. Inspect clean speech followed by descending SNRs. The default report tracks the first scored point **above** the WER limit, initially 25%. Equality passes. A stress view can additionally track a rise or a critical warning. Check the active metric and rule. Missing points, recoveries and a single observed crossing cannot identify an exact threshold. Speed, telephone filtering, quiet gain and clipping are separate effects.
+Keep the clip, seed, reference and mode fixed. Inspect clean speech followed by descending SNRs. The default report tracks the first scored point **above** the WER limit, initially 25%. Equality passes. A stress view can additionally track a rise or a critical warning. Report the observed crossing with any gaps or recoveries. Speed, telephone filtering, quiet gain and clipping are separate effects.
 
 ### Translation and human validation
 
-Prepare a target independently before seeing either translation. The basic translation report without a compatible reference remains unscored. Compare outputs can measure English lexical edits against the same reference for both routes. Examine names, times, amounts, negation and commands with a bilingual reviewer. An exact lexical match on one sentence cannot establish general meaning preservation.
+Write an independent English target before viewing either translation. The basic report leaves results unscored without a compatible reference. **Compare outputs** measures lexical edits against the same target for both routes. For meaning, have a bilingual reviewer check names, times, amounts, negation and commands.
 
 For new studies, freeze rights, prompts, modes and exclusions before collecting results. Keep speakers, sessions and paraphrases together when partitioning. Have one listener transcribe without predictions and a second check the reference. Preserve uncertainty and obtain separate adjudication for disputes. Report abstentions and exclusions. Use the [blank schema](v9-template.json) and [authored example](v9-development.json) privately. The [historical speech protocol](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/VOICEBENCH_FINAL_BENCHMARK_PROTOCOL.md) describes a study design, not completed measurements.
 
@@ -84,4 +84,4 @@ For new studies, freeze rights, prompts, modes and exclusions before collecting 
 - **[COMI-LINGUA](https://huggingface.co/datasets/LingoIITGN/COMI-LINGUA/tree/0214cb358e59e36da60e01d3d59ddd24df897749)** by LingoIITGN, CC BY 4.0. The language-identification pilot used annotator 1 on 30 short mixed English and Hindi rows. This pilot is separate from the 149,207-pair baseline.
 - **AI4Bharat IndicXlit** by Madhani et al., trained on Aksharantar. VoiceBench uses the community INT8 ONNX export by wasi-master. Checkpoint parity and pretraining overlap remain unverified. See the [model license](xlit-LICENSE.txt), [Unicode license](UNICODE-LICENSE.txt) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-The repository includes small fixtures. Large corpora and model weights are separate. The [original evaluation gate](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/docs/xlit-gate.md) records the sampling seed, reproduction inputs and confidence bounds required before promoting cross-script estimates. The pilot does not meet that standard.
+The repository includes small fixtures. Large corpora and model weights are separate. The [original evaluation gate](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/docs/xlit-gate.md) records the sampling seed, reproduction inputs and confidence bounds required before promoting cross-script estimates. The pilot remains exploratory.

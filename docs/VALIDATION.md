@@ -2,7 +2,7 @@
 
 [VoiceBench AI](../README.md) · [Scoring contract](TECHNICAL_NOTES.md#scoring-contract) · [Development journey](DEVELOPMENT_JOURNEY.md)
 
-VoiceBench has three distinct evidence sources. **Explore Demo** uses fixed illustrative text. **Findings Lab** includes saved synthetic observations and deliberately constructed controls. **Live runs** submit approved inputs to providers. Only the last path measures the current response to a new clip.
+**Explore Demo** shows illustrative text. **Findings Lab** pairs saved observations with authored controls. **Live runs** send approved inputs to providers for a fresh response.
 
 ## Findings Lab
 
@@ -16,11 +16,11 @@ The [saved observations](../backend/lab_examples.json) use two Bulbul sources. E
 | T1 A | Light the blue lamp. | Light the blue lamp. | 0% / 0% | 0% |
 | T1 B | Same prewritten English target | Light the blue lamp. | 0% / 0% | 0% |
 
-**V1 and S1.** Pink noise with seed 42 changed two of three words on a 0.96-second command. The reference contained `दीप` (lamp). The noisy transcript contained `द्वीप` (island). The verb also changed. This single point cannot identify a general threshold or assign provider fault.
+**V1 and S1.** At 5 dB, pink noise with seed 42 changed two words in one 0.96-second command. `दीप` (lamp) became `द्वीप` (island) and the verb changed. This observation is specific to that clip and noise setting.
 
 **V2.** A period became a danda. One of three words and one of sixteen code points changed. Removing punctuation explains the zero normalized WER.
 
-**T1.** Direct English translation (A) and native recognition followed by Mayura (B) used the same V1 source. Both matched a prewritten English target. Independent bilingual assessment remains necessary.
+**T1.** Both routes used V1 and matched the prewritten English target. This was a lexical check on one command.
 
 <details>
 <summary>Signal measurements, timing and the original ten-request check</summary>
@@ -43,7 +43,7 @@ Neither synthesized clip had full-scale or near-scale samples or an internal qui
 | Sarvam 105B | 2 | 0.003280 |
 | Total | 10 | 0.133747 |
 
-These estimates are from the original V11 smoke check. The first Companion question routed to generic next steps. After clarification, the second routed to a metric explanation. Successful HTTP delivery alone does not grade usefulness.
+These estimates are from the original V11 smoke check. The first Companion question routed to generic next steps. After clarification, the second routed to a metric explanation.
 
 </details>
 
@@ -75,7 +75,7 @@ The earlier Hindi sweep never exceeded its 25% limit. It used a different clip f
 | Dakshina sentences test | 5,000 | 5,000 | 10,000 |
 | **Total** | | | **149,207** |
 
-The historical denominators include nine flagged development fixture overlaps and 40 Hindi and 29 Marathi sentence overlaps. In VCRD regression the evaluator accepted 381 of 1,138 transliteration positives, rejected four and withheld 753. Of 150 negatives it accepted zero, rejected 78 and withheld 72. Counts of false acceptances must be read alongside withheld decisions. [Dataset credits](TECHNICAL_NOTES.md#datasets-and-attribution)
+The historical denominators include nine flagged development fixture overlaps and 40 Hindi and 29 Marathi sentence overlaps. In VCRD regression the evaluator accepted 381 of 1,138 transliteration positives, rejected four and withheld 753. Of 150 negatives it accepted zero, rejected 78 and withheld 72. [Dataset credits](TECHNICAL_NOTES.md#datasets-and-attribution)
 
 ## Cross-script policy comparison
 
@@ -95,7 +95,7 @@ These are archived policies. Later scoring safeguards were not rerun over the fu
 
 ## Companion
 
-The grader checked expected operations, supporting details and the relevance of the final answer. A plausible answer about the wrong measurement could fail even if every value was genuine.
+The grader checked whether each answer selected the requested operation, cited supporting details and addressed the question. Reporting the wrong measurement could fail even with accurate numbers.
 
 | Live question set | Pass | Partial | Fail | Median time |
 | --- | ---: | ---: | ---: | ---: |
@@ -104,11 +104,13 @@ The grader checked expected operations, supporting details and the relevance of 
 
 The holdout reused synthetic contexts. One failure missed a colloquial fractional-currency question. Another treated a pharmacy query as a request for next steps. Four earlier partial answers passed a separate focused retest. A compound S1 question still produced inconsistent responses. These retests are excluded from the table.
 
-The automated cycle recorded 140 successful provider events, including auxiliary probes and a voice interaction. It reserved ₹4.565930 and estimated ₹1.005115 of usage. Those are different accounting measures. The router evolved between batches and some final guards were tested offline. The [original validation record](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) preserves individual responses, grades, versions, failures and prior trials.
+The automated cycle recorded 140 successful provider events, including auxiliary probes and a voice interaction. It reserved ₹4.565930 and estimated ₹1.005115 of usage. The router evolved between batches and some final guards were tested offline. The [original validation record](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) preserves individual responses, grades, versions, failures and prior trials.
 
-- **Physical English test.** The presenter confirmed one complete microphone, Saaras, S1 explanation and audible Bulbul playback sequence. It adds no graded question to either set.
+Separate voice and routing checks outside the graded sets covered three workflows.
+
+- **Physical English test.** The presenter confirmed one end-to-end run from microphone input through Saaras recognition, S1 explanation and audible Bulbul playback.
 - **Synthetic Marathi test.** Browser playback completed at 17.12 seconds. The first answer missed the noise question. A later text reroute succeeded. The revised answer was not synthesized again.
-- **Railway follow-up.** Five focused live routing checks covered spoken and abbreviated decibel units, an RMS question and a missing level. The public browser check then used synthetic microphone input. It returned the S1 comparison and completed 29.06 seconds of playback. These targeted checks do not replace the earlier question sets.
+- **Railway follow-up.** Five focused live routing checks covered spoken and abbreviated decibel units, an RMS question and a missing level. The public browser check then used synthetic microphone input. It returned the S1 comparison and completed 29.06 seconds of playback.
 
 ## Software checks
 
@@ -121,6 +123,6 @@ A separate [dynamic-programming oracle](../backend/test_oracle.py) checked 930 i
 | Edge browser | 55 passed | 55 passed |
 | Separate IndicXlit checks | 35 passed | Excluded from the filtered source |
 
-The backend environments overlap. Do not add their counts. The public deployment additionally passed 199 targeted checks covering routing, labs, quotas and session isolation. Seven provider attempts succeeded during the public voice and translation smoke test, with estimated usage of ₹0.94762. The Hindi paths preserved the train arrival time of 5 PM. These results cover that input only.
+Backend counts overlap across environments. The public deployment additionally passed 199 targeted checks covering routing, labs, quotas and session isolation. Seven provider attempts succeeded during the public voice and translation smoke test, with estimated usage of ₹0.94762. Both Hindi routes preserved the 5 PM arrival time in the tested sentence.
 
-Run [the offline suite](../test.ps1) after local setup. The [deployment workflow](../.github/workflows/railway.yml) checks the separately packaged app. Consult [GitHub Actions](https://github.com/divijkulkarni/VoiceBench-AI/actions) for current CI status. This documentation consolidation did not rerun the large benchmark or initiate live inference.
+Run [the offline suite](../test.ps1) after local setup. The [deployment workflow](../.github/workflows/railway.yml) checks the separately packaged app. Consult [GitHub Actions](https://github.com/divijkulkarni/VoiceBench-AI/actions) for current CI status.
