@@ -6,6 +6,17 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
 ![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-B94712?style=flat-square) ![ONNX](https://img.shields.io/badge/ONNX-005CED?style=flat-square&logo=onnx&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-086DD7?style=flat-square&logo=docker&logoColor=white) ![Railway](https://img.shields.io/badge/Railway-131415?style=flat-square&logo=railway&logoColor=white) [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1664CF?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/divijkulkarni/VoiceBench-AI/actions)<br>
 ![Pytest](https://img.shields.io/badge/Pytest-0A6892?style=flat-square&logo=pytest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-267A2D?style=flat-square) [![CI](https://img.shields.io/github/actions/workflow/status/divijkulkarni/VoiceBench-AI/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/divijkulkarni/VoiceBench-AI/actions/workflows/check.yml) [![MIT License](https://img.shields.io/badge/MIT%20License-475569?style=flat-square)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-087F5B?style=flat-square)](https://voicebench-production-a387dab8.up.railway.app/)
 
+<p align="center">
+  <a href="https://voicebench-production-a387dab8.up.railway.app/">
+    <img src="docs/screenshots/workspace.png" alt="VoiceBench AI homepage with the speech benchmark controls and Signal Explorer" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <strong><a href="https://voicebench-production-a387dab8.up.railway.app/">🚀 Try VoiceBench AI Live</a></strong><br>
+  No installation. No sign-in. Start benchmarking.
+</p>
+
 ## Live Demo
 
 **No sign-in required.** Try this one-minute walkthrough in [Findings Lab on Railway](https://voicebench-production-a387dab8.up.railway.app/). Saved examples use no API credits.
