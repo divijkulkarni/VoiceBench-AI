@@ -1,0 +1,31 @@
+FROM node:24-bookworm-slim AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/src/ src/
+COPY frontend/public/ public/
+COPY frontend/index.html frontend/tsconfig.json frontend/copy-notices.mjs ./
+COPY LICENSE THIRD_PARTY_NOTICES.md /
+RUN npm run build
+
+FROM python:3.14-slim AS engine
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 && install -d -o 10001 -g 10001 /data
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 VOICE_XLIT_DIR=/opt/indicxlit OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+RUN apt-get install -y --no-install-recommends libgomp1 ca-certificates && apt-get clean
+COPY backend/requirements-xlit.txt .
+RUN pip install --no-cache-dir --only-binary=:all: -r requirements-xlit.txt && pip check
+COPY backend/__init__.py backend/xlit.py backend/
+COPY indicxlit/ /opt/indicxlit/
+RUN python -m backend.xlit && python -c "from backend import xlit; assert xlit.ready(); assert xlit.propose('namaste', 'hi', False)"
+
+FROM engine AS production
+COPY backend/ backend/
+COPY docs/v8-fixtures.json docs/v9-development.json docs/
+COPY --from=web /web/dist frontend/dist/
+COPY railhost.py railbudget.py ./
+RUN install -d -o 10001 -g 10001 -m 700 /data
+USER 10001:10001
+CMD ["python","railhost.py"]
