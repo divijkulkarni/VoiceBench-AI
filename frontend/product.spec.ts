@@ -8,13 +8,16 @@ async function openStudio(page: Page) {
     .click();
   await page.getByLabel("Run mode").selectOption("Live");
 }
-test("five destinations, script hints and keyboard mode selection", async ({
+test("eight destinations, script hints and keyboard mode selection", async ({
   page,
 }) => {
   await openStudio(page);
   await expect(page.locator("nav button:not(.brand)")).toHaveText([
     "Evaluate Speech",
     "Stress Lab",
+    "Findings Lab",
+    "Voice Quality Lab",
+    "VoiceBench Companion",
     "Results",
     "History",
     "Settings",

@@ -104,7 +104,11 @@ def test_history_recovery_and_restart(owner):
     for i, data in enumerate(
         [None, "{", "[]", "{}", json.dumps(dict(good, id="other"))]
     ):
-        main.query("INSERT INTO runs VALUES(?,?)", (str(i), data))
+        main.query(
+            "INSERT INTO runs VALUES(?,?)",
+            (str(i), data),
+            main.query("SELECT owner FROM run_owners LIMIT 1")[0][0],
+        )
         assert owner.get("/api/runs/" + str(i)).status_code == 422
     res = owner.get("/api/runs")
     assert res.headers["X-History-Skipped"] == "5"

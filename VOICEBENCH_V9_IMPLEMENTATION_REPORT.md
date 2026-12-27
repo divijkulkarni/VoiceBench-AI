@@ -1,3 +1,5 @@
+> Historical checkpoint. Environment and temporary output names are generalized for publication. See [current setup](README.md#installation).
+
 # VoiceBench AI V9 engineering handover
 
 **Scope** — local tools for testing evaluator reliability. Human adjudication, production accuracy and competition eligibility remain open. [Verification evidence](VOICEBENCH_V9_VALIDATION.md) · [initial inventory and commands](VOICEBENCH_V9_PROGRESS.md) · [annotation guide](docs/v9-annotations.md).
@@ -34,7 +36,7 @@ rem Run from the repository root
 set PYTHON_DOTENV_DISABLED=1
 set SARVAM_API_KEY=
 call npm.cmd --prefix frontend run build
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
 ~~~
 
 Open http://127.0.0.1:8765 and choose Datasets → Evaluator validation and annotations. Use docs/v9-development.json. Export the study, then compare a repeat with backend.study --compare as in the progress log. Comparison requires the same dataset digest, version, metric definition, schema, model revision, runtime and availability, and no model failures. It lists changed case IDs without claiming improvement. Compare trusted, complete local exports only. The CLI does not authenticate reports.
@@ -47,11 +49,11 @@ Only one project WAV was located. There is no verified association with the orig
 2. From the project root set PILOT to that private folder. The first command below is an example hash check, followed by a dry plan. Dry mode needs no API key. The shipped template intentionally fails preflight.
 ~~~bat
 certutil -hashfile "%PILOT%\prohibition.wav" SHA256
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.pilot "%PILOT%\plan.json"
+.\.venv\Scripts\python.exe -m backend.pilot "%PILOT%\plan.json"
 ~~~
 3. Obtain explicit approval for that exact printed fingerprint, three clips and the estimated charge. After approval only, in a fresh shell with server-side credentials, set APPROVED_DIGEST to the approved fingerprint. This command incurs charges.
 ~~~bat
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.pilot "%PILOT%\plan.json" --confirm-paid %APPROVED_DIGEST% --output "%PILOT%\private-results.jsonl"
+.\.venv\Scripts\python.exe -m backend.pilot "%PILOT%\plan.json" --confirm-paid %APPROVED_DIGEST% --output "%PILOT%\private-results.jsonl"
 ~~~
 4. Each request uses saaras:v4, transcribe, hi-IN and rewrapped PCM audio without file metadata. No references or keyterms sent. No TTS, retries or automatic resume. The first error or timeout stops the batch. Interrupt immediately on unexpected disclosure. Inspect account usage before considering another attempt. The exclusive output contains one private JSON line per success with fingerprint, id, language and hypothesis. Merge locally by id into pending real-speech records for blind review. Check action scope, decimal value, currency and loanword uncertainty against the frozen references. No predetermined target WER.
 

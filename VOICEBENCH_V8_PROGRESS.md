@@ -1,6 +1,8 @@
+> Historical checkpoint. Environment and temporary output names are generalized for publication. See [current setup](README.md#installation).
+
 # VoiceBench V8 progress
 
-Phase A. Working on test/multilingual-v8 at 71b9ac5. Clean initial status. Its only difference from 8be1226 is the V7 progress file. Preserved test/multilingual-v7 and test/multilingual-v6 at 8be1226 and 49e8fdd. Reviewed V7 progress, scoring, model routing, provider and dataset integration. VoiceBenchXlit uses Python 3.14.7. Baseline checks launched. Next: verify provider contract and freeze fixture runner before changing scoring.
+Phase A. Working on test/multilingual-v8 at 71b9ac5. Clean initial status. Its only difference from 8be1226 is the V7 progress file. Preserved test/multilingual-v7 and test/multilingual-v6 at 8be1226 and 49e8fdd. Reviewed V7 progress, scoring, model routing, provider and dataset integration. local IndicXlit uses Python 3.14.7. Baseline checks launched. Next: verify provider contract and freeze fixture runner before changing scoring.
 
 ## B — Offline baseline
 backend/validation.py ran docs/v8-fixtures.json against V7 before edits. 52 rows in docs/v8-baseline.json. Freeze scoring before reading held-out outcomes. Next run the same command with docs/v8-results.json.
@@ -51,20 +53,20 @@ A read-only SQLite check found four single-row V7 entries. The two 1/13 entries 
 
 ### Reproduction on this installation
 
-PowerShell startup failed in the automation shell while loading netstandard. Verification used cmd.exe from the repository root. Run these commands in a fresh Command Prompt with the existing Python 3.14.7 VoiceBenchXlit environment, pinned ONNX files, project .venv, frontend dependencies, Edge and local sample.wav. Use fresh output names on subsequent runs.
+PowerShell startup failed in the automation shell while loading netstandard. Verification used cmd.exe from the repository root. Run these commands in a fresh Command Prompt with the existing Python 3.14.7 local IndicXlit environment, pinned ONNX files, project .venv, frontend dependencies, Edge and local sample.wav. Use fresh output names on subsequent runs.
 
 ~~~bat
 rem Run from the repository root
 set PYTHONUTF8=1&& set PYTHON_DOTENV_DISABLED=1&& set SARVAM_API_KEY=
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest -q
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/integration_xlit.py -q
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pip check
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m ruff check backend
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m ruff format --check backend
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.validation docs/v8-fixtures.json %TEMP%\voicebench8-1798137308338-final.json
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest backend/integration_xlit.py -q
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ruff check backend
+.\.venv\Scripts\python.exe -m ruff format --check backend
+.\.venv\Scripts\python.exe -m backend.validation docs/v8-fixtures.json %TEMP%\voicebench8-final.json
 call npm.cmd --prefix frontend run lint
 call npm.cmd --prefix frontend run build
-call npm.cmd --prefix frontend test -- --output=%TEMP%\voicebench8-1798137308338-browser
+call npm.cmd --prefix frontend test -- --output=%TEMP%\voicebench8-browser
 ~~~
 
 | Offline check | Incoming V8 | Final V8.1 | Failed / skipped in each |
@@ -74,7 +76,7 @@ call npm.cmd --prefix frontend test -- --output=%TEMP%\voicebench8-1798137308338
 | Playwright Edge | 21 | 21 | 0 / 0 |
 | pip check, Ruff lint and format, Prettier, tsc/Vite/postbuild | passed | passed | checks without test counts |
 
-Baseline and intermediate browser commands used --output=test-results-review1 and --output=test-results-review2 respectively. A focused run with %LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/test_v8.py backend/test_multilingual.py -q passed 190 with zero failures or skips. Initial frontend lint flagged Validation.tsx formatting, resolved with call frontend\node_modules\.bin\prettier.cmd --write frontend/src/Validation.tsx. Intermediate full run passed 419 backend, 20 integration and 21 browser before three more numeric tests. Its replay used the suffix -replay.json instead of -final.json. No independent npm typecheck script. Starlette deprecated httpx TestClient usage, Vite warned about lucide-react use-client directives and Playwright reported NO_COLOR overridden. No missing model artifacts.
+Baseline and intermediate browser commands used --output=test-results-review1 and --output=test-results-review2 respectively. A focused run with .\.venv\Scripts\python.exe -m pytest backend/test_v8.py backend/test_multilingual.py -q passed 190 with zero failures or skips. Initial frontend lint flagged Validation.tsx formatting, resolved with call frontend\node_modules\.bin\prettier.cmd --write frontend/src/Validation.tsx. Intermediate full run passed 419 backend, 20 integration and 21 browser before three more numeric tests. Its replay used the suffix -replay.json instead of -final.json. No independent npm typecheck script. Starlette deprecated httpx TestClient usage, Vite warned about lucide-react use-client directives and Playwright reported NO_COLOR overridden. No missing model artifacts.
 
 ### Frozen replay
 
@@ -86,7 +88,7 @@ In a fresh Command Prompt with the built frontend, run
 
 ~~~bat
 rem Run from the repository root
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
 ~~~
 
 Open http://127.0.0.1:8765 and use offline rehearsal or Datasets text validation. The default local server may read .env. This session made zero Sarvam calls and incurred ₹0. Git ignores .env, which is untracked by Git. The production JS scan found neither the key variable name nor the subscription header. No credentials printed, recordings transmitted, commits, staging, synchronization, deployment or submission.

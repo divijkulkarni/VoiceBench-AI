@@ -1,6 +1,8 @@
+> Historical checkpoint. Environment and temporary output names are generalized for publication. See [current setup](README.md#installation).
+
 # VoiceBench multilingual V7
 
-Verified clean test/multilingual-v7 at 49e8fdd. test/multilingual-v6 points to the same commit. No branch switches or commits. Python 3.14.7 in VoiceBenchXlit. Baseline 388 tests reported, pending local verification.
+Verified clean test/multilingual-v7 at 49e8fdd. test/multilingual-v6 points to the same commit. No branch switches or commits. Python 3.14.7 in local IndicXlit. Baseline 388 tests reported, pending local verification.
 
 V6 routes only the hypothesis from audio metadata, calculates Devanagari-only character readings and leaves Enhanced rows empty on script differences. Next: independent routing and projections, separate estimated aggregates, UI and offline tests.
 
@@ -8,7 +10,7 @@ Stage 1: shared explicit/audio routing, independent predictions, bounded alignme
 
 Stage 2: 69 focused tests passed including real CPU inference. Added condition estimates in Enhanced, CSV, Markdown, JSON, history and paired baseline display. Strict/normalized and score-based thresholds stay separate. Next: V7 regression cases, complete suites and documentation.
 
-Stage 3 complete. Used the existing VoiceBenchXlit Python 3.14.7 and verified local INT8 artifacts. No dependency installs, paid calls, deployment, branch changes, commits or pushes. No changes to the V6 branch. Official API checked at https://docs.sarvam.ai/api-reference/text/transliterate-text. No external inference added.
+Stage 3 complete. Used the existing local IndicXlit Python 3.14.7 and verified local INT8 artifacts. No dependency installs, paid calls, deployment, branch changes, commits or pushes. No changes to the V6 branch. Official API checked at https://docs.sarvam.ai/api-reference/text/transliterate-text. No external inference added.
 
 Final results
 - python -m pytest backend -q --tb=short: 383 passed, one existing Starlette warning. First full run exposed a privacy-test false alarm when latency contained 2.200016751885414e-06. The assertion now checks strings recursively and numeric equality for floats.
@@ -33,6 +35,6 @@ New regression and unseen probes (development evidence only, no guarantee of tra
 - Post-implementation code-mixed probes: hotel manager ने parcel bheja scored 0% WER / 0% projected CER, versus 20% / 10.34% with बेचा replacing भेजा. Printer scanner modem battery scored 0% / 0%, versus 25% / 3.45% with मॉडल replacing मोडेम. Laptop में router reset karo scored 20% / 0% because reset lacked word evidence. Changing reset to repair scored 20% / 14.29%. Projected spelling equality alone earns no WER credit.
 - Bengali model software phone was 33.33% / 10% and Marathi coffee phone was 50% / 16.67%. Unresolved spelling and loanword recall remain limitations. The new rule is script-specific, not universal. Names and homophones can still be confused. Experimental estimates remain separate from validated thresholds. Previous estimate methods are excluded from paired delta display.
 
-Final checks on test/multilingual-v7: 384 backend pytest passed (one Starlette warning), 20 explicit real IndicXlit integration tests passed, 20 Playwright tests passed. Total 424, all previous 407 retained. Ruff, frontend lint, TypeScript noEmit, Vite build, postbuild and git diff --check passed. Existing lucide-react bundling warnings remain. Original VoiceBenchXlit environment reused. No paid API calls or new dependencies. No commit, merge, push or deployment. HEAD and test/multilingual-v6 still at 49e8fdd.
+Final checks on test/multilingual-v7: 384 backend pytest passed (one Starlette warning), 20 explicit real IndicXlit integration tests passed, 20 Playwright tests passed. Total 424, all previous 407 retained. Ruff, frontend lint, TypeScript noEmit, Vite build, postbuild and git diff --check passed. Existing lucide-react bundling warnings remain. Original local IndicXlit environment reused. No paid API calls or new dependencies. No commit, merge, push or deployment. HEAD and test/multilingual-v6 still at 49e8fdd.
 
 Next: blinded native-speaker adjudication for additional loanword spellings and near-matches, particularly names, before any change to validated scoring. Do not use this replay as a calibration target.

@@ -68,6 +68,10 @@ class Run:
                     provider.CAP is not None and len(self.events) >= provider.CAP
                 ):
                     raise Stop("Run limit")
+                try:
+                    provider.reserve(cost)
+                except provider.ProviderError as exc:
+                    raise Stop(str(exc)) from None
                 self.spent += cost
                 event = dict(
                     id=c.id, stage=stage, estimatedINR=cost, status="interrupted"

@@ -17,7 +17,12 @@ def run():
     clip = Path("sample.wav")
     if not clip.is_file() or not main.key():
         raise SystemExit("Missing local recording or backend key")
-    with TemporaryDirectory() as td, TestClient(main.app) as c:
+    with (
+        TemporaryDirectory() as td,
+        TestClient(
+            main.app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 1234)
+        ) as c,
+    ):
         main.db = str(Path(td) / "qa.db")
         res = c.post(
             "/api/runs",

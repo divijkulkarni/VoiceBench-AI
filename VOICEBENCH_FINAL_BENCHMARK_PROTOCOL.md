@@ -1,3 +1,5 @@
+> Historical checkpoint. Environment and temporary output names are generalized for publication. See [current setup](README.md#installation).
+
 # VoiceBench V9 real-speech robustness protocol
 
 **Planned experiment only. No recordings or findings are represented here.** The question is how much the same utterance changes under controlled additive noise, which information changes and how often a comparison cannot be resolved.
@@ -22,7 +24,7 @@ From the repository root in PowerShell, use the already installed model environm
 
 ```powershell
 npm.cmd --prefix frontend run build
-$py = "$env:LOCALAPPDATA\VoiceBenchXlit\Scripts\python.exe"
+$py = ".\.venv\Scripts\python.exe"
 & $py -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
 ```
 

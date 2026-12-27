@@ -2,6 +2,10 @@
 
 [Home](../README.md) · [Timeline](DEVELOPMENT_JOURNEY.md) · [Issues](ISSUE_HISTORY.md) · [Decisions](ENGINEERING_DECISIONS.md) · [Limits](KNOWN_LIMITATIONS.md)
 
+## V11 release evidence
+
+The [synthetic observations](../V11_BENCHMARK_RESULTS.md) include a Hindi 0% to 66.67% strict WER change at 5 dB and a Marathi punctuation example with 33.33% strict and 0% normalized WER. These are different inputs from the earlier sweep below. The [Companion evaluation](../VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) measures routing and answer usefulness separately. The physical English test is an individual observation outside those denominators.
+
 Software passes, text-pair decisions and provider measurements answer different questions. All results below come from preserved records. No new speech inference, paid calls or dataset reruns were performed during submission preparation.
 
 ## Test progression

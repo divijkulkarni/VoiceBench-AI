@@ -1,0 +1,136 @@
+.labs {
+  margin: 18px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.labs article {
+  margin: 0 0 16px;
+}
+.labfilters,
+.labcols,
+.labstats,
+.casegrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
+.labfilters label,
+.labstats small {
+  text-transform: capitalize;
+}
+.casegrid {
+  grid-template-columns: minmax(200px, 26%) minmax(0, 1fr);
+  align-items: start;
+}
+.casegrid aside {
+  display: grid;
+  gap: 8px;
+  max-height: 78vh;
+  overflow: auto;
+  padding: 3px;
+}
+.casegrid aside button {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  gap: 4px;
+}
+.labs small {
+  color: #68dbcb;
+  letter-spacing: 0.04em;
+}
+.labcols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.labcols > * {
+  min-width: 0;
+}
+.labpair > .labcols > div,
+.labstats > div {
+  border: 1px solid #303950;
+  padding: 14px;
+  border-radius: 10px;
+  background: #0d111c;
+}
+.labstats > div {
+  font-size: 13px;
+}
+.labedits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 14px;
+}
+.labedits span {
+  background: #153331;
+  color: #8ae4d6;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.labedits .replace {
+  color: #ffcf85;
+  background: #422d17;
+}
+.labedits .delete {
+  background: #542535;
+  color: #ffc4c4;
+}
+.labedits .insert {
+  background: #302962;
+  color: #d3caff;
+}
+.labs .row {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.labs audio,
+.labs svg.signal {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 10px 0;
+}
+.labs summary {
+  cursor: pointer;
+}
+.labs textarea {
+  min-height: 74px;
+}
+.labs label {
+  display: block;
+  margin-bottom: 8px;
+}
+.labs select {
+  max-width: 100%;
+}
+.labs details {
+  margin: 12px 0;
+}
+.labs .labcta {
+  background: #9587ff;
+  color: #080b17;
+  font-weight: 650;
+}
+.labs .labcta:hover {
+  background: #aba0ff;
+}
+@media (max-width: 740px) {
+  .casegrid,
+  .labcols {
+    grid-template-columns: 1fr;
+  }
+  .casegrid aside {
+    display: flex;
+    max-height: none;
+    overflow-x: auto;
+  }
+  .casegrid aside button {
+    min-width: 172px;
+  }
+  .labfilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .labs .labstats {
+    grid-template-columns: 1fr;
+  }
+}

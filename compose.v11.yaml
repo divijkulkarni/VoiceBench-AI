@@ -1,0 +1,20 @@
+services:
+  demo:
+    build: .
+    ports: ["127.0.0.1:8765:8765"]
+    environment:
+      VOICE_DEPLOYMENT: protected
+      VOICE_DB: /data/demo.db
+      PYTHON_DOTENV_DISABLED: "1"
+      SARVAM_API_KEY: ""
+      GROQ_API_KEY: ""
+    read_only: true
+    cap_drop: ["ALL"]
+    tmpfs:
+      - /tmp:uid=10001,gid=10001,mode=0700,size=64m
+      - /data:uid=10001,gid=10001,mode=0700,size=64m
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true

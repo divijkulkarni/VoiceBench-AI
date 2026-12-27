@@ -3,6 +3,7 @@ import hashlib
 import ipaddress
 import json
 import os
+import secrets
 import sqlite3
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -18,10 +19,10 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import hybrid_evaluator, hybrid_fields, study, synthetic, validation, xlit
+from . import hybrid_evaluator, hybrid_fields, labs, study, synthetic, validation, xlit
 from .audio import inspect, variation, wav
 from .metrics import aggregate, boundary, cost, matches, normalize, rtf, score, spans
-from .multilingual import VERSION, analyze
+from .multilingual import TOKEN, VERSION, analyze
 from .provider import (
     BUDGET,
     CAP,
@@ -34,6 +35,7 @@ from .provider import (
     Config,
     ProviderError,
     SarvamProvider,
+    UsageLimit,
     fixture,
     key,
     stt_attempts,
@@ -75,6 +77,34 @@ app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
 jobs = {}
+job_owners = {}
+COOKIE = "voicebench_history"
+
+
+def browser_owner(req: Request, response: Response | None = None):
+    token = req.cookies.get(COOKIE)
+    if not token or len(token) != 64 or not token.isascii() or not token.isalnum():
+        if response is None:
+            return None
+        token = secrets.token_hex(32)
+        response.set_cookie(
+            COOKIE,
+            token,
+            httponly=True,
+            samesite="strict",
+            secure=req.url.scheme == "https",
+            path="/api/runs",
+            max_age=31536000,
+        )
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def owned_job(uid, owner):
+    if owner and job_owners.get(uid) == owner:
+        return jobs.get(uid)
+    return None
+
+
 pool = ThreadPoolExecutor(2)
 lock = Lock()
 db = os.getenv("VOICE_DB", "voicebench.db")
@@ -140,7 +170,32 @@ async def guard(req: Request, call_next):
                     {"detail": "Deployment request rate exceeded."}, 429
                 )
             starts.append(clock())
+    protected = os.getenv("VOICE_DEPLOYMENT") == "protected"
+    if protected:
+        if req.method not in {"GET", "HEAD"}:
+            return Response(status_code=403)
+        if req.url.path.startswith("/api/") and req.url.path not in {
+            "/api/config",
+            "/api/demo",
+            "/api/labs/findings",
+        }:
+            return Response(status_code=403)
+        if req.url.path in {
+            "/docs",
+            "/redoc",
+            "/openapi.json",
+            "/docs/oauth2-redirect",
+        }:
+            return Response(status_code=404)
     res = await call_next(req)
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["X-Frame-Options"] = "DENY"
+    res.headers["Referrer-Policy"] = "no-referrer"
+    if protected:
+        res.headers["Permissions-Policy"] = "microphone=(), camera=(), geolocation=()"
+        res.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        )
     res.headers["Cache-Control"] = "no-store"
     return res
 
@@ -150,10 +205,17 @@ async def invalid(req, exc):
     return JSONResponse({"detail": "Check input fields"}, 422)
 
 
-def query(sql, args=()):
+def query(sql, args=(), assign=None):
     with closing(sqlite3.connect(db)) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, data TEXT)")
+        # Legacy runs have no owner. Never grant them to the first browser.
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS run_owners(id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE, owner TEXT NOT NULL)"
+        )
+        conn.execute("PRAGMA foreign_keys=ON")
         result = conn.execute(sql, args).fetchall()
+        if assign:
+            conn.execute("INSERT INTO run_owners VALUES(?,?)", (args[0], assign))
         conn.commit()
         return result
 
@@ -170,7 +232,7 @@ def config(req: Request = None):
         modelInstalled=xlit.ready(),
         modes=MODES,
         levels=LEVELS,
-        configured=bool(key()) and LIMITS_VALID,
+        configured=bool(key()) and LIMITS_VALID and (req is None or personal(req)),
         limitsValid=LIMITS_VALID,
         rate=RATE,
         budget=budget,
@@ -231,6 +293,46 @@ def preview(file: UploadFile, settings: str = Form(), label: str = Form()):
         raise HTTPException(422, "Cannot generate variation. Check signal level.")
 
 
+# Advisory only. Do not normalize these contrasts into the scored strings.
+CONTRASTS = (
+    ("time relation", {"before", "पहले", "आधी"}, {"after", "बाद", "नंतर"}),
+    ("direction", {"north", "उत्तर"}, {"south", "दक्षिण"}),
+    ("direction", {"east", "पूर्व"}, {"west", "पश्चिम"}),
+    (
+        "permission scope",
+        {"only", "solely", "केवल", "फक्त"},
+        {"anyone", "everyone", "कोणीही", "सभी"},
+    ),
+    (
+        "command state",
+        {"stop", "off", "बंद", "band", "bandh"},
+        {"start", "on", "चालू", "शुरू", "chalu", "chaalu"},
+    ),
+)
+
+
+def contrast_warnings(ref, text, route):
+    """Report opposing cues for human review without inferring intent."""
+    left, right = (set(TOKEN.findall(s.casefold())) for s in (ref, text))
+    for label, a, b in CONTRASTS:
+        if route == "en-IN":
+            a = a - {"band", "bandh"}
+        first, second = left & (a | b), right & (a | b)
+        if (
+            first
+            and second
+            and ((first <= a and second <= b) or (first <= b and second <= a))
+        ):
+            yield dict(
+                category="protected",
+                kind=label,
+                term="opposing cues",
+                status="review",
+                expected=" ".join(sorted(first)),
+                heard=" ".join(sorted(second)),
+            )
+
+
 def enrich(row, ref, text, terms, language="unknown", detected=None):
     if not ref.strip():
         row.update(
@@ -261,6 +363,8 @@ def enrich(row, ref, text, terms, language="unknown", detected=None):
         try:
             fields = hybrid_fields.compare(ref, text, route or "unknown")
             row.update(hybrid_evaluator.review_risks(details, fields, terms))
+            row["risks"].extend(contrast_warnings(ref, text, route))
+            row["contrastVersion"] = "contrast-1"
             row["contextReview"] = surface_review(
                 ref, text, route, fields, details.get("diagnostic"), row["risks"]
             )
@@ -321,7 +425,7 @@ def profiles(rows, config):
     return result
 
 
-def execute(j, c, x, start, queued, budget):
+def execute(j, c, x, start, queued, budget, cap, owner):
     j["queue"] = clock() - queued
     j["state"] = "running"
     for label in ["Clean"] + c.levels:
@@ -350,7 +454,16 @@ def execute(j, c, x, start, queued, budget):
                 t = clock()
                 token = stt_attempts.set(0)
                 try:
-                    text, lang = provider.transcribe(data, c)
+                    # Reserve one attempt per selected condition under either hard limit.
+                    if cap is not None or budget is not None:
+                        text, lang = provider.transcribe(data, c, retry_connect=False)
+                    else:
+                        text, lang = provider.transcribe(data, c)
+                except UsageLimit:
+                    if not stt_attempts.get():
+                        j["requests"] -= 1
+                        j["estimated"] -= cost(duration, RATE)
+                    raise
                 finally:
                     row["attempts"] = stt_attempts.get()
                     j["attempts"] += row["attempts"]
@@ -439,7 +552,7 @@ def execute(j, c, x, start, queued, budget):
                 if r.get(k):
                     r[k].pop("alignment", None)
     try:
-        query("INSERT INTO runs VALUES(?,?)", (j["id"], json.dumps(saved)))
+        query("INSERT INTO runs VALUES(?,?)", (j["id"], json.dumps(saved)), owner)
     except sqlite3.Error:
         j["warning"] = "History could not be saved."
     j["state"] = state
@@ -447,7 +560,12 @@ def execute(j, c, x, start, queued, budget):
 
 
 @app.post("/api/runs")
-def create(req: Request, file: UploadFile | None = None, settings: str = Form()):
+def create(
+    req: Request,
+    response: Response,
+    file: UploadFile | None = None,
+    settings: str = Form(),
+):
     start = clock()
     c, x, meta = decode(file, settings, run=True)
     duration = meta["seconds"]
@@ -473,13 +591,14 @@ def create(req: Request, file: UploadFile | None = None, settings: str = Form())
             raise HTTPException(400, "Reduce conditions to fit the run budget.")
     if not personal(req):
         raise HTTPException(403, "Run history requires a personal deployment")
+    owner = browser_owner(req, response)
     payload = x.tobytes() if x is not None else b"illustrative-text"
     digest = hashlib.sha256(payload + c.model_dump_json().encode()).hexdigest()
     with lock:
         purge()
         active = [j for j in jobs.values() if "finished" not in j]
         for j in active:
-            if j["digest"] == digest:
+            if job_owners.get(j["id"]) == owner and j["digest"] == digest:
                 return {"id": j["id"]}
         if len(active) >= 4:
             raise HTTPException(429, "Queue full")
@@ -520,7 +639,8 @@ def create(req: Request, file: UploadFile | None = None, settings: str = Form())
             estimated=0,
             rate=RATE,
         )
-        pool.submit(execute, jobs[uid], c, x, start, clock(), budget)
+        job_owners[uid] = owner
+        pool.submit(execute, jobs[uid], c, x, start, clock(), budget, cap, owner)
     return {"id": uid}
 
 
@@ -528,11 +648,15 @@ def purge():
     for k, j in list(jobs.items()):
         if time() - j.get("finished", time()) > 600:
             jobs.pop(k, None)
+            job_owners.pop(k, None)
 
 
 @app.get("/api/runs")
-def history(response: Response):
-    records = query("SELECT id,data FROM runs ORDER BY rowid DESC LIMIT 100")
+def history(req: Request, response: Response):
+    records = query(
+        "SELECT runs.id,data FROM runs JOIN run_owners USING(id) WHERE owner=? ORDER BY runs.rowid DESC LIMIT 100",
+        (browser_owner(req),),
+    )
     valid = []
     for uid, raw in records:
         try:
@@ -571,12 +695,17 @@ def saved_run(uid, raw):
 
 
 @app.get("/api/runs/{uid}")
-def get(uid: str):
+def get(uid: str, req: Request):
+    owner = browser_owner(req)
     with lock:
         purge()
-        if uid in jobs:
-            return jobs[uid]
-    rows = query("SELECT data FROM runs WHERE id=?", (uid,))
+        job = owned_job(uid, owner)
+        if job:
+            return job
+    rows = query(
+        "SELECT data FROM runs JOIN run_owners USING(id) WHERE runs.id=? AND owner=?",
+        (uid, owner),
+    )
     if not rows:
         raise HTTPException(404, "Run missing")
     try:
@@ -588,8 +717,8 @@ def get(uid: str):
 
 
 @app.post("/api/runs/{uid}/cancel")
-def cancel(uid: str):
-    j = jobs.get(uid)
+def cancel(uid: str, req: Request):
+    j = owned_job(uid, browser_owner(req))
     if not j:
         raise HTTPException(404, "Run missing")
     if "finished" in j:
@@ -599,14 +728,21 @@ def cancel(uid: str):
 
 
 @app.delete("/api/runs/{uid}")
-def remove(uid: str):
-    if uid in jobs and "finished" not in jobs[uid]:
-        jobs[uid]["cancel"] = True
-        return "Cancellation requested"
-    if uid not in jobs and not query("SELECT data FROM runs WHERE id=?", (uid,)):
-        raise HTTPException(404, "Run missing")
-    jobs.pop(uid, None)
-    query("DELETE FROM runs WHERE id=?", (uid,))
+def remove(uid: str, req: Request):
+    owner = browser_owner(req)
+    with lock:
+        job = owned_job(uid, owner)
+        if job and "finished" not in job:
+            job["cancel"] = True
+            return "Cancellation requested"
+        deleted = query(
+            "DELETE FROM runs WHERE id=? AND id IN (SELECT id FROM run_owners WHERE owner=?) RETURNING id",
+            (uid, owner),
+        )
+        if not job and not deleted:
+            raise HTTPException(404, "Run missing")
+        jobs.pop(uid, None)
+        job_owners.pop(uid, None)
     return "Deleted"
 
 
@@ -660,6 +796,8 @@ async def assisted_review(req: Request, pair: hybrid_evaluator.RequestPair):
         raise HTTPException(403, "Personal deployment required")
     if (pair.groq or pair.sarvam) and req.headers.get("x-confirm-text") != "share":
         raise HTTPException(403, "Explicit text sharing consent required")
+    if (pair.groq or pair.sarvam) and not LIMITS_VALID:
+        raise HTTPException(403, "Invalid usage configuration")
     # Reserve for bounded retries. No USD to INR conversion is configured.
     requests = 2 * (2 * int(pair.sarvam) + int(pair.groq))
     sarvam_cost = (
@@ -730,6 +868,8 @@ def validation_speech(req: Request, case: validation.Case):
     finally:
         speech_lock.release()
 
+
+app.include_router(labs.router)
 
 dist = Path(__file__).resolve().parents[1] / "frontend/dist"
 if dist.exists():

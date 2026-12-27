@@ -12,10 +12,12 @@ LABEL org.opencontainers.image.title="VoiceBench AI" \
       org.opencontainers.image.source="https://github.com/divijkulkarni/Sarvam-Hackathon" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 && mkdir /data
+RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 && install -d -o 10001 -g 10001 /data
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ backend/
 COPY docs/v8-fixtures.json docs/v9-development.json docs/
 COPY --from=web /web/dist frontend/dist/
-CMD ["python","-m","uvicorn","backend.main:app","--host","0.0.0.0","--port","8765"]
+ENV VOICE_DEPLOYMENT=protected VOICE_DB=/data/history.db PYTHONDONTWRITEBYTECODE=1
+USER 10001:10001
+CMD ["python","-m","uvicorn","backend.main:app","--host","0.0.0.0","--port","8765","--no-proxy-headers","--no-access-log","--limit-concurrency","32"]

@@ -1,3 +1,7 @@
+# Final hackathon status
+
+V11 is frozen for supervised local demonstration and source review. The [README](README.md) and [Companion validation](VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) supersede the historical status below. Unattended deployment remains unverified.
+
 # Implementation status • 1.1
 
 See [audited release gates](docs/qa/10_FINAL_TEST_REPORT.md). 129 backend and 12 Edge tests passed. Fresh Windows setup, Docker runtime and restart persistence verified. After the offline audit, one authorized v1.1 clean Saaras v4 request with auto detection succeeded. The transcript matched the previous unprompted baseline. Normalized WER 8.33%, CER 1.79% against a provisional reference, latency 639 ms, RTF 0.0812. Metrics-only persistence verified. Estimated INR 0.064288. Noise and hints were not rerun on v1.1. Physical hardware, remote CI and public deployment pending.

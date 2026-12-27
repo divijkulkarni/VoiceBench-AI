@@ -9,6 +9,8 @@ from threading import Lock
 
 import httpx
 
+from . import provider as billing
+
 cancel_event = ContextVar("cancel_event", default=None)
 
 
@@ -65,6 +67,11 @@ def post(provider, payload, validate):
                     break
             elif delay > 0:
                 time.sleep(delay)
+            try:
+                billing.reserve(None if groq else len(payload["input"]) * 0.002)
+            except billing.ProviderError:
+                meta["status"] = "limit_or_configuration"
+                break
             _next[provider] = time.monotonic() + spacing
             meta["attempts"] += 1
             if not groq:

@@ -1,3 +1,5 @@
+> Historical checkpoint. Environment and temporary output names are generalized for publication. See [current setup](README.md#installation).
+
 # V9 engineering log
 
 ## Recovery
@@ -42,7 +44,7 @@ Recovered multilingual-8.1 / v8-context-2, schema 1 validation, optional ONNX, s
 
 ## Baseline
 
-422 Pytest, 20 explicit model and 21 Edge passed, zero skips or failures. Ruff lint/format, pip check, Prettier and TypeScript/Vite succeeded. Replayed 52 rows to %TEMP%\vb9-1798138073625-base.json. Next add a separate local schema 2, including partition checks against frozen cases. Preserve original labels and costs.
+422 Pytest, 20 explicit model and 21 Edge passed, zero skips or failures. Ruff lint/format, pip check, Prettier and TypeScript/Vite succeeded. Replayed 52 rows to %TEMP%\vb9-base.json. Next add a separate local schema 2, including partition checks against frozen cases. Preserve original labels and costs.
 
 ## Implementation
 
@@ -63,18 +65,18 @@ All commands below use cmd.exe from the project root. Offline environment assign
 ~~~bat
 rem Run from the repository root
 set PYTHONUTF8=1&& set PYTHON_DOTENV_DISABLED=1&& set SARVAM_API_KEY=
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest -q
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/integration_xlit.py -q
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pip check
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m ruff check backend
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m ruff format --check backend
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.validation docs/v8-fixtures.json %TEMP%\vb9-1798138073625-verified.json
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest backend/integration_xlit.py -q
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m ruff check backend
+.\.venv\Scripts\python.exe -m ruff format --check backend
+.\.venv\Scripts\python.exe -m backend.validation docs/v8-fixtures.json %TEMP%\vb9-verified.json
 call npm.cmd --prefix frontend run lint
 call npm.cmd --prefix frontend run build
-call npm.cmd --prefix frontend test -- --output=%TEMP%\vb9-1798138073625-guard
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.study docs/v9-development.json %TEMP%\vb9-1798138073625-dev.json
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.study docs/v9-development.json %TEMP%\vb9-1798138073625-repeat.json --compare %TEMP%\vb9-1798138073625-dev.json
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.profile_study
+call npm.cmd --prefix frontend test -- --output=%TEMP%\vb9-guard
+.\.venv\Scripts\python.exe -m backend.study docs/v9-development.json %TEMP%\vb9-dev.json
+.\.venv\Scripts\python.exe -m backend.study docs/v9-development.json %TEMP%\vb9-repeat.json --compare %TEMP%\vb9-dev.json
+.\.venv\Scripts\python.exe -m backend.profile_study
 .venv\Scripts\python.exe -X utf8 -m bandit -q -r backend -ll
 git diff --check
 ~~~
@@ -82,12 +84,12 @@ git diff --check
 The baseline used the same commands for pytest, integration, pip check, Ruff, frontend lint/build/test and schema 1 replay with suffix -base for browser output and -base.json for replay. The first candidate used -final and -final.json. The privacy pass used -guard and -guard.json. Final test synchronization only affected backend/test_contract.py. Additional targeted invocations used the same interpreter and offline variables.
 
 ~~~bat
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/test_v8.py backend/test_crossscript.py backend/integration_xlit.py -q
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/test_study.py -q --tb=short
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/test_study.py backend/test_contract.py -q --tb=short
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m pytest backend/test_api.py backend/test_audio.py backend/test_contract.py -x -q --tb=short
-call npm.cmd --prefix frontend test -- --output=%TEMP%\vb9-1798138073625-focused -g study
-%LOCALAPPDATA%\VoiceBenchXlit\Scripts\python.exe -m backend.study docs/v9-development.json %TEMP%\vb9-1798138073625-first.json
+.\.venv\Scripts\python.exe -m pytest backend/test_v8.py backend/test_crossscript.py backend/integration_xlit.py -q
+.\.venv\Scripts\python.exe -m pytest backend/test_study.py -q --tb=short
+.\.venv\Scripts\python.exe -m pytest backend/test_study.py backend/test_contract.py -q --tb=short
+.\.venv\Scripts\python.exe -m pytest backend/test_api.py backend/test_audio.py backend/test_contract.py -x -q --tb=short
+call npm.cmd --prefix frontend test -- --output=%TEMP%\vb9-focused -g study
+.\.venv\Scripts\python.exe -m backend.study docs/v9-development.json %TEMP%\vb9-first.json
 ~~~
 
 Focused runs passed 88, then 45/46/49 as study coverage grew, 94, 51 and one browser workflow respectively. Zero skips. These overlap the full runs. Initial import-order lint, a profiling lambda and a JSX delimiter caught by Prettier were corrected. The privacy pass had 470 backend passes and one failure in test_jobs under concurrent load. Its mock slept 0.4 seconds per call and the first job could finish before the second upload decoded. The unchanged deduplication assertion passed on immediate focused replay. Replaced the fixed sleep with a bounded event released after duplicate submission. Privacy pass model tests 20/20 and Edge 23/23.
@@ -96,7 +98,7 @@ Focused runs passed 88, then 45/46/49 as study coverage grew, 94, 51 and one bro
 
 ~~~bat
 .venv\Scripts\python.exe -X utf8 -m pip_audit --disable-pip --no-deps -r backend/requirements-xlit.txt --timeout 10
-call npm.cmd --prefix %TEMP%\vb9-1798138073625-public audit --registry=https://registry.npmjs.org --fetch-retries=0
+call npm.cmd --prefix %TEMP%\vb9-public audit --registry=https://registry.npmjs.org --fetch-retries=0
 ~~~
 
 The temporary npm audit input retained the public registry package graph, with root name and version replaced, and omitted source and project metadata. Only public packages were present. Python queried pinned package advisories without dependency resolution. Both reported no known vulnerabilities. pip-audit recommended hashes. No packages were upgraded. See the validation report for final counts.

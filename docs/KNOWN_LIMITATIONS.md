@@ -2,6 +2,10 @@
 
 [Home](../README.md) · [Timeline](DEVELOPMENT_JOURNEY.md) · [Decisions](ENGINEERING_DECISIONS.md) · [Results](BENCHMARK_RESULTS.md) · [Issues](ISSUE_HISTORY.md)
 
+## V11 update
+
+Companion missed 22 of 100 development questions and answered nine partially. Two of 20 fresh questions failed. The presenter verified a physical English S1 workflow. Physical Hindi and Marathi runs remain unverified. The public package includes measurements and no prerecorded clips. New synthesis can differ. Use the [full validation record](../VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) to interpret older figures below.
+
 | Boundary | Consequence | Responsible use |
 | --- | --- | --- |
 | Reference quality | A copied hypothesis or unverified reference can hide errors. | Compare with audio and use independent bilingual annotation before claiming accuracy. |

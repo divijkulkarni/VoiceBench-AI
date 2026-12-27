@@ -1,3 +1,5 @@
+> Historical checkpoint. Environment and temporary output names are generalized for publication. See [current setup](README.md#installation).
+
 # VoiceBench AI Multilingual V8 implementation
 
 Branch `test/multilingual-v8` at 71b9ac5 plus local changes. V7 and V6 remain at 8be1226 and 49e8fdd. No dependency, model or database migration.
@@ -31,7 +33,7 @@ Use fresh output files. Stop any old test server on 8799 before Playwright. Run 
 
 ~~~powershell
 # Run from the repository root
-$py = "$env:LOCALAPPDATA\VoiceBenchXlit\Scripts\python.exe"
+$py = ".\.venv\Scripts\python.exe"
 & $py -m pytest -q
 & $py -m pytest backend/integration_xlit.py -q
 & $py -m ruff check backend

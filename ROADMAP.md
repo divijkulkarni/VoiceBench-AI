@@ -1,3 +1,7 @@
+# After the hackathon
+
+Open work includes independent speech evaluation, reliable multilingual routing, physical Hindi and Marathi playback checks and public deployment safeguards. The English physical S1 test passed. The original planning list below predates V11. See [current limits](docs/KNOWN_LIMITATIONS.md).
+
 # Roadmap
 
 1. Verify a consented live recording and matched retest. Check microphone timing and multilingual references manually.
