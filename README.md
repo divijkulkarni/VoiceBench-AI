@@ -154,10 +154,13 @@ flowchart TB
 | Evidence | Recorded result | Interpretation |
 | --- | --- | --- |
 | Hindi synthetic command | Strict WER rose from **0% to 66.67%** at 5 dB | Two edits in three words on one clip |
-| Cross-script evaluation | **149,207 text pairs** | Evaluator checks without audio |
+| Historical evaluator checks | **149,207 text pairs** | Text only, without speech recognition |
+| [IndicVoices human speech](docs/VALIDATION.md#indicvoices-human-speech-evaluation) | **100 recordings · 5 languages** | 20 each in Hindi, Marathi, Tamil, Telugu and Bengali. Pooled strict WER 33.65%, normalized WER 18.80% |
+| **4 live Sarvam integrations** | Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B | Speech recognition, synthesis, translation and Companion routing |
+| **15 interactive findings** | 4 saved Sarvam observations and 11 constructed controls | The observations use two synthetic sources |
 | Companion | **18 of 20** fresh questions passed, **2 failed** | Answer usefulness on a small set of synthetic contexts |
 
-Findings Lab combines four observations from two synthetic sources with eleven authored controls. [See the full results and scoring criteria](docs/VALIDATION.md)
+[See the full results and scoring criteria](docs/VALIDATION.md)
 
 ## Technology Stack
 

@@ -147,6 +147,10 @@ test("translation has independent target and same audio comparison keeps distinc
   await expect(lab.getByRole("alert")).toBeVisible();
   expect(calls[0]).toContain('"codemix":"blue"');
   await lab.getByText("English translations").click();
+  await expect(lab.getByText(/valid paraphrase/).first()).toBeVisible();
+  await expect(
+    lab.getByText(/No independent bilingual assessment/).first(),
+  ).toBeVisible();
   await expect(lab.locator("textarea")).toHaveValue("");
   await lab.locator("textarea").fill("Blue lamp.");
   await lab.getByText("Approve paid run").click();

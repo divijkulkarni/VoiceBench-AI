@@ -236,6 +236,7 @@ export function Findings({ ask }: any) {
             <h3>{x.title}</h3>
             <p>{x.origin}</p>
             {x.measurements && <Signal data={x} />}
+            {x.kind === "translation" && <TranslationEvidence saved />}
             <Pair row={x.row} control={x.id.startsWith("C")} />
             {x.extra?.map((r: Obj, i: number) => (
               <div key={i}>
@@ -673,6 +674,24 @@ const hints: Obj = {
   translit: "Romanized reference",
   translate: "Independent English reference",
 };
+function TranslationEvidence({ saved = false }) {
+  return (
+    <>
+      <p>
+        <b>Lexical differences</b> · WER counts word edits and CER counts
+        character edits against the English reference. A valid paraphrase can
+        score above 100% when it adds words.
+      </p>
+      <p>
+        <b>Meaning preservation</b> · No independent bilingual assessment.
+        {saved
+          ? " Both saved outputs match the prewritten target. This checks wording only."
+          : " Check intent, names, dates, amounts and omissions against the source with a bilingual reviewer."}
+      </p>
+    </>
+  );
+}
+
 function TranslationRows({ rows, ask, language, cost }: any) {
   return (
     <div className="labcols">
@@ -821,11 +840,13 @@ export function Compare({ ready, ask, file, c, start, end }: any) {
                 onChange={(e) => E(e.target.value)}
               />
             </label>
-            <p>
-              Edits and phrase counts are lexical clues only. Verify additions,
-              omissions, dates, names, amounts and intent with a bilingual
-              reviewer. Equivalent translations can differ.
-            </p>
+            {translate ? (
+              <TranslationEvidence />
+            ) : (
+              <p>
+                Check edits and phrase counts against the selected references.
+              </p>
+            )}
             {(!file || !["hi-IN", "mr-IN"].includes(c.language)) && (
               <p>Load audio and select Hindi or Marathi to compare.</p>
             )}
@@ -1171,6 +1192,7 @@ function SavedCases({ kind, ask }: any) {
           ) : (
             <>
               {x.measurements && <Signal data={x} />}
+              {x.kind === "translation" && <TranslationEvidence saved />}
               <Pair row={x.row} />
               {x.extra?.map((r: Obj, i: number) => (
                 <div key={i}>

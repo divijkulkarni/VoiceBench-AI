@@ -583,6 +583,7 @@ def answer(e, tag, lang, *, question=None):
         lang,
         case,
         readback=companion.cited_series(question, e),
+        question=question,
     )
 
 
