@@ -7,31 +7,79 @@ React displays the reference, transcript and aligned edits together. FastAPI han
 ## From a clip to a report
 
 ```mermaid
-flowchart TD
-  UI["React and TypeScript"] --> Edge["Railway gateway"]
-  Edge --> API["FastAPI"]
-  API --> Fixtures["Fixed sample and saved findings"]
-  API --> Input["Decode, inspect, trim"]
-  Input --> Conditions["Clean and selected variations"]
-  Conditions --> Quota["Reserve before each approved attempt"]
-  Quota --> STT["Saaras v4"]
-  STT --> Scores["Word and character alignment"]
-  Fixtures --> Report["Results and exports"]
-  Scores --> Report
-  STT --> Native["Native transcript"]
-  Native --> MT["Mayura via quota check"]
-  MT --> Scores
-  API --> TTS["Bulbul via quota check"]
-  TTS --> Signal["Waveform and acoustic checks"]
-  Signal --> Report
-  TTS -->|Optional round trip| Input
-  Report --> UI
+---
+config:
+  flowchart:
+    nodeSpacing: 22
+    rankSpacing: 30
+    padding: 9
+    subGraphTitleMargin:
+      bottom: 8
+---
+flowchart TB
+  subgraph Entry["Public Railway deployment"]
+    direction LR
+    UI["React + TypeScript"] --> Gate["Security gateway<br/>Origin, IP and concurrency"]
+    Gate --> API["FastAPI<br/>Validate and route"]
+  end
+
+  subgraph Live["Live workflows"]
+    direction LR
+    Audio["Decode and trim<br/>16 kHz mono"] --> Stress["Stress Lab<br/>Seeded noise injection"]
+    Stress --> Budget[("SQLite usage ledger<br/>Reserve every attempt")]
+    Script["Voice Quality Lab<br/>Approved script"] --> Budget
+  end
+
+  subgraph Speech["Sarvam speech and translation"]
+    direction LR
+    TTS["Bulbul v4 Flash<br/>Synthesis and playback"] -->|Round trip| STT["Saaras v4<br/>Transcribe or translate"]
+    STT -->|Native text| MT["Mayura<br/>Text to English"]
+  end
+
+  subgraph Eval["Local evaluation against a reference"]
+    direction LR
+    Raw["Original text"] --> Strict["Strict WER / CER"]
+    Raw --> Norm["Cross-script review<br/>Unicode normalization<br/>IndicXlit ONNX<br/>transliteration"]
+    Raw --> Critical["Critical error flags<br/>Numbers, currency<br/>and negation"]
+  end
+
+  subgraph Results["Visitor results"]
+    direction LR
+    History[("Temporary results<br/>In-memory session")] --> Report["Reports, visualizations<br/>and exports"]
+    Demo["Findings Lab<br/>Saved evidence"] --> Report
+  end
+
+  subgraph Companion["VoiceBench Companion"]
+    direction LR
+    Question["Approved question<br/>SQLite quota check"] --> Chat["Sarvam 105B<br/>Topic selection"]
+    Chat -->|Topic| Advice["Local response<br/>grounded in evidence"]
+    Evidence["Selected measurements"] --> Advice
+  end
+
+  Entry --> Live
+  Entry -.->|Saved demo| Results
+  Live -->|Approved requests| Speech
+  Speech -->|Transcript or translation| Eval
+  Speech -->|Local audio checks| Results
+  Eval --> Results
+  Results -->|Selected evidence| Companion
+
+  style Entry fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+  style Live fill:#ecfeff,stroke:#0891b2,color:#164e63
+  style Speech fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95
+  style Eval fill:#f0fdf4,stroke:#16a34a,color:#14532d
+  style Results fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+  style Companion fill:#fdf2f8,stroke:#db2777,color:#831843
+  classDef item fill:#ffffff,stroke:#64748b,color:#0f172a
+  class UI,Gate,API,Audio,Stress,Budget,Script,TTS,STT,MT,Raw,Strict,Norm,Critical,History,Report,Demo,Question,Chat,Advice,Evidence item
+  linkStyle default stroke:#64748b,stroke-width:2px
 ```
 
-1. **Input.** [The web app](../frontend/src/main.tsx) collects a recording or upload, a reference, the output mode and the selected conditions. [Audio processing](../backend/audio.py) produces mono 16 kHz samples, rejects invalid clips and computes input diagnostics.
-2. **Execution.** [FastAPI](../backend/main.py) validates settings and queues a run. The UI polls its ID. Each condition retains its own outcome. A failed request leaves a gap instead of a fabricated score.
-3. **Evaluation.** [Metrics](../backend/metrics.py) calculate literal and normalized alignments. [Multilingual analysis](../backend/multilingual.py) and [surface review](../backend/surface.py) flag possible mismatches. Experimental suggestions cannot overwrite strict scores.
-4. **Inspection.** [Reports](../frontend/src/Report.tsx) show aligned edits, coverage, flags and condition comparisons. Exports follow the selected evidence. The fixed Sample path does not transcribe personal audio.
+1. **Route the request.** The [React client](../frontend/src/main.tsx) sends HTTPS requests through the [Railway gateway](../railhost.py). It checks the host, origin, route and workflow limits before forwarding to [FastAPI](../backend/main.py). Saved findings remain available when live access is unavailable.
+2. **Prepare a comparison.** [Audio processing](../backend/audio.py) validates the clip, converts it to mono 16 kHz and applies the selected trim. Stress Lab keeps a clean condition and adds seeded noise at selected signal-to-noise ratios. Voice Quality Lab starts from a script, measures the returned waveform locally and optionally requests a transcription.
+3. **Account for each call.** The [ledger](../railbudget.py) reserves usage in a SQLite transaction before each provider attempt, including retries, translation, Companion routing and playback. Arrows between models represent calls coordinated by FastAPI. The browser polls the run ID and each condition retains its own outcome.
+4. **Compare with a reference.** [Metrics](../backend/metrics.py) align the original words and Unicode code points for strict WER and CER. Unicode normalization and local [IndicXlit ONNX](../backend/xlit.py) suggestions support separate comparisons. [Multilingual analysis](../backend/multilingual.py) and [surface review](../backend/surface.py) flag changes to numbers, currency and negation without altering strict scores.
+5. **Review the evidence.** [Reports](../frontend/src/Report.tsx) display aligned edits, condition plots and export options. Session results expire from memory about ten minutes after completion or on restart. Persistent accounting excludes recordings and transcripts. Companion uses the selected evidence to explain a result.
 
 ## Provider boundaries
 
