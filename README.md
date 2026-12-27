@@ -1,8 +1,10 @@
 # VoiceBench AI — Find Where Speech AI Breaks
 
-**[Open the live demo ↗](https://voicebench-production-a387dab8.up.railway.app/)** · [View the evidence](docs/VALIDATION.md) · [Explore the architecture](docs/ARCHITECTURE.md)
-
 Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing**. Built by Divij Kulkarni for the Sarvam Year-End Hackathon.
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-007F73?style=flat-square&logo=fastapi&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)<br>
+![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-B94712?style=flat-square) ![ONNX](https://img.shields.io/badge/ONNX-005CED?style=flat-square&logo=onnx&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-086DD7?style=flat-square&logo=docker&logoColor=white) ![Railway](https://img.shields.io/badge/Railway-131415?style=flat-square&logo=railway&logoColor=white) [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-1664CF?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/divijkulkarni/VoiceBench-AI/actions)<br>
+![Pytest](https://img.shields.io/badge/Pytest-0A6892?style=flat-square&logo=pytest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-267A2D?style=flat-square) [![CI](https://img.shields.io/github/actions/workflow/status/divijkulkarni/VoiceBench-AI/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/divijkulkarni/VoiceBench-AI/actions/workflows/check.yml) [![MIT License](https://img.shields.io/badge/MIT%20License-475569?style=flat-square)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-087F5B?style=flat-square)](https://voicebench-production-a387dab8.up.railway.app/)
 
 ## Live Demo
 
