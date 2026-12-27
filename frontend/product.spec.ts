@@ -80,7 +80,7 @@ test("settings govern the session without enabling sharing", async ({
     "Codemix",
   );
   await page.locator(".brand").click();
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   await page.getByText("Experimental assisted review").click();
   await expect(page.getByText("Review locally")).toBeVisible();
   await expect(page.getByLabel(/Share with/)).toHaveCount(0);
@@ -208,7 +208,7 @@ test("Condition points support keyboard selection and single rows omit graphs", 
   page,
 }) => {
   await page.goto("/");
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   const point = page.locator(".chart circle").nth(1);
   await point.focus();
   await page.keyboard.press("Enter");
@@ -222,7 +222,7 @@ test("Condition points support keyboard selection and single rows omit graphs", 
   await page
     .getByRole("button", { name: "Evaluate Speech", exact: true })
     .click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(
     page.getByRole("heading", { name: "Transcript comparison" }),
   ).toBeVisible();

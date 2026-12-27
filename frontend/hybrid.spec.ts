@@ -22,7 +22,7 @@ test("assisted review only sends explicitly selected text", async ({
     });
   });
   await page.goto("/");
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   await page.getByText(/Experimental assisted review/).click();
   await page.getByLabel("Review language").selectOption("hi-IN");
   expect(requests).toHaveLength(0);
@@ -43,7 +43,7 @@ test("cancel a pending assisted review", async ({ page }) => {
     await route.abort().catch(() => {});
   });
   await page.goto("/");
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   await page.getByText(/Experimental assisted review/).click();
   await page.getByLabel("Review language").selectOption("mr-IN");
   await page.getByText("Review locally").click();

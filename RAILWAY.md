@@ -28,7 +28,7 @@ The persistent ledger stores timestamps, amounts, a random HMAC key and keyed IP
 
 ## Reproduce the deployment
 
-The overlay builds from the unmodified 151-file release at `344cb8ad9a7253131b061afb00ad3be88d7c6fda`. Use a full Git checkout, Python 3.14 with backend requirements, Node 24 and Linux Docker. The regular V11 Dockerfile and local setup retain their original behavior. Use the generated bundle for Railway.
+The overlay adds the current demo UI (`main.tsx`, `Labs.tsx`, `Report.tsx`) to the pinned 151-file release at `344cb8ad9a7253131b061afb00ad3be88d7c6fda`. Use a full Git checkout, Python 3.14 with backend requirements, Node 24 and Linux Docker. The regular V11 Dockerfile and local setup retain their original behavior. Use the generated bundle for Railway.
 
 ```powershell
 npm.cmd ci --prefix .railway --ignore-scripts

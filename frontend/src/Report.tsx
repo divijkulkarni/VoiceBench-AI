@@ -783,7 +783,7 @@ export function Report({
             {c.name} · {j.state}
           </h3>
           <span>
-            {c.source === "Sample" ? "Sample" : c.model} ·{" "}
+            {c.source === "Sample" ? "Simulated text" : c.model} ·{" "}
             {c.language === "unknown" ? r?.language || "Auto" : c.language} ·{" "}
             {c.mode} · {r?.label || "No result"}
           </span>

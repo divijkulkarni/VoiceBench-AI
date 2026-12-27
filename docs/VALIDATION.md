@@ -2,7 +2,7 @@
 
 [VoiceBench AI](../README.md) · [Scoring contract](TECHNICAL_NOTES.md#scoring-contract) · [Development journey](DEVELOPMENT_JOURNEY.md)
 
-**Explore Demo** shows illustrative text. **Findings Lab** pairs saved observations with authored controls. **Live runs** send approved inputs to providers for a fresh response.
+**Explore Demo** opens the saved V1 observation in **Findings Lab**. **Simulated example** opens a fixed Hinglish report. Both work without provider calls. **Live runs** send approved inputs to providers for a fresh response.
 
 ## Findings Lab
 
@@ -59,6 +59,17 @@ The December 26, 2026 records below came from individual Saaras v4 exports with 
 | 12:23 | Hindi transcription, pink noise sweep | Clean, 30, 20, 15, 10, 5 and 0 dB | 18.18% each | 18.18% each | 0% each | Unavailable |
 
 The earlier Hindi sweep never exceeded its 25% limit. It used a different clip from S1. Multiple conditions on one clip share the utterance and speaker. Equal rates can mask different edits.
+
+## IndicVoices human speech protocol
+
+**Planned study, no measured results yet.** [AI4Bharat IndicVoices](https://huggingface.co/datasets/ai4bharat/IndicVoices) (Javed et al., 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) lists audio, duration, speaker IDs and transcript fields for all five languages. Hugging Face requires users to accept access conditions before downloading the files. The 149,207-pair evaluator baseline below contains no audio.
+
+1. Pin dataset revision `c96f9088f138cf89d419da7e8e643e1f05c00a87`. Use the `valid` split in filename and row order. Target 20 clips each for Hindi, Marathi, Tamil, Telugu and Bengali. Use the supplied `text` reference and record missing references, duplicates, decode failures and clips outside 0.1–30 seconds.
+2. Within each language, rank rows by the SHA-256 digest of `20261227:language:row` in UTF-8, using the lowercase configuration name and zero-based split row. Take one eligible clip per known speaker before filling any gaps in rank order. Freeze the selection before inference.
+3. Run the first clip per language as a five-clip pilot included in the 100. Use Saaras v4 in `transcribe` mode with explicit language codes (`hi-IN`, `mr-IN`, `ta-IN`, `te-IN`, `bn-IN`), mono 16 kHz WAV and no hints or retries. Keep failed attempts in the log without replacing them.
+4. Apply VoiceBench strict WER, code-point CER and normalized WER. Pool edit counts and reference lengths per language and overall. Record unscored rows, latency and spending separately. Keep transcripts and recordings private. Report the first exact match and first discrepancy in sample order where available.
+
+The split identifies the source of the recordings. Saaras training overlap is unknown.
 
 ## Evaluator baseline
 

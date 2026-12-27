@@ -107,7 +107,7 @@
 +  useEffect(() => {
 +    if (!cfg) return;
 +    if (!cfg.configured) {
-+      demo();
++      go("Findings Lab");
 +      return;
 +    }
 +    const timer = window.setTimeout(
@@ -129,11 +129,11 @@
        </main>
      );
 @@ -635,9 +652,13 @@
-           </small>
+           <small className="tag">{sourceLabel()}</small>
          </nav>
        </header>
 +      <p role="status" className="info" style={{margin:"0.6rem auto",maxWidth:"76rem",padding:"0 1rem"}}>
-+        {cfg.configured ? "Public live demo · Approved requests go to Sarvam. Use non-sensitive clips and text. Temporary results expire after 10 minutes."
++        {cfg.configured ? "Saved examples are free. Only approved live requests go to Sarvam. Use non-sensitive clips and text. Temporary results expire after 10 minutes."
 +          : <>Live access is paused or busy. Showing saved demonstrations. <a href="/">Check live access</a></>}
 +      </p>
        {cfg.limitsValid === false && (
@@ -147,16 +147,16 @@
                    ) : (
                      <p className="info">
                        {file
--                        ? "Audio is loaded for local preview only. Select Live to transcribe it or remove it to use the sample."
-+                        ? "Audio is uploaded to the demo server for inspection. Select Live to transcribe it or remove it to use the sample."
-                         : "Sample uses a fixed Hinglish transcript. Select Live for audio recognition and output modes."}
+-                        ? "Audio is loaded for local preview only. Select Live Sarvam to transcribe it or remove it to use simulated text."
++                        ? "Audio is uploaded to the demo server for inspection. Select Live Sarvam to transcribe it or remove it to use simulated text."
+                         : "Simulated text uses a fixed Hinglish transcript. Only Live Sarvam sends audio for recognition."}
                      </p>
                    )}
 @@ -1139,7 +1160,7 @@
                        <p>
                          {cfg.configured
                            ? "Audio and keyterms go to Sarvam after confirmation."
--                          : "Missing API key. Choose Sample for a local demo."}
+-                          : "Missing API key. Choose Simulated text for a local demo."}
 +                          : "Live paused. Use Explore Demo or Findings Lab."}
                        </p>
                      </>
