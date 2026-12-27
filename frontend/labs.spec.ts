@@ -157,7 +157,7 @@ test("stress criteria are adjustable without rerunning the demo", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByText("Explore Demo", { exact: true }).first().click();
+  await page.getByText("Simulated example →", { exact: true }).first().click();
   await page.getByText(/Stress findings/).click();
   await page.getByLabel("Fail above").fill("25.5");
   await expect(page.getByLabel("Fail above")).toHaveValue("25.5");
@@ -378,7 +378,7 @@ test("handoff selected condition and pinned history across models", async ({
   page,
 }) => {
   await simulated(page);
-  await page.getByText("Explore Demo", { exact: true }).first().click();
+  await page.getByText("Simulated example →", { exact: true }).first().click();
   await page
     .getByRole("combobox", { name: /Audio condition/ })
     .selectOption("3");
@@ -537,4 +537,58 @@ test("handoff Evaluate Speech uses clean audio metadata and omits text", async (
   expect(calls[0]).toContain(JSON.stringify(data));
   expect(calls[0]).toContain('"language":"hi-IN"');
   expect(calls[0]).not.toContain(demo.rows[0].text);
+});
+
+test("Explore Demo opens saved Sarvam observations without calling a provider", async ({
+  page,
+}) => {
+  const posts: string[] = [];
+  await page.route("**/api/**", async (route) => {
+    if (route.request().method() === "GET") return route.continue();
+    posts.push(route.request().url());
+    await route.abort();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore Demo" }).click();
+  const cases = page.locator(".casegrid aside button");
+  await expect(cases).toHaveCount(15);
+  await expect(cases.first()).toHaveClass(/active/);
+  await expect(page.locator("nav .tag")).toHaveText("Saved demo");
+  const ids = [
+    "V1",
+    "S1",
+    "V2",
+    "T1",
+    ...Array.from(
+      { length: 11 },
+      (_, i) => "C" + String(i + 1).padStart(2, "0"),
+    ),
+  ];
+  const data = await (await page.request.get("/api/labs/findings")).json();
+  for (const [i, id] of ids.entries()) {
+    const item = data.find((x: { id: string }) => x.id === id);
+    await expect(cases.nth(i)).toContainText(
+      id + " · " + (i < 4 ? "Sarvam" : "Control"),
+    );
+    await cases.nth(i).click();
+    const panel = page.locator(".casegrid article").first();
+    await expect(panel.locator("h3").first()).toHaveText(item.title);
+    await expect(panel).toContainText(item.why);
+    await expect(panel).toContainText(
+      i < 4 ? "Saved Sarvam observation" : "Constructed example",
+    );
+    await expect(panel.getByText("Explain in Companion")).toBeEnabled();
+  }
+  await cases.nth(1).click();
+  await page.getByText("Explain in Companion").click();
+  await expect(
+    page.getByText("S1 · 5 dB · word shift", { exact: true }),
+  ).toBeVisible();
+  await page.locator(".brand").click();
+  await page.getByText("Simulated example →").click();
+  await expect(page.locator("nav .tag")).toHaveText("Simulated text");
+  await expect(
+    page.getByText(/fixed example transcripts/).first(),
+  ).toBeVisible();
+  expect(posts).toEqual([]);
 });

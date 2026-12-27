@@ -4,10 +4,10 @@ import { test, expect } from "@playwright/test";
 test("desktop workflow", async ({ page }) => {
   await page.goto("/");
   await page.screenshot({ path: "qa-home.png" });
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   await expect(page.getByText("Transcript comparison")).toBeVisible();
   await page.getByRole("button", { name: "Evaluate Speech" }).click();
-  await expect(page.getByText("Run sample")).toBeEnabled();
+  await expect(page.getByText("Run simulation")).toBeEnabled();
   await page.evaluate(() => {
     navigator.mediaDevices.getUserMedia = async () => {
       throw Error();
@@ -21,13 +21,13 @@ test("desktop workflow", async ({ page }) => {
     .fill(
       "Kal morning mujhe Pune se Mumbai ki ticket book karni hai budget fifteen hundred rupees hai aur return ticket cancel mat karna",
     );
-  await expect(page.getByText("Run sample")).toBeDisabled();
+  await expect(page.getByText("Run simulation")).toBeDisabled();
   await page.getByText("Remove", { exact: true }).first().click();
   await page.getByLabel("Input language").selectOption("hi-IN");
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(page.getByText("Transcript comparison")).toBeVisible();
   await page.getByText("Stress Lab", { exact: true }).click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(page.locator("tbody tr")).toHaveCount(4);
   await page.getByRole("button", { name: "10 dB", exact: true }).click();
   await expect(page.getByLabel("Audio condition")).toHaveValue("2");

@@ -30,7 +30,7 @@ for (const old of [false, true])
         await route.fulfill({ json: j });
       });
       await page.goto("/");
-      await page.getByText("Explore Demo", { exact: true }).first().click();
+      await page.getByText("Simulated example →", { exact: true }).first().click();
       const s = page.getByRole("region", { name: "Performance summary" });
       await expect(s).toContainText("Word Match Rate");
       await expect(s).toContainText(old ? "Alignment unavailable" : "75.0%");
@@ -78,7 +78,7 @@ test("Precision warning survives review and stays absent on older rows", async (
       await route.fulfill({ json: j });
     });
     await page.goto("/");
-    await page.getByText("Explore Demo", { exact: true }).first().click();
+    await page.getByText("Simulated example →", { exact: true }).first().click();
     const review = page.locator(".coverage");
     await expect(review).toBeVisible();
     await expect(

@@ -132,7 +132,7 @@ function Home({ go, demo }: any) {
             <button className="primary" onClick={() => go("Studio")}>
               Run a Benchmark <ArrowRight />
             </button>
-            <button onClick={demo}>
+            <button onClick={() => go("Findings Lab")}>
               <Play /> Explore Demo
             </button>
           </div>
@@ -142,7 +142,9 @@ function Home({ go, demo }: any) {
             <small>
               <Activity /> SIGNAL EXPLORER
             </small>
-            <span className="tag">Illustration</span>
+            <button className="tag" onClick={demo}>
+              Simulated example →
+            </button>
           </div>
           <div className="plot">
             <Wave data={wave(110)} pos={pos} onSeek={set} />
@@ -552,13 +554,17 @@ function App() {
         <select value={c[k]} onChange={(e) => patch({ [k]: e.target.value })}>
           {options.map((x) => (
             <option key={x} value={x}>
-              {x === "unknown"
-                ? "Auto detect"
-                : x === "hi-IN"
-                  ? "Hindi · hi-IN"
-                  : x === "mr-IN"
-                    ? "Marathi · mr-IN"
-                    : x}
+              {k === "source"
+                ? x === "Live"
+                  ? "Live Sarvam"
+                  : "Simulated text"
+                : x === "unknown"
+                  ? "Auto detect"
+                  : x === "hi-IN"
+                    ? "Hindi · hi-IN"
+                    : x === "mr-IN"
+                      ? "Marathi · mr-IN"
+                      : x}
             </option>
           ))}
         </select>
@@ -580,12 +586,26 @@ function App() {
     Datasets: "Research tools",
     Results: "Benchmark Results",
   };
-  const show =
-    page === "Home"
-      ? "Sample"
-      : page === "Results"
-        ? job?.config.source
-        : c.source;
+  const sourceLabel = () => {
+    switch (page) {
+      case "Home":
+        return "Free to explore";
+      case "Findings Lab":
+        return "Saved demo";
+      case "Voice Quality Lab":
+      case "VoiceBench Companion":
+        return ready ? "Live on approval" : "Saved demo";
+      case "Studio":
+      case "Stress Lab":
+        return live ? "Live Sarvam" : "Simulated text";
+      case "Results":
+        if (job?.replay) return "Saved replay";
+        if (job?.config.source === "Sample") return "Simulated text";
+        if (job?.config.source === "Live") return "Sarvam results";
+        if (busy && live) return "Live Sarvam";
+    }
+    return "Local review";
+  };
   return (
     <>
       <header>
@@ -623,16 +643,7 @@ function App() {
               {p === "Results" ? "Results" : (sections[p] ?? p)}
             </button>
           ))}
-          <small className="tag">
-            {job?.replay && page === "Results" ? "Replay · " : ""}
-            {[
-              "Findings Lab",
-              "Voice Quality Lab",
-              "VoiceBench Companion",
-            ].includes(page)
-              ? "Local lab"
-              : (show || "Sample") + " mode"}
-          </small>
+          <small className="tag">{sourceLabel()}</small>
         </nav>
       </header>
       {cfg.limitsValid === false && (
@@ -643,7 +654,7 @@ function App() {
       {err && <div role="alert">{err}</div>}
       {page === "Home" ? (
         busy ? (
-          <p role="status">Loading VoiceBench AI sample…</p>
+          <p role="status">Loading simulated example…</p>
         ) : (
           <Home go={go} demo={demo} />
         )
@@ -689,8 +700,8 @@ function App() {
             <article>
               <h3>No benchmark loaded</h3>
               <p>
-                Run a Live benchmark or open a saved result from History.
-                Explore Demo uses illustrative text only.
+                Run a benchmark or open a saved result from History. Explore
+                Demo opens saved Sarvam observations in Findings Lab.
               </p>
               <button onClick={() => go("Studio")}>Evaluate a clip</button>
             </article>
@@ -919,8 +930,8 @@ function App() {
                   ) : (
                     <p className="info">
                       {file
-                        ? "Audio is loaded for local preview only. Select Live to transcribe it or remove it to use the sample."
-                        : "Sample uses a fixed Hinglish transcript. Select Live for audio recognition and output modes."}
+                        ? "Audio is loaded for local preview only. Select Live Sarvam to transcribe it or remove it to use simulated text."
+                        : "Simulated text uses a fixed Hinglish transcript. Only Live Sarvam sends audio for recognition."}
                     </p>
                   )}
                 </article>
@@ -1139,7 +1150,7 @@ function App() {
                       <p>
                         {cfg.configured
                           ? "Audio and keyterms go to Sarvam after confirmation."
-                          : "Missing API key. Choose Sample for a local demo."}
+                          : "Missing API key. Choose Simulated text for a local demo."}
                       </p>
                     </>
                   ) : (
@@ -1240,7 +1251,7 @@ function App() {
                       ? "Processing…"
                       : live
                         ? "Run paid benchmark"
-                        : "Run sample"}
+                        : "Run simulation"}
                     <ArrowRight />
                   </button>
                 </article>
@@ -1368,7 +1379,7 @@ function App() {
                       <p>
                         {new Date(j.created * 1000).toLocaleString()} ·{" "}
                         {j.config.source === "Sample"
-                          ? "Sample · simulated text"
+                          ? "Simulated text"
                           : j.config.source}{" "}
                         · {j.config.levels?.length ? "Stress Lab" : "Clean"} ·{" "}
                         {j.config.model} ·{" "}
@@ -1456,7 +1467,7 @@ function App() {
                   {field("mode", "Default output mode", cfg.modes)}
                   <p>
                     Choose Verbatim to include spoken repetitions and fillers.
-                    Sample always uses fixed text.
+                    Simulated runs use fixed text without calling Sarvam.
                   </p>
                 </article>
                 <article>

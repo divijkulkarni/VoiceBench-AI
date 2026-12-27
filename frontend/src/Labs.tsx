@@ -149,19 +149,28 @@ function useCases() {
   }, []);
   return { items, error };
 }
+const observationOrder = ["V1", "S1", "V2", "T1"];
+function findingRank(item: Obj) {
+  const rank = observationOrder.indexOf(item.id);
+  return rank < 0 ? observationOrder.length : rank;
+}
+
 export function Findings({ ask }: any) {
   const { items, error } = useCases(),
     [filters, F] = useState<Obj>({}),
     [id, I] = useState("");
-  const list = items.filter((x) =>
-      Object.keys(filters).every((k) => !filters[k] || x[k] === filters[k]),
-    ),
+  const list = items
+      .filter((x) =>
+        Object.keys(filters).every((k) => !filters[k] || x[k] === filters[k]),
+      )
+      .sort((a, b) => findingRank(a) - findingRank(b)),
     x = list.find((t) => t.id === id) || list[0];
   return (
     <div className="labs">
       <p>
-        Review saved measurements and fictional controls. A reference
-        discrepancy alone cannot establish provider fault.
+        Compare clean Hindi (V1) with 5 dB noise (S1), then check Marathi
+        punctuation (V2). Saved Sarvam outputs and constructed controls use no
+        API calls.
       </p>
       <div className="labfilters">
         {["language", "product", "severity", "category", "status"].map((k) => (
@@ -210,7 +219,8 @@ export function Findings({ ask }: any) {
                 onClick={() => I(t.id)}
               >
                 <small>
-                  {t.id} · {t.language} · {t.severity}
+                  {t.id} · {t.id.startsWith("C") ? "Control" : "Sarvam"} ·{" "}
+                  {t.language} · {t.severity}
                 </small>
                 {t.title}
               </button>
@@ -218,7 +228,10 @@ export function Findings({ ask }: any) {
           </aside>
           <article key={x.id}>
             <small>
-              {x.product} / {x.status}
+              {x.id.startsWith("C")
+                ? "Constructed example"
+                : "Saved Sarvam observation"}{" "}
+              · {x.product} / {x.status}
             </small>
             <h3>{x.title}</h3>
             <p>{x.origin}</p>

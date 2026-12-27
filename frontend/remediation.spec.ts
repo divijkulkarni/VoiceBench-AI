@@ -4,7 +4,7 @@ test("keyboard demo, local defaults and partial history notice", async ({
   page,
 }) => {
   await page.goto("/");
-  const demo = page.getByText("Explore Demo").first();
+  const demo = page.getByText("Simulated example →").first();
   await demo.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText(/CSV and Markdown are summaries/)).toBeVisible();
@@ -23,7 +23,7 @@ test("a delayed cloud failure keeps the previous local review", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByText("Explore Demo").first().click();
+  await page.getByText("Simulated example →").first().click();
   await page.getByText(/Experimental assisted review/).click();
   await page.getByLabel("Review language").selectOption("hi-IN");
   await page.getByText("Review locally").click();

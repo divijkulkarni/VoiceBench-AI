@@ -12,12 +12,12 @@ async function studio(page: any) {
   await expect(
     page.getByText(/Audio is loaded for local preview/),
   ).toBeVisible();
-  await expect(page.getByText("Run sample")).toBeDisabled();
+  await expect(page.getByText("Run simulation")).toBeDisabled();
   await page.locator("textarea").fill(reference);
 }
 test("exports and real chart points", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   await expect(page.locator(".chart circle")).toHaveCount(4);
   const data: any = {};
   for (const type of ["JSON", "CSV", "Markdown"]) {
@@ -71,7 +71,7 @@ test("poll interruption does not crash results", async ({ page }) => {
   });
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(page.getByRole("alert")).toContainText("Polling interrupted", {
     timeout: 3000,
   });
@@ -99,7 +99,7 @@ test("layout and offline rehearsal", async ({ page }) => {
     [360, 800],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.getByText("Explore Demo").click();
+    await page.getByText("Simulated example →").click();
     await expect(page.getByText("Transcript comparison")).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -146,7 +146,7 @@ test("microphone lifecycle with browser test device", async ({
       await p.getByText("Pause", { exact: true }).click();
       await p.getByText("Resume", { exact: true }).click();
       await p.getByText("Stop", { exact: true }).click();
-      await expect(p.getByText("Run sample")).toBeDisabled();
+      await expect(p.getByText("Run simulation")).toBeDisabled();
       expect(await p.evaluate(() => (window as any).qaTrack.readyState)).toBe(
         "ended",
       );
@@ -159,7 +159,7 @@ test("demo label follows home mode", async ({ page }) => {
   await studio(page);
   await page.getByLabel("Run mode").selectOption("Live");
   await page.locator(".brand").click();
-  await expect(page.getByText("Sample mode")).toBeVisible({ timeout: 2000 });
+  await expect(page.getByText("Free to explore")).toBeVisible({ timeout: 2000 });
 });
 
 test("stress preview, threshold, retest and privacy", async ({ page }) => {
@@ -172,13 +172,13 @@ test("stress preview, threshold, retest and privacy", async ({ page }) => {
   await expect(page.locator("audio")).toHaveCount(1);
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(page.getByText(/First observed failure at 5 dB/)).toBeVisible();
   await page.getByText("Improve & retest").click();
   await page.getByLabel("Input language").selectOption("hi-IN");
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(page.getByText(/No WER change/)).toBeVisible();
   await page.getByText("History", { exact: true }).click();
   await page.getByText("Replay", { exact: true }).first().click();
@@ -289,7 +289,7 @@ test("project identity, notices and print attribution", async ({ page }) => {
     await (await page.request.get("/THIRD_PARTY_NOTICES.md")).text(),
   ).toContain("Cole Bemis");
   await page.locator(".brand").click();
-  await page.getByText("Explore Demo").click();
+  await page.getByText("Simulated example →").click();
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".print-heading")).toContainText("VoiceBench AI");
   await expect(page.locator(".print-heading")).toContainText(
@@ -365,7 +365,7 @@ test("script warnings, evaluation profiles and private replay", async ({
     );
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(
     page.getByText(/Different writing systems/).first(),
   ).toBeVisible();
@@ -444,7 +444,7 @@ test("review negation and amount differences", async ({ page }) => {
     );
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await expect(page.getByText(/confirmed · amount/).first()).toBeVisible();
   await expect(page.getByText(/review · negation/)).toBeVisible();
 });
@@ -547,7 +547,7 @@ test("INR variants keep original text and export a single canonical amount", asy
   await page.locator("textarea").fill(ref);
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await page.getByLabel("Evaluation metric").selectOption("enhanced");
   await expect(page.locator("tbody td").nth(1)).toHaveText("—");
   await expect(
@@ -590,7 +590,7 @@ test("unfamiliar script review keeps originals and abstains", async ({
   await page.locator("textarea").fill("অচেনা নাম 42");
   if (await page.getByText("Remove", { exact: true }).first().isVisible())
     await page.getByText("Remove", { exact: true }).first().click();
-  await page.getByText("Run sample").click();
+  await page.getByText("Run simulation").click();
   await page.getByLabel("Evaluation metric").selectOption("enhanced");
   const review = page.getByLabel("Cross-script review");
   await expect(review).toContainText("unresolved");
@@ -618,7 +618,7 @@ test("focused routes and audio isolation", async ({ page }) => {
   await expect(
     page.getByText(/Audio is loaded for local preview/),
   ).toBeVisible();
-  await expect(page.getByText("Run sample")).toBeDisabled();
+  await expect(page.getByText("Run simulation")).toBeDisabled();
   await page.locator(".brand").waitFor();
   await page.evaluate(() => {
     location.hash = "research";

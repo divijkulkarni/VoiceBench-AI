@@ -21,7 +21,7 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
 
 **No sign-in required.** Try this one-minute walkthrough in [Findings Lab on Railway](https://voicebench-production-a387dab8.up.railway.app/). Saved examples use no API credits.
 
-1. Open **Findings Lab → V1**. Read the three-word Hindi reference and the clean transcript.
+1. Choose **Explore Demo** to open **Findings Lab → V1**. Read the three-word Hindi reference and the clean transcript.
 2. Select **S1**. At 5 dB, `दीप` (lamp) became `द्वीप` (island) and the verb changed. Inspect both edits.
 3. Switch to **V2**. See how a punctuation change produces 33.33% strict word error rate (WER) and 0% normalized WER.
 
@@ -177,7 +177,7 @@ Set-Location VoiceBench-AI
 .\start.ps1
 ```
 
-Open `http://127.0.0.1:8765` and choose **Explore Demo**. No key is needed for saved examples. For local live calls, follow the [server configuration steps](docs/TECHNICAL_NOTES.md#local-setup). Run `.\test.ps1` after setup for offline regression checks.
+Open `http://127.0.0.1:8765` and choose **Explore Demo**. The separate **Simulated example** opens a fixed Hinglish report. Neither option requires a key. For local live calls, follow the [server configuration steps](docs/TECHNICAL_NOTES.md#local-setup). Run `.\test.ps1` after setup for offline regression checks.
 
 ## Documentation
 
