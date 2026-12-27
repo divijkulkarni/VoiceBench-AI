@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trends } from "./Labs";
 import { Assisted } from "./Assisted";
 export const pct = (n: any) => (n == null ? "—" : (100 * n).toFixed(1) + "%");
 const version = (j: any) => j.normalizationVersion ?? "legacy";
@@ -629,7 +630,14 @@ function Metrics({ r }: any) {
     </article>
   );
 }
-export function Report({ j, baseline, audioUrl, allowReview }: any) {
+export function Report({
+  j,
+  baseline,
+  audioUrl,
+  allowReview,
+  ask,
+  preview,
+}: any) {
   const [i, I] = useState(0),
     [profile, P] = useState("normalized"),
     [q, Q] = useState(""),
@@ -667,6 +675,26 @@ export function Report({ j, baseline, audioUrl, allowReview }: any) {
   const risk = rows.reduce(
     (a: number, x: any) => a + (x.risks?.length ?? x.riskCount ?? 0),
     0,
+  );
+  const comparable = !!(
+    baseline &&
+    baseline.id !== j.id &&
+    version(j) === version(baseline) &&
+    prior &&
+    j.pairing &&
+    j.pairing === baseline.pairing &&
+    j.version === baseline.version &&
+    j.state === "complete" &&
+    baseline.state === "complete" &&
+    c.mode === baseline.config.mode &&
+    s.micro != null &&
+    prior.micro != null &&
+    !s.unscored &&
+    !prior.unscored &&
+    !s.failed &&
+    !prior.failed &&
+    !s.skipped &&
+    !prior.skipped
   );
   const table = (
     <div
@@ -906,6 +934,26 @@ export function Report({ j, baseline, audioUrl, allowReview }: any) {
           )}
         </div>
       </div>
+      <Trends
+        rows={rows}
+        mode={mode}
+        metric={metric}
+        config={c}
+        current={r}
+        report={j}
+        comparison={
+          baseline && baseline.id !== j.id
+            ? {
+                priorModel: baseline.config.model,
+                paired: comparable && !!baseline.config.model && !!c.model,
+                prior: comparable ? prior.micro : undefined,
+                micro: comparable ? s.micro : undefined,
+              }
+            : undefined
+        }
+        preview={preview}
+        ask={ask}
+      />
       {r?.error ? (
         <p role="alert">
           {r.label} · {r.error}
@@ -968,21 +1016,7 @@ export function Report({ j, baseline, audioUrl, allowReview }: any) {
           </p>
           {version(j) !== version(baseline) ? (
             "Different normalization versions. Scores are not directly comparable."
-          ) : prior &&
-            j.pairing &&
-            j.pairing === baseline.pairing &&
-            j.version === baseline.version &&
-            j.state === "complete" &&
-            baseline.state === "complete" &&
-            c.mode === baseline.config.mode &&
-            s.micro != null &&
-            prior.micro != null &&
-            !s.unscored &&
-            !prior.unscored &&
-            !s.failed &&
-            !prior.failed &&
-            !s.skipped &&
-            !prior.skipped ? (
+          ) : comparable ? (
             <strong>
               {s.micro > prior.micro
                 ? "Observed regression"

@@ -54,3 +54,21 @@ The owner dates initialization to **December 23, 2026** and the V8 handoff to **
 | Dec 26 · Final Live evidence | Inspect four completed exports covering ten rows. Translation remained unscored. No threshold crossing was observed in the Hindi sweep. | [Final observations](BENCHMARK_RESULTS.md). No new calls, general robustness claim or independent adjudication. |
 
 The [decision record](ENGINEERING_DECISIONS.md) explains why seemingly better benchmark numbers did not automatically become scoring rules. The [limitations](KNOWN_LIMITATIONS.md) describe what would require new evidence.
+
+## V11 · Separating measurement from attribution
+
+After the 827-test UI freeze, the product added repeatable input comparisons. The original scoring functions stayed in place. The same Marathi clip scored 33.3% strict WER and zero normalized WER because a period became a danda. In a separate Hindi test, adding noise changed two words. Both differences are inspectable in [saved cases](../V11_BENCHMARK_RESULTS.md). Neither establishes which model caused an error.
+
+A generic Companion response to a metric question led to tighter topic instructions and a bounded fallback. A hidden demo player interfered with stress previews, so saved panels now mount only when opened. A translation test initially expected case folding in strict mode. Correcting the assertion kept the scoring contract intact. The [V11 report](../V11_IMPLEMENTATION_REPORT.md) records the 864 internal passes and separate clean-source results.
+
+## V11 release review and final demonstration
+
+**Protect the measurements.** The original stress result passed a single noisy score to Companion. A reader could inspect the Clean comparison on screen while the answer still said it was unavailable. Retaining the measured series and resolving catalogue IDs locally made the original inputs auditable. Translation now keeps both routes, and replay distinguishes paired from unmatched runs.
+
+**Protect the user.** Local review remained the default. Browser-scoped history and shared request accounting reduced accidental exposure and repeated spending. Public packaging started from a reviewed inventory. The release preserves the four sets of measured examples and omits the audio, private regression material, databases and developer exports. That choice limits exact waveform replay. New synthesis is another trial.
+
+**Test conversation as a separate problem.** The first live classifier often supplied several plausible topics for one question. Tests exposed unsolicited advice, wrong units and generic refusals. The team narrowed the classifier contract, validated candidate operations and computed the translation gap locally. In the final cycle all four previously partial questions passed a focused retest. The broader 100-question development set still had 22 failures and nine partials. The fresh set had 18 passes and two failures. The original compound S1 prompt remained inconsistent. The final measurement readback was tested offline.
+
+**Verify what the user hears.** English and Hindi initially passed synthetic browser playback. Marathi first failed, then played to completion on a later run with an incorrect initial explanation. A subsequent text retest returned the noise comparison. Finally, the presenter confirmed English microphone input, correct S1 evidence, explanation and audible Bulbul playback on physical hardware. The [validation matrix](../VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) separates those observations.
+
+**Freeze the evidence.** The final candidate uses the tested Companion implementation. Only publication documents, screenshots and inventory changed during the freeze. Its intended use is a supervised demonstration of Hindi and Marathi evaluation, including Romanized transcripts and English code-mixing. General speech accuracy and unattended public operation remain open questions.

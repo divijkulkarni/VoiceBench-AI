@@ -1,8 +1,12 @@
+import io
 import json
 import math
 import os
 import random
+import sqlite3
 import time
+import wave
+from contextlib import closing
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Literal, Protocol
@@ -109,6 +113,49 @@ class ProviderError(Exception):
     pass
 
 
+class UsageLimit(ProviderError):
+    """No HTTP attempt was made for this reservation."""
+
+
+def reserve(price):
+    """Debit one outbound attempt atomically. Shared by workers using the same SQLite file."""
+    if not LIMITS_VALID or os.getenv("VOICE_DEPLOYMENT", "auto") not in {
+        "auto",
+        "private-compose",
+    }:
+        raise UsageLimit("Paid requests disabled")
+    if price is None and BUDGET is not None:
+        raise UsageLimit("No INR estimate available")
+    if CAP is None and BUDGET is None:
+        return
+    # Round each reservation upward to a nano-rupee. Keep uncertain attempts charged.
+    units = math.ceil((price or 0) * 1_000_000_000)
+    path = os.getenv("VOICE_DB") or str(
+        Path(__file__).resolve().parents[1] / "voicebench.db"
+    )
+    if path == ":memory:":
+        raise UsageLimit("A persistent usage ledger is required")
+    try:
+        with closing(sqlite3.connect(path, timeout=3)) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS paid_attempts(at REAL NOT NULL, units INTEGER NOT NULL)"
+            )
+            now = time.time()
+            conn.execute("DELETE FROM paid_attempts WHERE at<=?", (now - 86400,))
+            count, spent = conn.execute(
+                "SELECT count(*),coalesce(sum(units),0) FROM paid_attempts"
+            ).fetchone()
+            if (CAP is not None and count >= CAP) or (
+                BUDGET is not None and spent + units > BUDGET * 1_000_000_000
+            ):
+                raise UsageLimit("Shared 24-hour request or estimate limit reached")
+            conn.execute("INSERT INTO paid_attempts VALUES(?,?)", (now, units))
+            conn.commit()
+    except (sqlite3.Error, OverflowError) as exc:
+        raise UsageLimit("Usage ledger unavailable") from exc
+
+
 stt_attempts: ContextVar[int] = ContextVar("stt_attempts", default=0)
 
 
@@ -117,7 +164,15 @@ class SarvamProvider:
         fields = dict(language_code=c.language, mode=c.mode, model=c.model)
         if c.keyterms:
             fields["keyterms"] = json.dumps(c.keyterms)
+        price = 0.0
+        if BUDGET is not None or CAP is not None:
+            try:
+                with wave.open(io.BytesIO(audio)) as clip:
+                    price = RATE * clip.getnframes() / clip.getframerate() / 60
+            except (wave.Error, EOFError, ZeroDivisionError) as exc:
+                raise UsageLimit("Cannot estimate audio duration") from exc
         for attempt in range(2):
+            reserve(price)
             try:
                 stt_attempts.set(stt_attempts.get() + 1)
                 r = httpx.post(

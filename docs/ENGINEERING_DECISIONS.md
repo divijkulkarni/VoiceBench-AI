@@ -2,6 +2,20 @@
 
 [Home](../README.md) · [Timeline](DEVELOPMENT_JOURNEY.md) · [Evidence](BENCHMARK_RESULTS.md) · [Issue history](ISSUE_HISTORY.md) · [Limits](KNOWN_LIMITATIONS.md)
 
+## V11 decision record
+
+| Decision | Reason and consequence |
+| --- | --- |
+| Keep strict WER and CER immutable | A punctuation edit and a changed command both count as literal edits. Separate normalized scores and flags explain the difference without changing the original. |
+| Retain uncertainty across scripts | Hindi and Marathi can appear in Devanagari, Roman writing or mixed English. Similar spellings and sounds can have different meanings. Withhold uncertain projections and show the original pair. |
+| Compare on controlled inputs | Hold the recording and reference constant during noise sweeps. Preserve missing points. A first observed crossing gives no exact threshold between tested levels. |
+| Use a prewritten English target | Direct Saaras and Saaras followed by Mayura use the same target. A difference includes possible transcription effects. WER alone cannot identify a translation error. |
+| Give the model a limited role | Sarvam 105B routes the question. The server checks the evidence and computes values. Invalid labels cannot introduce model-written numbers. Missed or irrelevant topics remain possible. |
+| Separate voice approvals | Dictation sends audio, routing sends the reviewed question and playback sends answer text. Each has a separate consent and cost boundary. Audible output does not establish factual correctness. |
+| Keep the public edition reproducible within its consent limits | Retain consent-cleared examples, test fixtures, measurements and scripts. Remove private material and generated recordings. Exact playback of the archived waveforms is unavailable. |
+
+[Four integration contracts](../V11_SARVAM_INTEGRATIONS.md) · [Validation and counterexamples](../VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md)
+
 ## Where Sarvam is used
 
 | Scope | Implementation and data boundary |

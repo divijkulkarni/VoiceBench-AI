@@ -1,3 +1,5 @@
+import { Findings, Voice, Companion, Compare, Saved, evidence } from "./Labs";
+import { Telescope, Radio, MessagesSquare } from "lucide-react";
 import { Dataset } from "./Dataset";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -290,6 +292,7 @@ const researchHost = ["localhost", "127.0.0.1", "[::1]"].includes(
 function App() {
   const [start, Start] = useState(0),
     [end, End] = useState(0);
+  const [context, Context] = useState<Opt>();
   const [cfg, C] = useState<Opt>(),
     [page, P] = useState(
       researchHost && location.hash === "#research" ? "Datasets" : "Home",
@@ -323,6 +326,7 @@ function App() {
   const patch = (v: Opt) => set((old) => ({ ...old, ...v }));
   const fail = (e: any) => E(e.message || "Unable to complete request.");
   const go = (p: string) => {
+    if (p !== "VoiceBench Companion") Context(undefined);
     if (location.hash === "#research" && p !== "Datasets")
       window.history.replaceState(
         null,
@@ -432,6 +436,8 @@ function App() {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const r = new MediaRecorder(stream);
       r.onerror = () => {
+        r.onstop = null;
+        B(false);
         stream?.getTracks().forEach((t) => t.stop());
         R("");
         E("Recording failed. Check the audio device.");
@@ -561,6 +567,11 @@ function App() {
       )}
     </label>
   );
+  const ask = (row: Opt, title: string, m?: Opt, details?: Opt) => {
+    Context({ title, evidence: evidence(row, m, details) });
+    go("VoiceBench Companion");
+  };
+  const ready = !!(cfg.localStudy && cfg.configured);
   const live = c.source === "Live";
   const languageOptions = ["hi-IN", "mr-IN", "unknown"];
   if (!languageOptions.includes(c.language)) languageOptions.push(c.language);
@@ -590,6 +601,9 @@ function App() {
           {[
             ["Studio", Mic],
             ["Stress Lab", FlaskConical],
+            ["Findings Lab", Telescope],
+            ["Voice Quality Lab", Radio],
+            ["VoiceBench Companion", MessagesSquare],
             ["Results", Activity],
             ["History", History],
             ["Settings", Settings2],
@@ -611,7 +625,13 @@ function App() {
           ))}
           <small className="tag">
             {job?.replay && page === "Results" ? "Replay · " : ""}
-            {show || "Sample"} mode
+            {[
+              "Findings Lab",
+              "Voice Quality Lab",
+              "VoiceBench Companion",
+            ].includes(page)
+              ? "Local lab"
+              : (show || "Sample") + " mode"}
           </small>
         </nav>
       </header>
@@ -653,6 +673,15 @@ function App() {
                 </button>
               )}
           </div>
+          {page === "Findings Lab" && <Findings ask={ask} />}
+          {page === "Voice Quality Lab" && <Voice ask={ask} ready={ready} />}
+          {page === "VoiceBench Companion" && (
+            <Companion
+              context={context}
+              clear={() => Context(undefined)}
+              ready={ready}
+            />
+          )}
           {page === "Results" && busy && !job && (
             <p role="status">Preparing results…</p>
           )}
@@ -898,6 +927,9 @@ function App() {
                 {page === "Stress Lab" && (
                   <article>
                     <small>CONDITIONS · CLEAN INCLUDED</small>
+                    <div className="labs">
+                      <Saved kind="stress" ask={ask} />
+                    </div>
                     <p>
                       Quick adds three noise levels. Full noise adds six. Lower
                       dB means stronger noise. Reset keeps only clean audio.
@@ -1041,6 +1073,17 @@ function App() {
                       "Critical words or phrases, comma separated",
                     )}
                 </article>
+                {page === "Studio" && (
+                  <Compare
+                    key={url}
+                    file={file}
+                    c={c}
+                    start={0}
+                    end={0}
+                    ready={ready}
+                    ask={ask}
+                  />
+                )}
               </div>
               <aside>
                 {paired && (
@@ -1250,6 +1293,16 @@ function App() {
                   <Report
                     key={job.id}
                     j={job}
+                    ask={ask}
+                    preview={
+                      job.config.source === "Live" &&
+                      !job.replay &&
+                      !job.dataset &&
+                      file
+                        ? (label: string) =>
+                            upload("preview", file, job.config, label)
+                        : undefined
+                    }
                     baseline={baseline}
                     allowReview={allowReview}
                     audioUrl={
@@ -1276,6 +1329,10 @@ function App() {
                 />
                 <button onClick={() => go("Studio")}>New benchmark</button>
               </div>
+              <p>
+                History is private to this browser profile. Clearing cookies
+                loses access. Older unassigned runs stay in the local database.
+              </p>
               <p>
                 {history.length} saved runs ·{" "}
                 {history.reduce((s, j) => s + (j.summary.success ?? 0), 0)}{" "}
@@ -1450,8 +1507,8 @@ function App() {
                   Sarvam key{" "}
                   {cfg.configured ? "present (unverified)" : "missing"} · ₹
                   {cfg.rate}/min
-                  {cfg.cap != null && <> · {cfg.cap} requests per run</>}
-                  {cfg.budget != null && <> · ₹{cfg.budget} per run</>}
+                  {cfg.cap != null && <> · {cfg.cap} requests per 24h</>}
+                  {cfg.budget != null && <> · ₹{cfg.budget} per 24h</>}
                   <p>
                     Edit the server’s .env and restart to update credentials.
                     Use History to delete saved records.

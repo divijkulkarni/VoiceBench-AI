@@ -34,14 +34,15 @@ def run():
     with tempfile.TemporaryDirectory() as td:
         db = Path(td) / "isolated.db"
         main.db = str(db)
-        client = TestClient(main.app)
+        client = TestClient(
+            main.app, base_url="http://127.0.0.1:18861", client=("127.0.0.1", 1234)
+        )
         x = np.sin(np.arange(128000) * 0.1) * 0.12
         raw = wav(x)
 
         def one():
             res = client.post(
                 "/api/runs",
-                files={"file": ("fixture.wav", raw)},
                 data={
                     "settings": json.dumps(
                         dict(
@@ -84,7 +85,7 @@ def run():
                     db_bytes=db.stat().st_size,
                 )
             )
-        output["history_ms"] = measure(main.history)
+        output["history_ms"] = measure(lambda: client.get("/api/runs").json())
         output["report_ms"] = measure(lambda: json.dumps(j), 50)
         if sys.platform == "win32":
             output["rss_bytes"] = int(
@@ -97,7 +98,7 @@ def run():
                     ]
                 )
             )
-        assert len(main.history()) == 41
+        assert len(client.get("/api/runs").json()) == 41
         env = dict(os.environ, VOICE_DB=str(db), SARVAM_API_KEY="")
         for _ in range(2):
             t = clock()
@@ -115,7 +116,9 @@ def run():
                 stderr=subprocess.DEVNULL,
             )
             try:
-                with httpx.Client(base_url="http://127.0.0.1:18861", timeout=3) as c:
+                with httpx.Client(
+                    base_url="http://127.0.0.1:18861", timeout=3, cookies=client.cookies
+                ) as c:
                     for i in range(100):
                         try:
                             assert p.poll() is None

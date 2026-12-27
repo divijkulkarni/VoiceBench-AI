@@ -11,6 +11,13 @@ README.md
 RELEASE_FILES.txt
 ROADMAP.md
 THIRD_PARTY_NOTICES.md
+V11_BENCHMARK_RESULTS.md
+V11_DEPLOYMENT_READINESS.md
+V11_IMPLEMENTATION_PROGRESS.md
+V11_IMPLEMENTATION_REPORT.md
+V11_KNOWN_LIMITATIONS.md
+V11_SARVAM_INTEGRATIONS.md
+VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md
 VOICEBENCH_FINAL_BENCHMARK_PROTOCOL.md
 VOICEBENCH_HYBRID_BENCHMARK.md
 VOICEBENCH_HYBRID_IMPLEMENTATION.md
@@ -25,6 +32,8 @@ VOICEBENCH_V9_PROGRESS.md
 VOICEBENCH_V9_VALIDATION.md
 backend/__init__.py
 backend/audio.py
+backend/companion.py
+backend/companion_cases.json
 backend/context.py
 backend/controlled.py
 backend/controlled_cloud.py
@@ -38,6 +47,8 @@ backend/hybrid_benchmark.py
 backend/hybrid_cloud.py
 backend/hybrid_evaluator.py
 backend/hybrid_fields.py
+backend/lab_examples.json
+backend/labs.py
 backend/live_check.py
 backend/main.py
 backend/metrics.py
@@ -55,8 +66,10 @@ backend/surface.py
 backend/synthetic.py
 backend/test_api.py
 backend/test_audio.py
+backend/test_companion.py
 backend/test_contract.py
 backend/test_hybrid.py
+backend/test_labs.py
 backend/test_limits.py
 backend/test_metrics.py
 backend/test_multilingual.py
@@ -70,6 +83,7 @@ backend/test_unicode.py
 backend/test_v8.py
 backend/validation.py
 backend/xlit.py
+compose.v11.yaml
 docker-compose.yml
 docs/BENCHMARK_RESULTS.md
 docs/DEVELOPMENT_JOURNEY.md
@@ -93,6 +107,7 @@ docs/qa/09_BUG_REPORT.md
 docs/qa/10_FINAL_TEST_REPORT.md
 docs/qa/11_HACKATHON_READINESS.md
 docs/qa/PROGRESS.md
+docs/screenshots/findings.png
 docs/screenshots/stress.png
 docs/screenshots/workspace.png
 docs/v8-fixtures.json
@@ -105,10 +120,9 @@ docs/xlit-LICENSE.txt
 docs/xlit-gate.md
 frontend/audit.spec.ts
 frontend/copy-notices.mjs
-frontend/docs-home.png
 frontend/hybrid.spec.ts
 frontend/index.html
-frontend/mobile.png
+frontend/labs.spec.ts
 frontend/mockDataset.ts
 frontend/package-lock.json
 frontend/package.json
@@ -119,9 +133,11 @@ frontend/public/voicebench.svg
 frontend/remediation.spec.ts
 frontend/src/Assisted.tsx
 frontend/src/Dataset.tsx
+frontend/src/Labs.tsx
 frontend/src/Report.tsx
 frontend/src/Study.tsx
 frontend/src/Validation.tsx
+frontend/src/labs.css
 frontend/src/main.tsx
 frontend/src/style.css
 frontend/surface.spec.ts

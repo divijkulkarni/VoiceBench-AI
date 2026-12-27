@@ -271,7 +271,11 @@ def test_profile_storage(client, monkeypatch, retain):
         assert_redacted(saved["rows"])
     legacy = dict(saved, id="old", summary={"micro": 0.123})
     del legacy["profiles"], legacy["normalizationVersion"]
-    main.query("INSERT INTO runs VALUES(?,?)", ("old", json.dumps(legacy)))
+    main.query(
+        "INSERT INTO runs VALUES(?,?)",
+        ("old", json.dumps(legacy)),
+        main.query("SELECT owner FROM run_owners LIMIT 1")[0][0],
+    )
     assert client.get("/api/runs/old").json() == legacy
 
 
@@ -328,10 +332,10 @@ def test_protected_defaults(personal_client, monkeypatch):
     assert post(c, "inspect").status_code == 429
     main.starts.clear()
     assert (
-        post(c, source="Live", approve=True, levels=provider.LEVELS).status_code == 400
+        post(c, source="Live", approve=True, levels=provider.LEVELS).status_code == 403
     )
     monkeypatch.setattr(main, "RATE", 240)
-    assert post(c, source="Live", approve=True).status_code == 400
+    assert post(c, source="Live", approve=True).status_code == 403
 
 
 def test_nonlocal_guards(client, monkeypatch):
@@ -418,7 +422,11 @@ def test_cross_script_inr_api(client, monkeypatch):
     saved = client.get("/api/runs").json()[0]
     old = dict(saved, id="v1", normalizationVersion="multilingual-1")
     old["profiles"]["enhanced"]["summary"]["micro"] = 2 / 21
-    main.query("INSERT INTO runs VALUES(?,?)", ("v1", json.dumps(old)))
+    main.query(
+        "INSERT INTO runs VALUES(?,?)",
+        ("v1", json.dumps(old)),
+        main.query("SELECT owner FROM run_owners LIMIT 1")[0][0],
+    )
     assert client.get("/api/runs/v1").json() == old
 
 
@@ -466,7 +474,11 @@ def test_v4_contract(client, version):
     assert "spans" not in saved["rows"][0]["diagnostic"] and "अनजान" not in str(saved)
     old = dict(saved, id="archived", normalizationVersion=version)
     old["profiles"]["enhanced"]["summary"]["micro"] = 0.0
-    main.query("INSERT INTO runs VALUES(?,?)", ("archived", json.dumps(old)))
+    main.query(
+        "INSERT INTO runs VALUES(?,?)",
+        ("archived", json.dumps(old)),
+        main.query("SELECT owner FROM run_owners LIMIT 1")[0][0],
+    )
     assert client.get("/api/runs/archived").json() == old
 
 
@@ -492,3 +504,56 @@ def test_sample_is_text_only(client):
         result["rows"][0]["text"] == provider.FIXTURE
         and "seconds" not in result["rows"][0]
     )
+
+
+@pytest.mark.parametrize("retain", [False, True])
+def test_history_browser_boundary(client, retain):
+    with TestClient(
+        main.app, base_url="http://127.0.0.1:8765", client=("127.0.0.1", 5555)
+    ) as other:
+        r = post(client, reference="synthetic-marker", retain=retain)
+        assert (
+            "HttpOnly" in r.headers["set-cookie"]
+            and "SameSite=strict" in r.headers["set-cookie"]
+        )
+        j = wait(client, r)
+        path = "/api/runs/" + j["id"]
+        assert "synthetic-marker" in client.get(path).text
+        assert other.get("/api/runs").json() == []
+        second = wait(other, post(other, name="other"))
+        assert second["id"] != j["id"]
+        for cached in [True, False]:
+            if not cached:
+                main.jobs.clear()
+            assert other.get(path).status_code == 404
+            assert other.post(path + "/cancel", json={}).status_code == 404
+            assert other.delete(path).status_code == 404
+            assert [x["id"] for x in other.get("/api/runs").json()] == [second["id"]]
+            assert client.get(path).status_code == 200
+        assert ("synthetic-marker" in client.get(path).text) == retain
+        assert client.delete(path).status_code == 200
+        assert not main.query("SELECT id FROM run_owners WHERE id=?", (j["id"],))
+
+
+def test_unassigned_legacy_history_stays_private(client):
+    wait(client, post(client))
+    main.query("INSERT INTO runs VALUES(?,?)", ("prior", "original"))
+    assert client.get("/api/runs/prior").status_code == 404
+    assert client.delete("/api/runs/prior").status_code == 404
+    assert main.query("SELECT data FROM runs WHERE id='prior'") == [("original",)]
+
+
+@pytest.mark.parametrize("cap,budget", [(1, None), (None, 0.009)])
+def test_no_hidden_retry_under_limits(client, monkeypatch, cap, budget):
+    monkeypatch.setattr(main, "CAP", cap)
+    monkeypatch.setattr(main, "BUDGET", budget)
+    calls = []
+
+    def fail(*args, **kwargs):
+        calls.append(1)
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(httpx, "post", fail)
+    j = wait(client, post(client, source="Live", approve=True))
+    assert j["state"] == "failed"
+    assert len(calls) == j["attempts"] == j["requests"] == 1

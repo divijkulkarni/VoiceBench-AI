@@ -17,8 +17,9 @@ Status describes the demonstrated failure at freeze or submission review. Resolv
 | 061–083 | [Audit F01–F23](#comprehensive-audit-and-remediation) |
 | 084–095 | [Linguistic and independent review](#linguistic-and-independent-review) |
 | 096–103 | [Release and submission](#release-and-submission) |
+| 104–113 | [V11 release review](#v11-release-review) |
 
-Partially resolved (17) · Mitigated (29) · Resolved (29) · Rejected approach (3) · Known limitation (18) · Unverified (7)
+Historical counts for 001–103 only · Partially resolved (17) · Mitigated (29) · Resolved (29) · Rejected approach (3) · Known limitation (18) · Unverified (7)
 
 ## Prototype through V4
 
@@ -1269,3 +1270,20 @@ Partially resolved (17) · Mitigated (29) · Resolved (29) · Rejected approach 
 | Attempt | Compare local strings without publishing text |
 | Decision | Omit unverified examples from the public source edition |
 | Evidence | Six initial matches and one further module found by joining adjacent strings. Five files omitted. Rights to omitted material remain unverified. |
+
+## V11 release review
+
+The following entries extend the historical register. The [question matrix](../VOICEBENCH_COMPANION_FINAL_VALIDATION_REPORT.md) and [case measurements](../V11_BENCHMARK_RESULTS.md) distinguish live observations from local replays.
+
+| ID | Observed issue and cause | Decision and verification | Status |
+| --- | --- | --- | --- |
+| 104 | Clean and noisy measurements became a single score on handoff. | Resolve bundled IDs locally and keep the series. D002 returned the first observed increase. | Resolved for measured pair |
+| 105 | A different selection could retain old lab output. | Clear stale requests and results when inputs change. Verify 25 handoffs per edition, including 15 cases, history and comparisons. | Mitigated |
+| 106 | Individual approvals could leave retry and concurrent spending unclear. | Reserve attempts against configured caps in the shared database. Other databases and external key use remain separate. | Mitigated |
+| 107 | History and exports could share sensitive details. | Scope access by browser, make text retention optional and exclude private fixtures and audio from publication. Exports still require review. | Mitigated |
+| 108 | Multiple guessed topics produced irrelevant advice on latency, comparison and noise. | Limit operations and use available measurement types. Historical H007, H010 and H011 passed R001–R003. | Partially resolved |
+| 109 | Two translation rates left the requested difference implicit. | Compute two-stage minus direct WER in percentage points. R004 returned +25.0 pp for 50% versus 25%. | Resolved for scored pairs |
+| 110 | A Marathi playback attempt failed. The analysis duration limit could also reject long replies. | Separate playback limits. A later muted Edge run reached 17.12 seconds. The original failure cause is unconfirmed. | Mitigated |
+| 111 | Spoken Marathi asked for a noise level but the answer described RMS. | Use measured axes to disambiguate. V003 passed on resubmitted text. The corrected answer was not played again. | Partially resolved |
+| 112 | Compound S1 routing varied, and valid questions sometimes received refusals. | Require matching level and percentage for a limited local readback. D001 and V001 failed live. No final live repeat followed the offline safeguard. | Open |
+| 113 | Synthetic browser audio could not verify a physical conversation. | Presenter confirmed one English microphone, S1 explanation and speaker test. Hindi and Marathi physical paths remain unverified. | Resolved for that English test only |

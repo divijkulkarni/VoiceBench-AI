@@ -240,6 +240,7 @@ def test_pilot_is_dry_bound_and_stops_on_first_error(tmp_path, monkeypatch):
 
     from . import pilot, provider
 
+    monkeypatch.setenv("VOICE_DB", str(tmp_path / "usage.db"))
     p = tmp_path / "pilot.json"
     target = tmp_path / "results.jsonl"
     plan = json.loads((study.DOCS / "v9-pilot.json").read_bytes())
