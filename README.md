@@ -4,7 +4,11 @@
 
 [Run locally](#installation) · [See the evidence](#evidence) · [Four Sarvam integrations](#four-sarvam-integrations) · [Development journey](docs/DEVELOPMENT_JOURNEY.md) · [Limitations](#privacy-and-known-limitations)
 
-**Final hackathon release.** Use a trusted local machine for a supervised demonstration. Explore Demo and the 15 Findings Lab cases work without credentials. Live actions require consent and can incur charges. Unattended public deployment remains outside this release.
+**[Open the public Railway demo](https://voicebench-production-a387dab8.up.railway.app/)** · [Railway deployment guide](RAILWAY.md)
+
+No sign-in is required. Live access is scheduled through **December 30, 2026, at 11:59 PM IST**. Approved live requests send data to Sarvam. Use only non-sensitive audio and text. When limits are reached or live access ends, the site switches to saved demonstrations while hosting remains available.
+
+**Local V11 release.** The local setup and [protected Docker demo](V11_DEPLOYMENT_READINESS.md) retain their original access rules. Explore Demo and the 15 Findings Lab cases work without credentials. The Railway deployment adds separate public access controls.
 
 ## The problem
 

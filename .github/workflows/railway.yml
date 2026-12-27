@@ -1,0 +1,39 @@
+name: Railway safeguards
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  public-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHON_DOTENV_DISABLED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check deployment code and build the isolated source tree
+        run: |
+          python -m pip install -r backend/requirements.txt
+          python -m ruff check rail*.py test_railway*.py
+          bundle=$(python -c 'import railpack; print(railpack.bundle(models=False))')
+          cp test_railway*.py "$bundle/"
+          cp backend/test_companion.py backend/test_labs.py backend/companion_cases.json "$bundle/backend/"
+          echo "BUNDLE=$bundle" >> "$GITHUB_ENV"
+      - name: Test public access, budgets, isolation, labs and routing offline
+        run: |
+          cd "$BUNDLE"
+          python -m pytest -q test_railway_public.py test_railway_routing.py backend/test_companion.py backend/test_labs.py
+      - name: Build deployment frontend
+        run: |
+          cd "$BUNDLE/frontend"
+          npm ci --no-audit --no-fund
+          npm run build

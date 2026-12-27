@@ -1,0 +1,276 @@
+--- a/backend/labs.py
++++ b/backend/labs.py
+@@ -641,7 +641,9 @@
+         finally:
+             _gate.release()
+
+-    task = asyncio.create_task(asyncio.to_thread(process))
++    from railbudget import hold_lab
++
++    task = asyncio.create_task(asyncio.to_thread(hold_lab(process)))
+     try:
+         while not task.done():
+             await asyncio.wait([task], timeout=0.25)
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -206,7 +206,7 @@
+
+
+ def query(sql, args=(), assign=None):
+-    with closing(sqlite3.connect(db)) as conn:
++    with closing(sqlite3.connect(db, uri=True)) as conn:
+         conn.execute("CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, data TEXT)")
+         # Legacy runs have no owner. Never grant them to the first browser.
+         conn.execute(
+@@ -225,6 +225,7 @@
+     cap, budget = ceilings(req) if req is not None else (CAP, BUDGET)
+     return dict(
+         languages=LANG,
++        liveSeconds=max(0, float(os.getenv("VB_UNTIL", "0")) - time()),
+         localStudy=bool(req is not None and personal(req)),
+         capabilities=CAPABILITIES,
+         normalizationVersion=VERSION,
+@@ -568,6 +569,7 @@
+ ):
+     start = clock()
+     c, x, meta = decode(file, settings, run=True)
++    c.retain = False
+     duration = meta["seconds"]
+     seconds = duration + sum(
+         duration / (float(label[:-1]) if label.endswith("x") else 1)
+@@ -649,6 +651,10 @@
+         if time() - j.get("finished", time()) > 600:
+             jobs.pop(k, None)
+             job_owners.pop(k, None)
++            try:
++                query("DELETE FROM runs WHERE id=?", (k,))
++            except sqlite3.Error:
++                pass
+
+
+ @app.get("/api/runs")
+--- a/frontend/src/main.tsx
++++ b/frontend/src/main.tsx
+@@ -53,10 +53,11 @@
+     ...init,
+     signal: AbortSignal.timeout(path === "validation/study" ? 600000 : 60000),
+   });
++  if (res.headers.has("X-VoiceBench-Demo")) location.replace("/?saved=1");
+   if (!res.ok)
+     throw Error(
+       (await res.json().catch(() => null))?.detail ||
+-        "Request failed. Check the local server.",
++        "Request failed. Check the connection.",
+     );
+   onHeaders?.(res.headers);
+   return res.headers.get("content-type")?.includes("audio")
+@@ -314,7 +315,7 @@
+     [timer, T] = useState(0),
+     [preview, V] = useState(""),
+     [baseline, A] = useState<Opt>(),
+-    [allowReview, allow] = useState(true);
++    [allowReview, allow] = useState(false);
+   const previewToken = useRef(0);
+   useEffect(() => {
+     previewToken.current++;
+@@ -351,6 +352,7 @@
+   useEffect(() => {
+     api("config")
+       .then((config) => {
++        if (location.search === "?saved=1") config.configured = false;
+         C(config);
+         if (config.configured) patch({ source: "Live" });
+       })
+@@ -465,7 +467,7 @@
+       B(false);
+       stream?.getTracks().forEach((t) => t.stop());
+       E(
+-        "Microphone unavailable. Allow microphone access on localhost or upload a file.",
++        "Microphone unavailable. Allow microphone access on this site or upload a file.",
+       );
+     }
+   }
+@@ -491,6 +493,9 @@
+       go("Results");
+       for (;;) {
+         const result = await api("runs/" + id);
++        if (result.rows?.some((r: Opt) =>
++          /Live limit reached|Insufficient credits|Rate limited/.test(r.error || "")
++        )) location.replace("/?saved=1");
+         J(result);
+         if (!["running", "queued"].includes(result.state)) break;
+         await new Promise((r) => setTimeout(r, 400));
+@@ -503,6 +508,18 @@
+       B(false);
+     }
+   }
++  useEffect(() => {
++    if (!cfg) return;
++    if (!cfg.configured) {
++      demo();
++      return;
++    }
++    const timer = window.setTimeout(
++      () => location.replace("/?saved=1"),
++      Math.min(2147483647, Math.ceil(cfg.liveSeconds * 1000)),
++    );
++    return () => window.clearTimeout(timer);
++  }, [cfg]);
+   function demo() {
+     A(undefined);
+     const opts = {
+@@ -541,7 +558,7 @@
+         {err ? (
+           <p role="alert">{err}</p>
+         ) : (
+-          <p role="status">Connecting to the local server…</p>
++          <p role="status">Connecting to VoiceBench…</p>
+         )}
+       </main>
+     );
+@@ -635,9 +652,13 @@
+           </small>
+         </nav>
+       </header>
++      <p role="status" className="info" style={{margin:"0.6rem auto",maxWidth:"76rem",padding:"0 1rem"}}>
++        {cfg.configured ? "Public live demo · Approved requests go to Sarvam. Use non-sensitive clips and text. Temporary results expire after 10 minutes."
++          : <>Live access is paused or busy. Showing saved demonstrations. <a href="/">Check live access</a></>}
++      </p>
+       {cfg.limitsValid === false && (
+         <div role="alert">
+-          Live disabled. Check rates, budget and timeout in .env.
++          Live unavailable. Use saved demonstrations.
+         </div>
+       )}
+       {err && <div role="alert">{err}</div>}
+@@ -919,7 +940,7 @@
+                   ) : (
+                     <p className="info">
+                       {file
+-                        ? "Audio is loaded for local preview only. Select Live to transcribe it or remove it to use the sample."
++                        ? "Audio is uploaded to the demo server for inspection. Select Live to transcribe it or remove it to use the sample."
+                         : "Sample uses a fixed Hinglish transcript. Select Live for audio recognition and output modes."}
+                     </p>
+                   )}
+@@ -1139,7 +1160,7 @@
+                       <p>
+                         {cfg.configured
+                           ? "Audio and keyterms go to Sarvam after confirmation."
+-                          : "Missing API key. Choose Sample for a local demo."}
++                          : "Live paused. Use Explore Demo or Findings Lab."}
+                       </p>
+                     </>
+                   ) : (
+@@ -1165,7 +1186,7 @@
+                     {[
+                       ["digits", "Convert decimal digits"],
+                       ["punctuation", "Clean punctuation"],
+-                      ["retain", "Save transcript and reference in history"],
++
+                     ].map(([k, l]) => (
+                       <label key={k}>
+                         <input
+@@ -1330,8 +1351,7 @@
+                 <button onClick={() => go("Studio")}>New benchmark</button>
+               </div>
+               <p>
+-                History is private to this browser profile. Clearing cookies
+-                loses access. Older unassigned runs stay in the local database.
++                Temporary history is private to this browser session and expires after ten minutes or a restart.
+               </p>
+               <p>
+                 {history.length} saved runs ·{" "}
+@@ -1465,7 +1485,7 @@
+                   {[
+                     ["digits", "Convert decimal digits"],
+                     ["punctuation", "Clean punctuation"],
+-                    ["retain", "Save transcript and reference in history"],
++
+                   ].map(([k, l]) => (
+                     <label key={k}>
+                       <input
+@@ -1477,14 +1497,13 @@
+                     </label>
+                   ))}
+                   <p>
+-                    Audio is temporary. Run names and metrics are saved locally.
+-                    Enable text retention only for authorized material.
++                    Uploads are temporary. Results expire from server memory after 10 minutes or a restart.
+                   </p>
+                 </article>
+               </div>
+               <div>
+                 <article>
+-                  <h3>Assisted review</h3>
++                  <h3>Assisted review · disabled on this host</h3>
+                   <p>
+                     Local review is the default. Optional providers require
+                     explicit text sharing for each review.
+@@ -1492,26 +1511,25 @@
+                   <label>
+                     <input
+                       type="checkbox"
+-                      checked={allowReview}
++                      disabled checked={allowReview}
+                       onChange={(e) => allow(e.target.checked)}
+                     />{" "}
+                     Offer Sarvam Transliteration and Groq in Results
+                   </label>
+                 </article>
+                 <article>
+-                  <h3>Local server connected</h3>
++                  <h3>Railway demo</h3>
+                   <p>
+                     IndicXlit ·{" "}
+                     {cfg.modelInstalled ? "installed" : "unavailable"}
+                   </p>
+                   Sarvam key{" "}
+-                  {cfg.configured ? "present (unverified)" : "missing"} · ₹
++                  {cfg.configured ? "server-side" : "live paused"} · ₹
+                   {cfg.rate}/min
+-                  {cfg.cap != null && <> · {cfg.cap} requests per 24h</>}
+-                  {cfg.budget != null && <> · ₹{cfg.budget} per 24h</>}
++                  {cfg.cap != null && <> · {cfg.cap} requests per IST day</>}
++                  {cfg.budget != null && <> · ₹{cfg.budget} per IST day</>}
+                   <p>
+-                    Edit the server’s .env and restart to update credentials.
+-                    Use History to delete saved records.
++                    Shared hackathon budget ₹800. Up to 60 submissions and 60 provider attempts per IP per rolling hour.
+                   </p>
+                   <p>
+                     <strong>VoiceBench AI</strong>
+--- a/frontend/src/Labs.tsx
++++ b/frontend/src/Labs.tsx
+@@ -369,18 +369,22 @@
+         signal: ctrl.signal,
+         redirect: "error",
+       });
++      if (res.status === 429 || res.headers.has("X-VoiceBench-Demo"))
++        location.replace("/?saved=1");
+       if (!res.ok)
+         throw Error(
+           (
+             {
+               429: "Lab busy or rate limited. Try later.",
+-              403: "Personal access and server credentials required.",
++              403: "This request was blocked. Reopen the demo on its own domain.",
+               422: "Check the input, language, reference or audio duration.",
+               413: "Upload too large.",
+             } as Obj
+           )[res.status] || "Service unavailable.",
+         );
+       const data = await res.json();
++      if (data.rows?.some((r: Obj) => /Live limit reached|Insufficient credits|Rate limited/.test(r.error || "")))
++        location.replace("/?saved=1");
+       if (generation !== serial.current) return;
+       R(data);
+       return data;
+@@ -477,7 +481,7 @@
+         {ready
+           ? text +
+             " · Sarvam cloud · charges may apply. Only send permitted data."
+-          : "Live unavailable. Configure credentials on a personal server or use the saved demo."}
++          : "Live paused. Use the saved demo."}
+       </p>
+       <button
+         className="labcta"
