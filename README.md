@@ -56,17 +56,81 @@ VoiceBench aligns a transcript with a checked reference, shows the edits behind 
 ## System Architecture
 
 ```mermaid
-flowchart LR
-    UI[React interface] --> API[FastAPI]
-    API --> Saved[Saved examples]
-    API --> Gate[Approval and quota checks]
-    Gate --> Cloud[Sarvam APIs]
-    Cloud --> Review[Alignment and evidence review]
-    Saved --> Review
-    Review --> UI
+---
+config:
+  flowchart:
+    nodeSpacing: 22
+    rankSpacing: 30
+    padding: 9
+    subGraphTitleMargin:
+      bottom: 8
+---
+flowchart TB
+  subgraph Entry["Public Railway deployment"]
+    direction LR
+    UI["React + TypeScript"] --> Gate["Security gateway<br/>Origin, IP and concurrency"]
+    Gate --> API["FastAPI<br/>Validate and route"]
+  end
+
+  subgraph Live["Live workflows"]
+    direction LR
+    Audio["Decode and trim<br/>16 kHz mono"] --> Stress["Stress Lab<br/>Seeded noise injection"]
+    Stress --> Budget[("SQLite usage ledger<br/>Reserve every attempt")]
+    Script["Voice Quality Lab<br/>Approved script"] --> Budget
+  end
+
+  subgraph Speech["Sarvam speech and translation"]
+    direction LR
+    TTS["Bulbul v4 Flash<br/>Synthesis and playback"] -->|Round trip| STT["Saaras v4<br/>Transcribe or translate"]
+    STT -->|Native text| MT["Mayura<br/>Text to English"]
+  end
+
+  subgraph Eval["Local evaluation against a reference"]
+    direction LR
+    Raw["Original text"] --> Strict["Strict WER / CER"]
+    Raw --> Norm["Cross-script review<br/>Unicode normalization<br/>IndicXlit ONNX<br/>transliteration"]
+    Raw --> Critical["Critical error flags<br/>Numbers, currency<br/>and negation"]
+  end
+
+  subgraph Results["Visitor results"]
+    direction LR
+    History[("Temporary results<br/>In-memory session")] --> Report["Reports, visualizations<br/>and exports"]
+    Demo["Findings Lab<br/>Saved evidence"] --> Report
+  end
+
+  subgraph Companion["VoiceBench Companion"]
+    direction LR
+    Question["Approved question<br/>SQLite quota check"] --> Chat["Sarvam 105B<br/>Topic selection"]
+    Chat -->|Topic| Advice["Local response<br/>grounded in evidence"]
+    Evidence["Selected measurements"] --> Advice
+  end
+
+  Entry --> Live
+  Entry -.->|Saved demo| Results
+  Live -->|Approved requests| Speech
+  Speech -->|Transcript or translation| Eval
+  Speech -->|Local audio checks| Results
+  Eval --> Results
+  Results -->|Selected evidence| Companion
+
+  style Entry fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+  style Live fill:#ecfeff,stroke:#0891b2,color:#164e63
+  style Speech fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95
+  style Eval fill:#f0fdf4,stroke:#16a34a,color:#14532d
+  style Results fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+  style Companion fill:#fdf2f8,stroke:#db2777,color:#831843
+  classDef item fill:#ffffff,stroke:#64748b,color:#0f172a
+  class UI,Gate,API,Audio,Stress,Budget,Script,TTS,STT,MT,Raw,Strict,Norm,Critical,History,Report,Demo,Question,Chat,Advice,Evidence item
+  linkStyle default stroke:#64748b,stroke-width:2px
 ```
 
-The Railway gateway keeps credentials on the server and separates temporary visitor results from persistent usage accounting. [Follow the data flow](docs/ARCHITECTURE.md)
+1. **Choose a path.** React sends requests through Railway’s security gateway to FastAPI. Saved examples and Findings Lab open without provider calls.
+2. **Prepare the input.** Stress Lab compares clean audio with seeded noise. Voice Quality Lab sends a script to Bulbul, measures the waveform locally and can send the audio to Saaras for a round trip.
+3. **Run approved calls.** The server reserves SQLite budget before each attempt, including retries. Saaras transcribes or translates directly. Mayura translates a native transcript for comparison.
+4. **Score and inspect.** Strict WER and CER use the original text. Separate checks review script differences and flag changes to numbers, currency and negation. Visitors can inspect and export temporary results.
+5. **Ask Companion.** Sarvam 105B selects the topic. VoiceBench builds the answer from selected evidence. Saaras can transcribe the question and Bulbul can read the answer aloud.
+
+[Architecture, data handling and provider endpoints](docs/ARCHITECTURE.md)
 
 ## Technical Innovation
 
