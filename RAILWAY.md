@@ -2,7 +2,7 @@
 
 [Open the demo](https://voicebench-production-a387dab8.up.railway.app/). No sign-in is required. Use Explore Demo or Findings Lab to browse saved examples without making provider requests.
 
-Public live access runs through **December 30, 2026, 11:59 PM IST**. At 18:30 UTC that day, the server blocks new provider attempts. In-flight calls may finish. Saved examples stay available while the service is hosted.
+Public live access runs through **January 1, 2027, 11:59 PM IST**. At 18:30 UTC that day, the server blocks new provider attempts. In-flight calls may finish. Saved examples stay available while the service is hosted.
 
 ## Limits and accounting
 
@@ -47,7 +47,7 @@ An optional JSON manifest argument to railpack.py verifies every release blob ag
 
 Use the existing production service and its original /data volume. The Railway infrastructure file leaves variables unmanaged. Keep a single replica and never apply a plan that deletes or detaches the ledger. Configure SARVAM_API_KEY privately. Set RAILWAY_RUN_UID=0 for volume ownership. The process drops privileges to UID 10001 before accepting requests. Railway supplies PORT and RAILWAY_PUBLIC_DOMAIN. Both VB_LIVE and VB_PUBLIC must equal 1.
 
-On the existing service, keep VB_REQUIRE_LEDGER=1 to refuse a missing or empty database. A genuinely new installation needs its ledger initialized on an empty mounted volume before enabling this check. Do not replace a missing ledger with a fresh budget. VB_END is an offset-aware exclusive cutoff, defaulting to `2026-12-31T00:00:00+05:30`. Extension requires an explicit operator change and redeployment. Recheck provider prices before extending. The event total does not reset when extending.
+On the existing service, keep VB_REQUIRE_LEDGER=1 to refuse a missing or empty database. A genuinely new installation needs its ledger initialized on an empty mounted volume before enabling this check. Do not replace a missing ledger with a fresh budget. Production sets `VB_END=2027-01-02T00:00:00+05:30` as the exclusive cutoff. Without this override, the image defaults to `2026-12-31T00:00:00+05:30`. Extension requires an explicit operator change and redeployment. Recheck provider prices before extending. The event total does not reset when extending.
 
 Upload only the verified bundle with `railway up "$bundle" --path-as-root --service voicebench --environment production` from the linked project. Check /health, /api/config, browser fallback and usage after each change. For an emergency stop set VB_PUBLIC=0 and redeploy the same image. Never expose a key in Git, a frontend build variable, a log, a URL or a shell argument.
 
