@@ -239,3 +239,14 @@ def test_localized_audio():
     assert c["start"] == 1 and "clipping" in c["name"]
     tone = cues(0.1 * np.sin(2 * np.pi * 60 * t), 16000)
     assert "Suspected" in tone[0]["name"] and "60 Hz" in tone[0]["detail"]
+
+
+def test_poll_snapshot_stays_stable_during_worker_updates(monkeypatch):
+    job = {"state": "running", "rows": [{"label": "Clean"}]}
+    monkeypatch.setattr(main, "browser_owner", lambda req: "visitor")
+    monkeypatch.setattr(main, "owned_job", lambda uid, owner: job)
+    snapshot = main.get("run", None)
+    job["rows"].append({"label": "10 dB"})
+    job.update(state="complete", summary={"skipped": 0})
+    assert snapshot == {"state": "running", "rows": [{"label": "Clean"}]}
+    assert main.get("run", None) == job

@@ -512,8 +512,9 @@ def execute(j, c, x, start, queued, budget, cap, owner):
             break
     j["total"] = clock() - start
     j["profiles"] = profiles(j["rows"], c)
-    j["summary"] = aggregate(j["rows"])
-    j["summary"]["skipped"] = 1 + len(c.levels) - len(j["rows"])
+    j["summary"] = dict(
+        aggregate(j["rows"]), skipped=1 + len(c.levels) - len(j["rows"])
+    )
     expected = ["Clean"] + c.levels
     j["boundary"] = boundary(
         j["rows"] + [dict(label=k) for k in expected[len(j["rows"]) :]], c.limit
@@ -702,7 +703,10 @@ def get(uid: str, req: Request):
         purge()
         job = owned_job(uid, owner)
         if job:
-            return job
+            # The worker appends finished rows while FastAPI encodes the response.
+            snapshot = job.copy()
+            snapshot["rows"] = snapshot["rows"].copy()
+            return snapshot
     rows = query(
         "SELECT data FROM runs JOIN run_owners USING(id) WHERE runs.id=? AND owner=?",
         (uid, owner),
