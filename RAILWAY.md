@@ -1,8 +1,8 @@
-# Public VoiceBench AI V11 hackathon deployment
+# VoiceBench AI V11 on Railway
 
 [Open the demo](https://voicebench-production-a387dab8.up.railway.app/). No sign-in is required. Use Explore Demo or Findings Lab to browse saved examples without making provider requests.
 
-Live access runs through **30 December 2026 at 11:59 PM IST**, including the final minute. The server refuses new provider attempts starting at 18:30 UTC on 30 December. A call already in flight may finish. The saved examples remain available while hosting is available.
+Public live access runs through **December 30, 2026, 11:59 PM IST**. At 18:30 UTC that day, the server blocks new provider attempts. In-flight calls may finish. Saved examples stay available while the service is hosted.
 
 ## Limits and accounting
 
@@ -16,7 +16,7 @@ Live access runs through **30 December 2026 at 11:59 PM IST**, including the fin
 
 Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B share the ledger on the mounted /data volume. Each retry reserves independently in a BEGIN IMMEDIATE transaction. The application rounds up to paise after adding ₹0.01 for rounding and a 20% margin to each estimated attempt. LLM reservations use a conservative input size and output ceiling. Failed and uncertain attempts remain charged against the limits. Existing entries from the previous rolling ledger are included once. The previous ledger discarded entries older than 24 hours. Charges no longer in that ledger and use of the key outside this deployment cannot be reconstructed or capped here.
 
-The application caps reservations. The Sarvam invoice can differ due to billing units, taxes and price changes. Railway hosting is separate. The service runs with idle sleep, one CPU and 512 MiB. The trial can pause service independently of this deadline.
+The ledger caps reservations. Sarvam’s billing units, taxes and prices determine the final invoice. Railway bills hosting separately. The trial service uses idle sleep, one CPU and 512 MiB and may pause before the cutoff.
 
 If a limit blocks a workflow, the UI opens saved results and displays a notice. Choose Check live access to try again after capacity returns. If the volume, service key, trusted IP header or ledger becomes unavailable, paid calls are blocked. The gateway trusts only Railway's X-Real-IP on the Railway HTTP ingress. Do not expose the application port through other untrusted ingress, TCP proxies or other tenants sharing the private network.
 
@@ -49,6 +49,6 @@ Use the existing production service and its original /data volume. The Railway i
 
 On the existing service, keep VB_REQUIRE_LEDGER=1 to refuse a missing or empty database. A genuinely new installation needs its ledger initialized on an empty mounted volume before enabling this check. Do not replace a missing ledger with a fresh budget. VB_END is an offset-aware exclusive cutoff, defaulting to `2026-12-31T00:00:00+05:30`. Extension requires an explicit operator change and redeployment. Recheck provider prices before extending. The event total does not reset when extending.
 
-Upload only the verified bundle with `railway up "$bundle" --path-as-root --service voicebench --environment production` from the linked project. Check /health, /api/config, browser fallback and usage after each change. For an emergency stop set VB_PUBLIC=0 and redeploy the same image. Never expose a key in Git, a frontend build variable, a log, a URL or a shell argument. No Railway subscription upgrade is needed for these settings.
+Upload only the verified bundle with `railway up "$bundle" --path-as-root --service voicebench --environment production` from the linked project. Check /health, /api/config, browser fallback and usage after each change. For an emergency stop set VB_PUBLIC=0 and redeploy the same image. Never expose a key in Git, a frontend build variable, a log, a URL or a shell argument.
 
 [Back to VoiceBench AI](README.md)

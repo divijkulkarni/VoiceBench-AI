@@ -1,6 +1,6 @@
 # VoiceBench AI third-party notices
 
-The MIT license in LICENSE covers the original VoiceBench AI code. Dependencies retain their own terms. This repository distributes source, original screenshots and a waveform mark. No third-party audio, speech datasets, pretrained models or provider logos are included. Tests use numerical signals, a browser test device and locally supplied recordings. Sarvam AI names identify the provider. Access to its hosted services is separate from the code license.
+The MIT license in LICENSE covers original VoiceBench AI code. Dependencies retain their own terms. The repository includes source, original screenshots and a waveform mark. It excludes third-party audio, speech datasets, pretrained models and provider logos. Tests use numerical signals, a browser test device and locally supplied recordings. Sarvam AI names identify the provider. Hosted service access is separate from the code license.
 
 ## Browser distribution
 

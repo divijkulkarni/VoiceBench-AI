@@ -6,13 +6,13 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
 
 ## Live Demo
 
-**No sign-in required.** In [VoiceBench AI on Railway](https://voicebench-production-a387dab8.up.railway.app/), try this one-minute walkthrough without spending API credits.
+**No sign-in required.** Try this one-minute walkthrough in [Findings Lab on Railway](https://voicebench-production-a387dab8.up.railway.app/). Saved examples use no API credits.
 
 1. Open **Findings Lab → V1**. Read the three-word Hindi reference and the clean transcript.
 2. Select **S1**. At 5 dB, `दीप` (lamp) became `द्वीप` (island) and the verb changed. Inspect both edits.
 3. Switch to **V2**. See how a punctuation change produces 33.33% strict word error rate (WER) and 0% normalized WER.
 
-> Public live requests are scheduled through **December 30, 2026, 11:59 PM IST**. The site switches to saved demos at the cutoff or when limits apply, subject to hosting availability. Only use authorized, non-sensitive material. Uploads reach the demo server and approved live requests send data to Sarvam. [Privacy and scope](docs/TECHNICAL_NOTES.md#privacy-and-scope)
+> Live requests are scheduled through **December 30, 2026, 11:59 PM IST**. Saved demos remain available at the cutoff or when limits apply, subject to hosting availability. Use only authorized, non-sensitive material. The server receives uploads and sends approved live inputs to Sarvam. [Privacy and scope](docs/TECHNICAL_NOTES.md#privacy-and-scope)
 
 ## Problem Statement
 
@@ -80,7 +80,7 @@ The Railway gateway keeps credentials on the server and separates temporary visi
 | Cross-script evaluation | **149,207 text pairs** | Evaluator checks without audio |
 | Companion | **18 of 20** fresh questions passed, **2 failed** | Answer usefulness on a small set of synthetic contexts |
 
-The four saved observations use two synthetic sources. Eleven additional cases are authored controls. [Full results, failures and denominators](docs/VALIDATION.md)
+Findings Lab combines four observations from two synthetic sources with eleven authored controls. [See the full results and scoring criteria](docs/VALIDATION.md)
 
 ## Technology Stack
 

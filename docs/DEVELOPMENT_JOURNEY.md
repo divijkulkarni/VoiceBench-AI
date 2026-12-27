@@ -23,7 +23,7 @@ V8 added contextual checks for negators and final vowels. The largest improvemen
 
 The evaluation then separated **coverage** from **correctness among decided pairs**. On 946 eligible development pairs the corrected local policy made 411 decisions, with nine errors. The hybrid policy decided only 232. It recovered some additional critical changes at a cost in precision. That trade-off kept assisted review optional. The [comparison table](VALIDATION.md#cross-script-policy-comparison) preserves the denominators.
 
-Projection also exposed a practical integration problem. Four historical batches lost expected separators, affecting 87 hypothesis sides. The collector quarantined those outputs. Without reliable boundaries, a reviewer cannot map a projected word back to its input. This observation alone cannot identify the underlying provider cause.
+Four historical projection batches lost expected separators across 87 hypothesis sides. The collector quarantined those outputs because reviewers could no longer map words reliably to the input. The cause remains unconfirmed.
 
 ## Making failures reproducible
 
@@ -41,12 +41,8 @@ The [original issue register](https://github.com/divijkulkarni/VoiceBench-AI/blo
 
 ## V11 and the public demo
 
-**Separate an observation from a diagnosis.** Findings Lab distinguishes authored contrasts from provider observations. The Hindi noise example and the Marathi punctuation example show why transcript content, scoring policy and provider attribution need separate checks. Generated recordings were excluded from the public source edition. Measurements and aligned edits remain inspectable.
+**Trace each finding to its source.** Findings Lab labels authored controls and provider observations separately. The Hindi noise example shows two word substitutions. The Marathi example isolates the effect of punctuation on scoring. The public edition retains measurements and aligned edits and excludes generated recordings.
 
 **Constrain Companion.** A fluent answer could still describe the wrong measurement. Sarvam 105B now selects operations and VoiceBench renders the evidence. In one voice test, recognition expanded `5 dB` to `5 decibels`. The first answer gave RMS instead of word changes. The Railway overlay recognizes spoken units, checks the selected condition and preserves explicit requests for signal measurements. The [recorded outcomes](VALIDATION.md#companion) include failures from before this fix.
 
-**Make public access bounded.** The public service separates volatile visitor history from permanent usage accounting. A shared ledger reserves retries and concurrent requests. The browser switches to saved results when live requests cannot proceed. The [Railway guide](../RAILWAY.md) describes the operational limits.
-
-## What still needs evidence
-
-The next meaningful test would use consented speakers across devices, accents and environments, references written before inference and independent bilingual review. Keep speakers and related prompts in one partition. Do not relabel a previously inspected set as fresh. The [technical notes](TECHNICAL_NOTES.md) describe the evaluation and privacy requirements.
+**Make public access bounded.** The public service separates volatile visitor history from permanent usage accounting. A shared ledger reserves retries and concurrent requests. The browser switches to saved results when live requests cannot proceed. The [Railway guide](../RAILWAY.md) describes the operational limits. See [technical notes](TECHNICAL_NOTES.md) for data handling.

@@ -2,7 +2,7 @@
 
 [VoiceBench AI](../README.md) · [Technical notes](TECHNICAL_NOTES.md) · [Railway operations](../RAILWAY.md)
 
-The browser presents the reference, transcript and edits together. FastAPI owns audio conversion, provider access and evaluation. A saved example, a fresh recording and a generated voice follow different paths through the same interface.
+React displays the reference, transcript and aligned edits together. FastAPI handles audio conversion, provider requests and scoring for recorded and generated speech. Saved examples load directly into the report.
 
 ## From a clip to a report
 
@@ -44,7 +44,7 @@ Server requests use HTTPS at `api.sarvam.ai`. The [speech client](../backend/pro
 | `mayura:v1` | `/translate` | Native transcript and language pair |
 | `sarvam-105b` | `/v1/chat/completions` | Current question, answer language, source type and routing instructions |
 
-**Translation.** The direct path asks Saaras for English. The two-stage path asks Saaras for native writing, then sends that transcript to Mayura. Compare both with the same independently prepared English target. Inspect the intermediate transcript to see whether an error preceded translation.
+**Translation.** Saaras translates speech directly into English or produces a native transcript for Mayura. Compare both routes against one independently prepared English target. The intermediate transcript helps trace errors to recognition or translation.
 
 **Companion.** The [interface](../frontend/src/Labs.tsx) passes a selected finding or structured measurements. The [router](../backend/companion.py) accepts a bounded set of topic labels. VoiceBench resolves catalogue IDs, checks consistency and renders answers from evidence. A user can approve dictation, review the recognized question, then separately approve the question and playback. The chat request does not automatically include prior messages or the whole transcript. Playback sends the displayed answer, which can quote edits.
 
