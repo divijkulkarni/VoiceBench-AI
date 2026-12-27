@@ -260,3 +260,44 @@ def test_two_shared_slots_and_isolation(app, book, monkeypatch):
         assert a.get(path).status_code == 404
         assert a.get("/api/runs").json() == []
         assert b"temporary sample" not in book.path.read_bytes()
+
+
+def test_optional_review_privacy_retry_and_budget(app, book, monkeypatch):
+    """Exercise the actual gateway, including context propagation to the lab worker."""
+    sent = []
+    marker = "private-fixture-only"
+
+    def transport(self, path, payload):
+        assert marker in json.dumps(payload)
+        sent.append((path, entries(book)[0]))
+        if len(sent) == 1:
+            raise httpx.ConnectError(marker)
+        raise httpx.ReadTimeout(marker)
+
+    monkeypatch.setattr(labs.Session, "post", transport)
+    with client(app) as a, client(app) as other:
+        a.get("/api/config")
+        other.get("/api/config")
+        for action in ("meaning", "second"):
+            data = {
+                "options": json.dumps(
+                    dict(action=action, target=marker, hypothesis="test")
+                )
+            }
+            assert a.post(POST, data=data).status_code == 403
+            reply = a.post(POST, headers={"x-lab-approval": "paid"}, data=data)
+            assert "error" in reply.json()["rows"][0]
+            assert marker not in reply.text
+            assert reply.headers["cache-control"] == "no-store"
+        assert sent == [
+            ("v2/systemone", 1),
+            ("v2/systemone", 2),
+            ("v2/chat/completions", 3),
+        ]
+        assert entries(book)[1] > 0
+        assert a.get("/api/runs").json() == other.get("/api/runs").json() == []
+        assert marker.encode() not in book.path.read_bytes()
+        seed(book, [(START, 30000)])
+        result = a.post(POST, headers={"x-lab-approval": "paid"}, data=data)
+        assert result.headers["x-voicebench-demo"] == "1"
+        assert len(sent) == 3

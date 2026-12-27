@@ -1,4 +1,12 @@
-import { Findings, Voice, Companion, Compare, Saved, evidence } from "./Labs";
+import {
+  Signal,
+  Findings,
+  Voice,
+  Companion,
+  Compare,
+  Saved,
+  evidence,
+} from "./Labs";
 import { Telescope, Radio, MessagesSquare } from "lucide-react";
 import { Dataset } from "./Dataset";
 import { useEffect, useState, useRef } from "react";
@@ -313,6 +321,8 @@ function App() {
     [skippedHistory, setSkippedHistory] = useState(0),
     [search, S] = useState(""),
     [record, R] = useState(""),
+    [variable, declareChange] = useState(""),
+    [trial, setTrial] = useState<Opt>(),
     [timer, T] = useState(0),
     [preview, V] = useState(""),
     [baseline, A] = useState<Opt>(),
@@ -490,6 +500,9 @@ function App() {
     J(undefined);
     try {
       const { id } = await upload("runs", f, opts);
+      setTrial(
+        paired && variable ? { id, variable, baseId: baseline.id } : undefined,
+      );
       go("Results");
       for (;;) {
         const result = await api("runs/" + id);
@@ -676,7 +689,12 @@ function App() {
                 (job.config.source === "Sample" && job.id !== "example")) && (
                 <button
                   onClick={() => {
-                    if (!job.replay && job.id !== "example") A(job);
+                    declareChange("");
+                    if (!job.replay && job.id !== "example") {
+                      A(job);
+                      if (job.config.source === "Live" && file)
+                        set({ ...job.config });
+                    }
                     go(job.config.levels.length ? "Stress Lab" : "Studio");
                   }}
                 >
@@ -879,7 +897,21 @@ function App() {
                       </>
                     )}
                   </div>
-                  {meta && <AudioNotes meta={meta} />}{" "}
+                  {meta && <AudioNotes meta={meta} />}
+                  {meta?.measurements && url && (
+                    <details className="v12" key={url}>
+                      <summary>
+                        Acoustic review ·{" "}
+                        {meta.measurements.regions?.length || 0}{" "}
+                        {meta.measurements.regions?.length === 1
+                          ? "region"
+                          : "regions"}
+                      </summary>
+                      <div className="labs">
+                        <Signal data={meta} player={audio} />
+                      </div>
+                    </details>
+                  )}{" "}
                   {busy && !record && (
                     <p role="status">Preparing your request…</p>
                   )}
@@ -1086,6 +1118,8 @@ function App() {
                 </article>
                 {page === "Studio" && (
                   <Compare
+                    duration={meta?.seconds}
+                    rate={cfg.rate}
                     key={url}
                     file={file}
                     c={c}
@@ -1100,24 +1134,45 @@ function App() {
                 {paired && (
                   <article>
                     <small>RETEST · ONE CHANGE</small>
+                    <label>
+                      Controlled variable
+                      <select
+                        value={variable}
+                        onChange={(e) => declareChange(e.target.value)}
+                      >
+                        <option value="">Exploratory</option>
+                        <option value="language">Language</option>
+                        <option value="terms">Keyterms</option>
+                        <option value="model">Model</option>
+                      </select>
+                    </label>
+                    <small>
+                      Changing multiple settings makes this comparison
+                      inconclusive.
+                    </small>
                     <p>
                       Reuse the clip and conditions. Confirm any new charge
                       below.
                     </p>
                     <button
-                      onClick={() =>
+                      onClick={() => (
+                        declareChange("language"),
                         set({ ...baseline.config, language: "unknown" })
-                      }
+                      )}
                     >
                       Auto detect
                     </button>
                     <button
-                      onClick={() => set({ ...baseline.config, terms: "" })}
+                      onClick={() => (
+                        declareChange("terms"),
+                        set({ ...baseline.config, terms: "" })
+                      )}
                     >
                       Clear keyterms
                     </button>
                     <button
-                      onClick={() =>
+                      onClick={() => (
+                        declareChange("model"),
                         set({
                           ...baseline.config,
                           terms: "",
@@ -1126,7 +1181,7 @@ function App() {
                               ? "saaras:v3"
                               : "saaras:v4",
                         })
-                      }
+                      )}
                     >
                       Switch model without hints
                     </button>
@@ -1315,6 +1370,8 @@ function App() {
                         : undefined
                     }
                     baseline={baseline}
+                    trial={trial}
+                    ready={ready}
                     allowReview={allowReview}
                     audioUrl={
                       job.config.source === "Live" &&
@@ -1408,7 +1465,12 @@ function App() {
                     >
                       Replay
                     </button>
-                    <button onClick={() => A(j)}>
+                    <button
+                      onClick={() => {
+                        declareChange("");
+                        A(j);
+                      }}
+                    >
                       {baseline?.id === j.id ? "Pinned" : "Pin to compare"}
                     </button>
                     <button aria-label="Download JSON" onClick={() => save(j)}>

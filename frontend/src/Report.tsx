@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Trends } from "./Labs";
+import { Advice, outcome } from "./Retest";
+import { Trends, Semantic } from "./Labs";
 import { Assisted } from "./Assisted";
 export const pct = (n: any) => (n == null ? "—" : (100 * n).toFixed(1) + "%");
 const version = (j: any) => j.normalizationVersion ?? "legacy";
@@ -633,6 +634,8 @@ function Metrics({ r }: any) {
 export function Report({
   j,
   baseline,
+  trial,
+  ready,
   audioUrl,
   allowReview,
   ask,
@@ -679,6 +682,9 @@ export function Report({
   const comparable = !!(
     baseline &&
     baseline.id !== j.id &&
+    (trial?.id !== j.id ||
+      (trial.baseId === baseline.id &&
+        outcome(baseline, j, trial.variable) !== "Inconclusive")) &&
     version(j) === version(baseline) &&
     prior &&
     j.pairing &&
@@ -777,6 +783,15 @@ export function Report({
           <br />© 2026 Divij Kulkarni
         </div>
       </div>
+      {r && <Advice j={j} r={r} baseline={baseline} trial={trial} />}
+      {r?.strict && c.source === "Live" && !j.replay && !j.dataset && (
+        <Semantic
+          key={i}
+          target={c.reference}
+          hypothesis={r.text}
+          ready={ready}
+        />
+      )}
       <div className="row split reportHead">
         <div>
           <h3>

@@ -1,3 +1,36 @@
+.v12 {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.regionList {
+  display: grid;
+  gap: 6px;
+  max-height: 200px;
+  overflow: auto;
+}
+.regionList button {
+  text-align: left;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.regionList button[aria-pressed="true"] {
+  outline: 2px solid #cf7115;
+  outline-offset: -2px;
+}
+.v12 summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.v12 p {
+  line-height: 1.5;
+}
+.v12 td {
+  text-align: left;
+}
+.v12 button {
+  white-space: normal;
+}
 .labs {
   margin: 18px 0;
   min-width: 0;
@@ -86,6 +119,8 @@
 .labs audio,
 .labs svg.signal {
   display: block;
+  height: auto;
+  border-radius: 8px;
   width: 100%;
   max-width: 100%;
   margin: 10px 0;

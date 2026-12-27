@@ -1,5 +1,51 @@
 import { useState, useEffect, useRef } from "react";
 import "./labs.css";
+import study from "./indicvoices.json";
+function StudyIntervals() {
+  return (
+    <details className="v12">
+      <summary>
+        IndicVoices · {study.n} speakers · 95% confidence intervals
+      </summary>
+      <p>
+        Archived Saaras v4 study · {study.perLanguage} independent speakers per
+        language, one recording each. Bengali, Hindi, Marathi, Tamil and Telugu.
+        Separate from the 149,207 text-only evaluation pairs and the examples
+        below.
+      </p>
+      <div className="labstats">
+        {study.rows.map(([value, lo, hi], i) => {
+          const fmt = (v: number) =>
+            (v * 100).toFixed(2) + (i === 2 ? " pp" : "%");
+          return (
+            <div key={i}>
+              <small>
+                {
+                  [
+                    "Pooled strict WER",
+                    "Pooled normalized WER",
+                    "Strict minus normalized",
+                  ][i]
+                }
+              </small>
+              <b>{fmt(value)}</b>
+              <br />
+              95% CI {fmt(lo)} – {fmt(hi)}
+            </div>
+          );
+        })}
+      </div>
+      <p>
+        Paired percentile bootstrap · {study.iterations.toLocaleString("en-US")}{" "}
+        draws · NumPy PCG64 seed {study.seed}. Resample speakers within each
+        language, pool edit counts over reference words, then take the paired
+        difference in percentage points. Normalization changes scoring, not the
+        recognizer. Intervals describe sampling uncertainty for this study
+        design only.
+      </p>
+    </details>
+  );
+}
 type Obj = Record<string, any>;
 const pct = (v: any) => (Number.isFinite(v) ? (v * 100).toFixed(1) + "%" : "—");
 const money = (v: number) => "₹" + v.toFixed(4);
@@ -172,6 +218,7 @@ export function Findings({ ask }: any) {
         punctuation (V2). Saved Sarvam outputs and constructed controls use no
         API calls.
       </p>
+      <StudyIntervals />
       <div className="labfilters">
         {["language", "product", "severity", "category", "status"].map((k) => (
           <label key={k}>
@@ -273,7 +320,42 @@ export function Findings({ ask }: any) {
   );
 }
 
-function Signal({ data: d }: any) {
+export function Signal({ data: d, player }: any) {
+  const own = useRef<HTMLAudioElement>(null),
+    ref = player || own;
+  const [selected, pick] = useState(-1);
+  const [error, fail] = useState(false);
+  const stop = useRef<number | null>(null),
+    playId = useRef(0);
+  useEffect(
+    () => () => {
+      playId.current++;
+      if (stop.current !== null) window.cancelAnimationFrame(stop.current);
+    },
+    [],
+  );
+  function play(i: number) {
+    pick(i);
+    const a = ref.current,
+      region = m.regions[i];
+    if (!a || !region) return;
+    if (stop.current !== null) window.cancelAnimationFrame(stop.current);
+    fail(false);
+    const id = ++playId.current;
+    a.currentTime = region.start;
+    const tick = () => {
+      if (id !== playId.current) return;
+      if (a.currentTime >= region.end) {
+        a.pause();
+        stop.current = null;
+      } else if (!a.paused) stop.current = requestAnimationFrame(tick);
+    };
+    a.play()
+      .then(() => {
+        if (id === playId.current) stop.current = requestAnimationFrame(tick);
+      })
+      .catch(() => fail(true));
+  }
   const m = d.measurements,
     src = "data:audio/wav;base64," + d.audio;
   return (
@@ -305,10 +387,54 @@ function Signal({ data: d }: any) {
             strokeWidth="2"
           />
         ))}
+        {m.regions?.map((v: Obj, i: number) => (
+          <rect
+            key={i}
+            x={(540 * v.start) / m.duration}
+            width={Math.max(0.8, (540 * (v.end - v.start)) / m.duration)}
+            y="0"
+            height="100"
+            fill={i === selected ? "#ff9740" : "#f4b74b"}
+            opacity={i === selected ? 0.65 : 0.33}
+            style={{ cursor: "pointer" }}
+            onClick={() => play(i)}
+          >
+            <title>
+              {v.name} · {sec(v.start)} to {sec(v.end)}
+            </title>
+          </rect>
+        ))}
       </svg>
-      {d.audio ? (
+      {m.regions && (
         <>
-          <audio controls src={src} />
+          <p>
+            Review cues · 20 ms frames. Tap a highlighted span or select a time
+            to listen. Quiet pauses and steady tones can be intentional.
+          </p>
+          {m.regions.length === 0 ? (
+            <small>No regions met the warning thresholds.</small>
+          ) : (
+            <div className="regionList">
+              {m.regions.map((v: Obj, i: number) => (
+                <button
+                  key={i}
+                  aria-pressed={selected === i}
+                  onClick={() => play(i)}
+                  disabled={!player && !d.audio}
+                >
+                  {sec(v.start)} – {sec(v.end)} · {v.name} · {v.detail}
+                </button>
+              ))}
+            </div>
+          )}
+          {error && (
+            <p role="alert">Playback unavailable for this recording.</p>
+          )}
+        </>
+      )}
+      {player ? null : d.audio ? (
+        <>
+          <audio ref={own} controls src={src} />
           <a download="VoiceBench-synthesis.wav" href={src}>
             Download WAV
           </a>
@@ -340,8 +466,8 @@ function Signal({ data: d }: any) {
           .join(", ") || "none"}
       </p>
       <small>
-        Amber spans indicate low energy. Full-scale and near-clipping counts are
-        review cues, not verified defects.
+        Amber spans mark regions to review. Full-scale and near-clipping counts
+        alone cannot confirm a defect.
       </small>
     </div>
   );
@@ -484,7 +610,14 @@ function Select({ label, value, set, values }: any) {
     </label>
   );
 }
-function Consent({ text, go, lab, disabled, ready }: any) {
+function Consent({
+  text,
+  go,
+  lab,
+  disabled,
+  ready,
+  label = "Approve paid run",
+}: any) {
   return (
     <>
       <p className="info">
@@ -498,7 +631,7 @@ function Consent({ text, go, lab, disabled, ready }: any) {
         disabled={!ready || lab.busy || disabled}
         onClick={go}
       >
-        Approve paid run
+        {label}
       </button>
       {lab.status}
     </>
@@ -698,7 +831,8 @@ function TranslationRows({ rows, ask, language, cost }: any) {
       {rows?.map((x: Obj, i: number) => (
         <article key={i}>
           <small>
-            {x.label} {x.seconds != null ? sec(x.seconds) : ""}
+            {x.label} {x.seconds != null ? sec(x.seconds) : ""}{" "}
+            {x.inr != null && " · est. " + money(x.inr)}
           </small>
           {x.native && <p>Native · {x.native}</p>}
           {x.error && <p>Unavailable · {x.error}</p>}
@@ -749,7 +883,205 @@ function TranslationRows({ rows, ask, language, cost }: any) {
     </div>
   );
 }
-export function Compare({ ready, ask, file, c, start, end }: any) {
+const aspects = ["meaning", "negation", "quantities", "dates", "omissions"];
+export function agreement(a?: Obj, b?: Obj) {
+  if (!a?.labels || !b?.labels)
+    return "Unavailable · both completed reviews required";
+  if (
+    aspects.some(
+      (k) =>
+        a.labels[k] !== b.labels[k] &&
+        ![a.labels[k], b.labels[k]].includes("uncertain"),
+    )
+  )
+    return "Disagreement · human review required";
+  if (aspects.some((k) => [a.labels[k], b.labels[k]].includes("uncertain")))
+    return "Uncertain · check each aspect";
+
+  return "Agreement · advisory only";
+}
+export function Semantic({ target, hypothesis, ready }: any) {
+  const scope = JSON.stringify([target, hypothesis]);
+  const first = useLab(scope),
+    second = useLab(scope);
+  const a = first.result?.rows[0],
+    b = second.result?.rows[0];
+  if (!target?.trim() || !hypothesis?.trim()) return null;
+  return (
+    <details className="labs v12">
+      <summary>Meaning preservation · optional text review</summary>
+      <div className="labcols">
+        <p>
+          <strong>Reference</strong>
+          <br />
+          {target}
+        </p>
+        <p>
+          <strong>Transcript</strong>
+          <br />
+          {hypothesis}
+        </p>
+      </div>
+      <p>
+        Advisory only. Each approved model receives the selected reference and
+        transcript independently. No audio, earlier verdict or history.
+        Agreement is not ground truth. Local warnings and WER/CER stay
+        unchanged.
+      </p>
+      <div className="labcols">
+        {[first, second].map((lab, i) => (
+          <div key={i}>
+            <Consent
+              label={i ? "Approve GLM second opinion" : "Approve Prism review"}
+              lab={lab}
+              ready={ready}
+              disabled={first.busy || second.busy}
+              text={
+                i
+                  ? "Token Factory · glm5.3-flash · 1 text request · ₹13.50/M input and ₹45/M output, up to 512 output tokens"
+                  : "Sarvam Prism · 1 text request · ₹4/M input tokens"
+              }
+              go={() =>
+                lab.send({
+                  action: i ? "second" : "meaning",
+                  target,
+                  hypothesis,
+                })
+              }
+            />
+          </div>
+        ))}
+      </div>
+      {(a || b) && (
+        <>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Check</th>
+                  <th>Prism · option probability</th>
+                  <th>GLM-5.3 Flash</th>
+                </tr>
+              </thead>
+              <tbody>
+                {aspects.map((k) => (
+                  <tr key={k}>
+                    <td>{k}</td>
+                    <td>
+                      {a?.labels
+                        ? a.labels[k] +
+                          " · " +
+                          pct(a.probabilities[k][a.labels[k]])
+                        : "Unavailable"}
+                    </td>
+                    <td>{b?.labels?.[k] || "Unavailable"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p role="status">{agreement(a, b)}</p>
+        </>
+      )}
+    </details>
+  );
+}
+function Cleanup({ ready, file, c, start, end }: any) {
+  const [target, setTarget] = useState(""),
+    [opened, show] = useState(false);
+  const lab = useLab(
+    JSON.stringify([target, c.language, c.source, start, end, c.critical]),
+  );
+  const d = lab.result?.rows[0];
+  const valid = ["hi-IN", "mr-IN", "en-IN"].includes(c.language);
+  return (
+    <details className="v12" onToggle={(e) => show(e.currentTarget.open)}>
+      <summary>Dictate · raw vs cleaned</summary>
+      {opened && (
+        <>
+          <p>
+            Compare one recording before and after finishing. Cleaner text may
+            change facts. A lower error rate against a written target does not
+            prove better recognition.
+          </p>
+          <label>
+            Optional independent reference
+            <textarea
+              maxLength={3000}
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+            />
+          </label>
+          {(!file || !valid) && (
+            <p>Select Hindi or Marathi and load a clip up to 30 seconds.</p>
+          )}
+          <Consent
+            ready={ready && c.source === "Live"}
+            disabled={!file || !valid}
+            label="Approve Dictate comparison"
+            lab={lab}
+            text="1 Dictate call · audio and language only to Sarvam · ₹0.50/min, up to ₹0.25 per attempt. Reference stays on the app server for scoring"
+            go={() =>
+              lab.send(
+                {
+                  action: "cleanup",
+                  language: c.language,
+                  start,
+                  end,
+                  target,
+                  entities: (c.critical || "").slice(0, 180),
+                },
+                file,
+              )
+            }
+          />
+          {d?.raw && (
+            <>
+              <small>{d.model}</small>
+              <div className="labcols">
+                {["raw", "clean"].map((key, i) => (
+                  <article key={key}>
+                    <h3>{i ? "Cleaned" : "Raw"}</h3>
+                    <p>
+                      {d[key] ?? "Finishing unavailable · degraded response"}
+                    </p>
+                    {d.scores?.[i] && (
+                      <p>
+                        Against independent reference ·{" "}
+                        {rateLine(d.scores[i], "strict")} ·{" "}
+                        {rateLine(d.scores[i], "normalized")}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+              {d.changes && (
+                <>
+                  <h3>Cleanup edits</h3>
+                  <p>
+                    Below, raw text is the comparison reference only. Check
+                    changes to numbers, dates, names and negation.
+                  </p>
+                  <Pair row={d.changes} />
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </details>
+  );
+}
+export function Compare({
+  ready,
+  ask,
+  file,
+  c,
+  start,
+  end,
+  duration,
+  rate,
+}: any) {
   const [open, O] = useState(false),
     [translate, T] = useState(false),
     [refs, R] = useState<Obj>({
@@ -776,119 +1108,136 @@ export function Compare({ ready, ask, file, c, start, end }: any) {
     );
   const modes = translate ? ["translate"] : selected;
   return (
-    <details className="labs" onToggle={(e) => O(e.currentTarget.open)}>
-      <summary>Compare outputs · Saaras modes or Mayura translation</summary>
-      {open && (
-        <>
-          <article>
-            <div className="row">
-              {["Transcription modes", "English translations"].map((k, i) => (
-                <button
-                  key={k}
-                  className={translate === !!i ? "active" : ""}
-                  onClick={() => {
-                    T(!!i);
-                    lab.reset();
-                  }}
-                  disabled={lab.busy}
-                >
-                  {k}
-                </button>
-              ))}
-            </div>
-            <p>
-              {translate
-                ? "A · Saaras v4 direct translation. B · native transcript followed by Mayura."
-                : "Compare selected Saaras v4 modes on the same clip. Apply any trim first."}{" "}
-              Leave references blank for unscored output.
-            </p>
-            {!translate && (
+    <>
+      <details className="labs" onToggle={(e) => O(e.currentTarget.open)}>
+        <summary>Compare outputs · Saaras modes or Mayura translation</summary>
+        {open && (
+          <>
+            <article>
               <div className="row">
-                {Object.keys(hints).map((k) => (
-                  <label key={k}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(k)}
-                      onChange={() =>
-                        S(
-                          selected.includes(k)
-                            ? selected.filter((x) => x !== k)
-                            : [...selected, k],
-                        )
-                      }
-                    />
+                {["Transcription modes", "English translations"].map((k, i) => (
+                  <button
+                    key={k}
+                    className={translate === !!i ? "active" : ""}
+                    onClick={() => {
+                      T(!!i);
+                      lab.reset();
+                    }}
+                    disabled={lab.busy}
+                  >
                     {k}
-                  </label>
+                  </button>
                 ))}
               </div>
-            )}
-            {modes.map((k) => (
-              <label key={k}>
-                {hints[k]}
-                <textarea
-                  maxLength={1000}
-                  value={refs[k]}
-                  onChange={(e) => R({ ...refs, [k]: e.target.value })}
+              <p>
+                {translate
+                  ? "A · Saaras v4 direct translation. B · native transcript followed by Mayura."
+                  : "Compare selected Saaras v4 modes on the same clip. Apply any trim first."}{" "}
+                Leave references blank for unscored output.
+              </p>
+              {!translate && (
+                <div className="row">
+                  {Object.keys(hints).map((k) => (
+                    <label key={k}>
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(k)}
+                        onChange={() =>
+                          S(
+                            selected.includes(k)
+                              ? selected.filter((x) => x !== k)
+                              : [...selected, k],
+                          )
+                        }
+                      />
+                      {
+                        (
+                          {
+                            transcribe: "Transcribe",
+                            codemix: "Code-mix",
+                            translit: "Transliterate",
+                            translate: "Translate",
+                          } as Obj
+                        )[k]
+                      }
+                    </label>
+                  ))}
+                </div>
+              )}
+              {modes.map((k) => (
+                <label key={k}>
+                  {hints[k]}
+                  <textarea
+                    maxLength={1000}
+                    value={refs[k]}
+                    onChange={(e) => R({ ...refs, [k]: e.target.value })}
+                  />
+                </label>
+              ))}
+              <label>
+                Names, identifiers or critical phrases · comma separated
+                <input
+                  value={entities}
+                  maxLength={180}
+                  onChange={(e) => E(e.target.value)}
                 />
               </label>
-            ))}
-            <label>
-              Names, identifiers or critical phrases · comma separated
-              <input
-                value={entities}
-                maxLength={180}
-                onChange={(e) => E(e.target.value)}
+              {translate ? (
+                <TranslationEvidence />
+              ) : (
+                <p>
+                  Check edits and phrase counts against the selected references.
+                  Do not rank WER across different scripts or targets.
+                </p>
+              )}
+              {(!file || !["hi-IN", "mr-IN"].includes(c.language)) && (
+                <p>Load audio and select Hindi or Marathi to compare.</p>
+              )}
+              <Consent
+                lab={lab}
+                ready={ready && c.source === "Live"}
+                disabled={
+                  !file ||
+                  !["hi-IN", "mr-IN"].includes(c.language) ||
+                  (!translate && modes.length < 2)
+                }
+                text={
+                  (translate ? 3 : modes.length) +
+                  " planned calls · audio" +
+                  (translate ? " and native transcript" : "") +
+                  (translate
+                    ? " · estimated by duration and translated characters"
+                    : " · estimated " +
+                      money((modes.length * (duration || 0) * rate) / 60) +
+                      " before retries")
+                }
+                go={() =>
+                  lab.send(
+                    {
+                      action: translate ? "translate" : "compare",
+                      language: c.language,
+                      start,
+                      end,
+                      entities,
+                      refs: Object.fromEntries(modes.map((k) => [k, refs[k]])),
+                    },
+                    file,
+                  )
+                }
               />
-            </label>
-            {translate ? (
-              <TranslationEvidence />
-            ) : (
-              <p>
-                Check edits and phrase counts against the selected references.
-              </p>
-            )}
-            {(!file || !["hi-IN", "mr-IN"].includes(c.language)) && (
-              <p>Load audio and select Hindi or Marathi to compare.</p>
-            )}
-            <Consent
-              lab={lab}
-              ready={ready && c.source === "Live"}
-              disabled={
-                !file ||
-                !["hi-IN", "mr-IN"].includes(c.language) ||
-                (!translate && modes.length < 2)
-              }
-              text={
-                (translate ? 3 : modes.length) +
-                " planned calls · audio" +
-                (translate ? " and native transcript" : "") +
-                " · estimated by duration and translated characters"
-              }
-              go={() =>
-                lab.send(
-                  {
-                    action: translate ? "translate" : "compare",
-                    language: c.language,
-                    start,
-                    end,
-                    entities,
-                    refs: Object.fromEntries(modes.map((k) => [k, refs[k]])),
-                  },
-                  file,
-                )
-              }
+            </article>
+            <TranslationRows
+              rows={lab.result?.rows}
+              ask={ask}
+              language={c.language}
+              cost={lab.result?.estimate}
             />
-          </article>
-          <TranslationRows
-            rows={lab.result?.rows}
-            ask={ask}
-            language={c.language}
-            cost={lab.result?.estimate}
-          />
-          <Saved kind="translation" ask={ask} />
-        </>
-      )}
-    </details>
+            <Saved kind="translation" ask={ask} />
+          </>
+        )}
+      </details>
+      <Cleanup {...{ ready, file, c, start, end }} />
+    </>
   );
 }
 

@@ -48,7 +48,7 @@ def check():
                 time.sleep(0.4)
         raise RuntimeError("Health check failed")
 
-    image = "voicebench-rail:public"
+    image = os.getenv("VB_CHECK_IMAGE", "voicebench-rail:public")
     port = None
     docker("volume", "create", name)
     try:
