@@ -70,7 +70,13 @@ def bundle(manifest_path=None, *, models=True):
             (out / "indicxlit" / name).write_bytes(
                 xlit.verify(name, (xlit.location() / name).read_bytes())
             )
-    # Apply the deployment-only routing diff to the verified temporary copy.
+    # Git for Windows tolerates CRLF context by default, Linux Git does not.
+    # Normalize only the temporary patch targets after verifying the raw blobs.
+    targets = [
+        out / "backend" / name for name in ("companion.py", "labs.py", "main.py")
+    ]
+    for target in targets:
+        target.write_bytes(target.read_bytes().replace(b"\r\n", b"\n"))
     subprocess.run(
         [
             "git",
@@ -82,6 +88,10 @@ def bundle(manifest_path=None, *, models=True):
         cwd=out,
         check=True,
     )
+    for target in targets:
+        target.write_bytes(
+            target.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        )
     return out
 
 
