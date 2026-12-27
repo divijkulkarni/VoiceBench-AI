@@ -4,6 +4,10 @@
 
 React displays the reference, transcript and aligned edits together. FastAPI handles audio conversion, provider requests and scoring for recorded and generated speech. Saved examples load directly into the report.
 
+## V12 boundaries
+
+Each Saaras mode receives the same trimmed PCM and has its own reference. The separate Dictate workflow keeps both outputs. The browser compares completed retests using their pairing fingerprint and declared configuration difference. Advisory labels never feed lexical scores. Each reviewer receives only the approved text pair and its own instructions. Only the bootstrap aggregates enter the browser bundle. See [V12](V12.md) for thresholds and assumptions.
+
 ## From a clip to a report
 
 ```mermaid
@@ -42,6 +46,16 @@ flowchart TB
     Raw --> Norm["Cross-script review<br/>Unicode normalization<br/>IndicXlit ONNX<br/>transliteration"]
     Raw --> Critical["Critical error flags<br/>Numbers, currency<br/>and negation"]
   end
+
+  Audio --> Acoustic["Acoustic warnings and playback"] --> Report
+  Audio -->|Approved mode comparison or cleanup| Budget
+  Budget --> Dictate["Dictate raw and cleaned pair"] --> Report
+  Raw -->|Approved reference and transcript| Budget
+  Budget --> Prism["Prism decisions"] --> Advisory["Advisory comparison"]
+  Budget --> GLM["Independent GLM-5.3 Flash"] --> Advisory
+  Advisory --> Report
+  Strict --> Advice["Recommendations and controlled retest"] --> Report
+  Study["Paired bootstrap aggregates"] --> Demo
 
   subgraph Results["Visitor results"]
     direction LR

@@ -16,10 +16,11 @@ import soundfile as sf
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from . import companion, provider, synthetic
+from . import advisory, companion, provider, synthetic
 from .audio import wav
 from .companion import Evidence
 from .metrics import normalize, score
+from .regions import cues
 
 router = APIRouter(prefix="/api/labs")
 
@@ -229,7 +230,19 @@ class Voice(BaseModel, extra="forbid"):
 
 
 class Lab(BaseModel, extra="forbid", str_strip_whitespace=True):
-    action: Literal["voice", "compare", "translate", "ask", "dictate", "speak"]
+    action: Literal[
+        "voice",
+        "compare",
+        "translate",
+        "ask",
+        "dictate",
+        "speak",
+        "cleanup",
+        "meaning",
+        "second",
+    ]
+    target: str = Field("", max_length=3000)
+    hypothesis: str = Field("", max_length=5000)
     language: Language = "hi-IN"
     text: str = Field(default="", max_length=2000)
     voices: list[Voice] = Field(
@@ -289,6 +302,7 @@ def acoustic(data, *, playback=False):
         trailing=next((duration - a for a, b in silences if b == duration), 0),
         internal=[[a, b] for a, b in silences if a and b < duration],
         silences=silences,
+        regions=cues(x, sr) if not playback else [],
         waveform=[round(float(v.max()), 4) for v in np.array_split(amp, 180)],
     )
 
@@ -425,6 +439,48 @@ class Session:
             result["error"] = str(e)
         return result
 
+    def review(self, c):
+        second = c.action == "second"
+        path, body, price = advisory.request(c.target, c.hypothesis, second)
+        return self.call(
+            body["model"], price, lambda: advisory.parse(self.post(path, body), second)
+        )
+
+    def cleanup(self, c, audio, duration):
+        def request():
+            with httpx.stream(
+                "POST",
+                "https://api.sarvam.ai/v2/dictate",
+                data={"model": advisory.SNAPSHOT, "language_code": c.language},
+                files={"file": ("clip.wav", audio, "audio/wav")},
+                headers={"api-subscription-key": provider.key()},
+                timeout=min(45, provider.TIMEOUT),
+            ) as response:
+                response.raise_for_status()
+                data = bytearray()
+                for part in response.iter_bytes():
+                    data.extend(part)
+                    if len(data) > 200000:
+                        raise ValueError
+                return advisory.clean_pair(json.loads(data))
+
+        raw, clean = self.call("Dictate", duration * 0.50 / 60, request)
+        result = dict(model=advisory.SNAPSHOT, raw=raw, degraded=clean is None)
+        if clean is not None:
+            result.update(
+                clean=clean, changes=evaluate(raw, clean, c.language, c.entities)
+            )
+        if c.target:
+            result["scores"] = [
+                dict(
+                    strict=score(c.target, t),
+                    normalized=score(normalize(c.target), normalize(t)),
+                )
+                for t in (raw, clean)
+                if t is not None
+            ]
+        return result
+
     def run(self, c, audio, duration):
         rows = []
         try:
@@ -437,6 +493,10 @@ class Session:
                     rows.append(self.voice(c, v))
                     if rows[-1].get("error"):
                         break
+            elif c.action in ("meaning", "second"):
+                rows.append(self.review(c))
+            elif c.action == "cleanup":
+                rows.append(self.cleanup(c, audio, duration))
             elif c.action == "dictate":
                 rows.append(
                     dict(text=self.stt(audio, duration, c.language, "transcribe"))
@@ -464,6 +524,7 @@ class Session:
             if self.stop.is_set():
                 break
             t = time.monotonic()
+            first_event = len(self.events)
             item = dict(label=label)
             rows.append(item)
             try:
@@ -517,6 +578,7 @@ class Session:
                 item["error"] = str(e)
             finally:
                 item["seconds"] = time.monotonic() - t
+                item["inr"] = sum(e["inr"] for e in self.events[first_event:])
 
     def explain(self, c):
         if not c.text:
@@ -611,6 +673,10 @@ async def lab_run(
         c = Lab.model_validate_json(options)
         if any(len(v) > 1000 for v in c.refs.values()):
             raise ValueError
+        if c.action in ("meaning", "second") and (
+            not c.target or not c.hypothesis or file is not None
+        ):
+            raise ValueError
         if c.action == "ask":
             resolve_evidence(c.evidence)
         if c.action in ("compare", "translate") and (
@@ -634,7 +700,7 @@ async def lab_run(
         try:
             audio = None
             duration = 0.0
-            if c.action in ("compare", "translate", "dictate"):
+            if c.action in ("compare", "translate", "dictate", "cleanup"):
                 _, x, _ = decode(file, json.dumps(dict(start=c.start, end=c.end)))
                 audio = wav(x)
                 duration = len(x) / 16000

@@ -60,11 +60,18 @@ def bundle(manifest_path=None, *, models=True):
     for name in ("railhost.py", "railbudget.py", "Dockerfile.railway"):
         (out / name).write_bytes(Path(name).read_bytes())
     (out / "Dockerfile").write_bytes((out / "Dockerfile.railway").read_bytes())
-    # Overlay only the reviewed demo UI on the verified V11 release.
-    for name in ("main.tsx", "Labs.tsx", "Report.tsx"):
+    # Overlay reviewed V12 sources on the verified V11 release.
+    for name in (
+        "main.tsx",
+        "Labs.tsx",
+        "Report.tsx",
+        "Retest.tsx",
+        "labs.css",
+        "indicvoices.json",
+    ):
         src = Path("frontend/src") / name
         (out / src).write_bytes(src.read_bytes())
-    for name in ("companion.py", "labs.py"):
+    for name in ("companion.py", "labs.py", "main.py", "advisory.py", "regions.py"):
         src = Path("backend") / name
         (out / src).write_bytes(src.read_bytes())
     if models:

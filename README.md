@@ -17,6 +17,19 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
   No installation. No sign-in. Start benchmarking.
 </p>
 
+## V12 demo · When Hindi comes back in Roman script
+
+**One recording, two language settings.** Saaras auto-detection returned `en-IN` and Roman script for [this synthetic Hindi clip](docs/verification-hi.wav). Strict WER against the Devanagari target reached 100%. Selecting Hindi returned Devanagari and 27.27% strict WER. The recognizer still made errors. This example shows how script and configuration affect scoring on one clip.
+
+1. In **Evaluate Speech**, upload the WAV. Use the reference **कल सुबह दस बजे की ट्रेन का टिकट कैंसल मत करना।**
+2. Choose Auto detect and Transcribe. Run just the clean condition with live approval.
+3. In Results choose **Improve & retest**, declare language and change only the language to Hindi. Check the output script before interpreting the word edits. Fresh results may vary.
+4. Review acoustic warnings, compare modes with their own targets or approve independent meaning checks. Each cloud action uses credits.
+
+[Recorded responses and limitations](docs/VALIDATION.md#v12-live-verification) · [Seven feature workflows](docs/V12.md) · [Architecture](docs/ARCHITECTURE.md)
+
+![Recorded API results for the Hindi configuration comparison](docs/screenshots/live-recognition.png)
+
 ## Live Demo
 
 **No sign-in required.** Try this one-minute walkthrough in [Findings Lab on Railway](https://voicebench-production-a387dab8.up.railway.app/). Saved examples use no API credits.
@@ -47,7 +60,7 @@ VoiceBench aligns a transcript with a checked reference, shows the edits behind 
 | **Companion** | Ask about the selected evidence by voice or text, then optionally play the explanation. |
 | **Results & History** | Review scores, compare runs and export JSON, CSV, Markdown or a printable report. |
 
-## Four Sarvam AI Integrations
+## Sarvam APIs and models
 
 | Model | Role |
 | --- | --- |
@@ -55,6 +68,9 @@ VoiceBench aligns a transcript with a checked reference, shows the edits behind 
 | **Bulbul v4 Flash** | Synthetic test speech and spoken answers |
 | **Mayura v1** | Translation of the native transcript into English |
 | **Sarvam 105B** | Question routing. VoiceBench calculates and renders the answer from selected evidence. |
+| **Prism Decisions** | Advisory semantic review of a reference and transcript |
+| **Dictate** | Separate raw and cleaned transcript comparison |
+| **GLM-5.3 Flash via Token Factory** | Independent second opinion on the same pair |
 
 ## Screenshots
 
@@ -102,6 +118,16 @@ flowchart TB
     Raw --> Norm["Cross-script review<br/>Unicode normalization<br/>IndicXlit ONNX<br/>transliteration"]
     Raw --> Critical["Critical error flags<br/>Numbers, currency<br/>and negation"]
   end
+
+  Audio --> Acoustic["Acoustic warnings and playback"] --> Report
+  Audio -->|Approved mode comparison or cleanup| Budget
+  Budget --> Dictate["Dictate raw and cleaned pair"] --> Report
+  Raw -->|Approved reference and transcript| Budget
+  Budget --> Prism["Prism decisions"] --> Advisory["Advisory comparison"]
+  Budget --> GLM["Independent GLM-5.3 Flash"] --> Advisory
+  Advisory --> Report
+  Strict --> Advice["Recommendations and controlled retest"] --> Report
+  Study["Paired bootstrap aggregates"] --> Demo
 
   subgraph Results["Visitor results"]
     direction LR
@@ -156,7 +182,7 @@ flowchart TB
 | Hindi synthetic command | Strict WER rose from **0% to 66.67%** at 5 dB | Two edits in three words on one clip |
 | Historical evaluator checks | **149,207 text pairs** | Text only, without speech recognition |
 | [IndicVoices human speech](docs/VALIDATION.md#indicvoices-human-speech-evaluation) | **100 recordings · 5 languages** | 20 each in Hindi, Marathi, Tamil, Telugu and Bengali. Pooled strict WER 33.65%, normalized WER 18.80% |
-| **4 live Sarvam integrations** | Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B | Speech recognition, synthesis, translation and Companion routing |
+| **Speech and Companion workflows** | Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B | Speech recognition, synthesis, translation and Companion routing |
 | **15 interactive findings** | 4 saved Sarvam observations and 11 constructed controls | The observations use two synthetic sources |
 | Companion | **18 of 20** fresh questions passed, **2 failed** | Answer usefulness on a small set of synthetic contexts |
 

@@ -1,4 +1,4 @@
-# VoiceBench AI V11 on Railway
+# VoiceBench AI V12 on Railway
 
 [Open the demo](https://voicebench-production-a387dab8.up.railway.app/). No sign-in is required. Use Explore Demo or Findings Lab to browse saved examples without making provider requests.
 
@@ -14,7 +14,7 @@ Public live access runs through **January 1, 2027, 11:59 PM IST**. At 18:30 UTC 
 | 60 per IP per rolling hour | Separate ceilings for submitted workflows and provider attempts. Upload inspection and preview count as submissions. Reads, results polling, cancellation and static assets do not consume this quota. |
 | Two simultaneous workflows | One process and replica. A detached worker holds its slot until completion. |
 
-Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B share the ledger on the mounted /data volume. Each retry reserves independently in a BEGIN IMMEDIATE transaction. The application rounds up to paise after adding ₹0.01 for rounding and a 20% margin to each estimated attempt. LLM reservations use a conservative input size and output ceiling. Failed and uncertain attempts remain charged against the limits. Existing entries from the previous rolling ledger are included once. The previous ledger discarded entries older than 24 hours. Charges no longer in that ledger and use of the key outside this deployment cannot be reconstructed or capped here.
+Saaras v4, Bulbul v4 Flash, Mayura, Sarvam 105B, Dictate, Prism and GLM-5.3 Flash share the ledger on the mounted /data volume. Each retry reserves independently in a BEGIN IMMEDIATE transaction. The application rounds up to paise after adding ₹0.01 for rounding and a 20% margin to each estimated attempt. LLM reservations use a conservative input size and output ceiling. Failed and uncertain attempts remain charged against the limits. Existing entries from the previous rolling ledger are included once. The previous ledger discarded entries older than 24 hours. Charges no longer in that ledger and use of the key outside this deployment cannot be reconstructed or capped here.
 
 The ledger caps reservations. Sarvam’s billing units, taxes and prices determine the final invoice. Railway bills hosting separately. The trial service uses idle sleep, one CPU and 512 MiB and may pause before the cutoff.
 
@@ -28,7 +28,7 @@ The persistent ledger stores timestamps, amounts, a random HMAC key and keyed IP
 
 ## Reproduce the deployment
 
-The overlay adds the current demo UI (`main.tsx`, `Labs.tsx`, `Report.tsx`) to the pinned 151-file release at `344cb8ad9a7253131b061afb00ad3be88d7c6fda`. Use a full Git checkout, Python 3.14 with backend requirements, Node 24 and Linux Docker. The regular V11 Dockerfile and local setup retain their original behavior. Use the generated bundle for Railway.
+The overlay adds the current demo UI (including `Retest.tsx`, `labs.css`, aggregate `indicvoices.json` and the main, labs and report views) and backend modules for advisory review, acoustic warnings and lab routing to the pinned 151-file release at `344cb8ad9a7253131b061afb00ad3be88d7c6fda`. Use a full Git checkout, Python 3.14 with backend requirements, Node 24 and Linux Docker. The regular V11 Dockerfile and local setup retain their original behavior. Use the generated bundle for Railway.
 
 ```powershell
 npm.cmd ci --prefix .railway --ignore-scripts
@@ -50,5 +50,9 @@ Use the existing production service and its original /data volume. The Railway i
 On the existing service, keep VB_REQUIRE_LEDGER=1 to refuse a missing or empty database. A genuinely new installation needs its ledger initialized on an empty mounted volume before enabling this check. Do not replace a missing ledger with a fresh budget. Production sets `VB_END=2027-01-02T00:00:00+05:30` as the exclusive cutoff. Without this override, the image defaults to `2026-12-31T00:00:00+05:30`. Extension requires an explicit operator change and redeployment. Recheck provider prices before extending. The event total does not reset when extending.
 
 Upload only the verified bundle with `railway up "$bundle" --path-as-root --service voicebench --environment production` from the linked project. Check /health, /api/config, browser fallback and usage after each change. For an emergency stop set VB_PUBLIC=0 and redeploy the same image. Never expose a key in Git, a frontend build variable, a log, a URL or a shell argument.
+
+## Rollback
+
+Restore the last successful V11 image in Railway deployment history or build a fresh isolated bundle from commit `847ce3ca84cf4265e0301b6956adb544df9473db` using its own railpack.py. Target the same production service. Keep the mounted ledger, variables and cutoff intact. Verify health, saved examples, public restrictions and the live gate before resuming tests.
 
 [Back to VoiceBench AI](README.md)

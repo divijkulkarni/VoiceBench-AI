@@ -276,7 +276,8 @@ def decode(file, settings, *, run=False):
 
 @app.post("/api/inspect")
 def preflight(file: UploadFile, settings: str = Form("{}")):
-    return decode(file, settings)[2]
+    _, x, meta = decode(file, settings)
+    return dict(**meta, measurements=labs.acoustic(wav(x)))
 
 
 @app.post("/api/preview")
