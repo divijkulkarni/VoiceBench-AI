@@ -41,7 +41,7 @@ if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 python railcheck.py
 ```
 
-An optional JSON manifest argument to railpack.py verifies every release blob against its approved SHA-256. The packer selects runtime sources from Git, adds seven checksum-verified IndicXlit artifacts including the license, and applies two patches inside the temporary build directory. One patch normalizes spoken SNR units for evidence routing. The other connects deployment controls, temporary history and UI fallback. Neither changes evaluation formulas or benchmark evidence. CI exercises the isolated deployment without credentials or paid calls. The Docker smoke test uses disposable storage, synthetic credentials and simulated dates.
+An optional JSON manifest argument to railpack.py verifies every release blob against its approved SHA-256. The packer selects runtime sources from Git, adds seven checksum-verified IndicXlit artifacts including the license, and includes the shared Companion and lab sources. A patch inside the temporary build directory connects deployment controls, temporary history and UI fallback. Neither changes evaluation formulas or benchmark evidence. CI exercises the isolated deployment without credentials or paid calls. The Docker smoke test uses disposable storage, synthetic credentials and simulated dates.
 
 ## Operator notes
 

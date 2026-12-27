@@ -64,6 +64,9 @@ def bundle(manifest_path=None, *, models=True):
     for name in ("main.tsx", "Labs.tsx", "Report.tsx"):
         src = Path("frontend/src") / name
         (out / src).write_bytes(src.read_bytes())
+    for name in ("companion.py", "labs.py"):
+        src = Path("backend") / name
+        (out / src).write_bytes(src.read_bytes())
     if models:
         from backend import xlit
 
@@ -86,7 +89,6 @@ def bundle(manifest_path=None, *, models=True):
             "git",
             "apply",
             "--no-index",
-            str(Path("railway-companion.patch").resolve()),
             str(Path("railway-public.patch").resolve()),
         ],
         cwd=out,

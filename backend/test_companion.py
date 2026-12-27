@@ -176,3 +176,45 @@ def test_verified_measurement_readback():
     assert companion.parse(
         "errors", "Scores?", labs.Evidence(modes={"codemix": None})
     ) == ["comparison"]
+
+
+def test_unmeasured_levels_show_only_available_evidence():
+    e = labs.resolve_evidence({"case": "S1"})
+    for q in [
+        "How did this fare with SNR = 17?",
+        "Was the error rate 83% under twenty-five decibels?",
+        "Compare 5 dB with minus 5 dB",
+        "Did it recover at 12.5dB?",
+        "१५ डेसिबल पर कितनी गलतियाँ थीं?",
+        "पंधरा डेसीबलला काय झाले?",
+    ]:
+        for raw in ("errors", "noise", "unavailable"):
+            text = labs.answer(e, companion.parse(raw, q, e), "en-IN", question=q)
+            assert "no recorded score" in text and "Clean 0.0%, 5 dB 66.7%" in text
+            assert "83%" not in text and "island" not in text
+
+
+def test_unselected_and_missing_rows_are_distinct():
+    e = labs.Evidence(
+        condition="5 dB",
+        metric="cer",
+        profile="normalized",
+        series=[
+            dict(label="Clean", value=0.01),
+            dict(label="20 dB", value=None),
+            dict(label="10 dB", value=0.18),
+            dict(label="5 dB", value=0.3),
+        ],
+    )
+    other = labs.answer(e, "unavailable", "en-IN", question="What about ten decibels?")
+    assert "normalized CER Clean 1.0%, 10 dB 18.0%, 5 dB 30.0%" in other
+    assert "no recorded score" not in other and "20 dB" not in other
+    missing = labs.answer(e, "noise", "en-IN", question="Did 20 dB beat 10 dB?")
+    assert "no recorded score" in missing and "20 dB" not in missing
+    assert "10 dB 18.0%" in missing
+
+
+def test_snr_request_without_series_does_not_borrow_scores():
+    e = labs.resolve_evidence({"case": "V1"})
+    text = labs.answer(e, "errors", "en-IN", question="Accuracy at SNR 5.5 dB?")
+    assert "No noise series" in text and "%" not in text
