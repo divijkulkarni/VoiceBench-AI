@@ -60,7 +60,17 @@ VoiceBench aligns a transcript with a checked reference, shows the edits behind 
 | **Companion** | Ask about the selected evidence by voice or text, then optionally play the explanation. |
 | **Results & History** | Review scores, compare runs and export JSON, CSV, Markdown or a printable report. |
 
+## When the reviewers disagree
+
+On [20 designed multilingual text pairs](docs/V12-EVIDENCE.md), Prism matched 20 overall meaning labels and GLM-5.3 Flash matched 16. Across all five dimensions, Prism matched 64 of 100 labels and GLM matched 91. An AI assistant assigned the expected labels before testing, without independent human review. Prism also flagged **all five dimensions on every changed pair**, including unrelated dimensions. GLM caught a change from 5 millilitres to 5 litres but still labelled overall meaning preserved. The reviewers disagreed on at least one dimension in 12 pairs. Use these flags to decide what to check by ear. Both reviews leave strict WER and CER unchanged.
+
+Three [synthetic Hindi Dictate tests](docs/V12-EVIDENCE.md#dictate) showed filler or repetition removal. One left a repeated phrase intact. These small, designed tests describe specific behaviours. They cannot predict accuracy on real speakers.
+
+The [43-request cost comparison](docs/V12-EVIDENCE.md#accounting) found ₹0.2877 in usage at published rates before GST, ₹1.6032 reserved locally and a ₹0.30 change in shared organization credits. An exact debit for the batch was unavailable.
+
 ## Sarvam APIs and models
+
+The event listed [seven separate product choices](docs/V12-EVIDENCE.md#hackathon-product-eligibility) for these workflows. Five appeared on the participant row when checked. Prism and Token Factory were still unconfirmed for leaderboard credit.
 
 | Model | Role |
 | --- | --- |
