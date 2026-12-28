@@ -10,7 +10,7 @@ The [20-case table and three Dictate comparisons](V12-EVIDENCE.md) record a sepa
 
 ## V12 live verification
 
-On 28 December 2026 IST the local V12 backend sent seven requests to Sarvam. All returned HTTP 200. A timing wrapper failed locally before another transmission. Its reservation remained in the ledger. No provider replies were substituted. The input was a [3.971 s synthetic Hindi WAV](verification-hi.wav) generated locally with eSpeak NG. Targets were fixed before requests. The screenshots below render recorded responses and timings, separate from browser regression fixtures.
+On 28 December 2026 IST the local V12 backend sent seven requests to Sarvam. All returned HTTP 200. A timing wrapper failed locally before another transmission. Its reservation remained in the ledger. No provider replies were substituted. The input was a [3.971 s synthetic Hindi WAV](verification-hi.wav) generated locally with eSpeak NG. Targets were fixed before requests. The linked archive images show recorded responses and timings. For current production screens, see the [desktop walkthrough](../README.md#screenshots).
 
 | Request | Language returned | Strict WER | CER | Client time |
 |---|---|---:|---:|---:|
@@ -19,13 +19,13 @@ On 28 December 2026 IST the local V12 backend sent seven requests to Sarvam. All
 | Transliterate | hi-IN | 18.18% | 5.56% | 455 ms |
 | Transcribe with auto-detection | en-IN | 100% | 93.48% | 419 ms |
 
-![Transcription targets and observed responses](screenshots/live-recognition.png)
+[Archived recognition evidence · transcription targets and responses](screenshots/live-recognition.png)
 
 The explicit Hindi request ran first. Auto-detection later produced Roman script against the same Devanagari reference. Both retained the prohibition. Switching the language setting addresses this script mismatch on one sample. It provides no population accuracy estimate. Mode-specific references also prevent a direct ranking. Saaras v4 was requested. The speech response omitted model identity.
 
 Dictate returned the same raw and cleaned text in 1,078 ms without degradation. Prism (148 ms) and GLM-5.3 Flash (1,619 ms) independently labelled all five aspects preserved. These are single-request client times. No disagreement or successful edit was demonstrated on this pair. The probabilities describe choices, not measured correctness.
 
-![Recorded cleanup and semantic review](screenshots/live-review.png)
+[Archived Dictate, Prism and GLM responses](screenshots/live-review.png)
 
 Prism used 525 input tokens. GLM used 232 input and 118 output tokens including 78 reasoning tokens. Dictate reported 3.971 seconds. At [published pay-as-you-go rates](https://docs.sarvam.ai/api/getting-started/pricing), the estimated total including four speech requests was about ₹0.17 before taxes and rounding. Local reservations reached ₹0.2709. The exact account debit was unavailable.
 
