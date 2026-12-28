@@ -45,7 +45,7 @@ The [saved observations](../backend/lab_examples.json) use two Bulbul sources. E
 | T1 A | Light the blue lamp. | Light the blue lamp. | 0% / 0% | 0% |
 | T1 B | Same prewritten English target | Light the blue lamp. | 0% / 0% | 0% |
 
-**V1 and S1.** At 5 dB, pink noise with seed 42 changed two words in one 0.96-second command. `दीप` (lamp) became `द्वीप` (island) and the verb changed. This observation is specific to that clip and noise setting.
+**V1 and S1.** The [V11 record](https://github.com/divijkulkarni/VoiceBench-AI/blob/5ccbb633715c037e972eac7d60c317f1915df384/V11_BENCHMARK_RESULTS.md) documents the same 0.96-second synthetic Hindi recording and reference for both conditions. Adding pink noise at 5 dB SNR (seed 42) raised strict WER from 0% to 66.67%. Two of three words changed. `दीप` (lamp) became `द्वीप` (island) and `जलाओ।` became `जला।`.
 
 **V2.** A period became a danda. One of three words and one of sixteen code points changed. Removing punctuation explains the zero normalized WER.
 
@@ -87,7 +87,9 @@ The December 26, 2026 records below came from individual Saaras v4 exports with 
 | 12:20 | Marathi audio to English | Clean | Unscored | Unscored | Unscored | Unscored |
 | 12:23 | Hindi transcription, pink noise sweep | Clean, 30, 20, 15, 10, 5 and 0 dB | 18.18% each | 18.18% each | 0% each | Unavailable |
 
-The earlier Hindi sweep never exceeded its 25% limit. It used a different clip from S1. Multiple conditions on one clip share the utterance and speaker. Equal rates can mask different edits.
+**The earlier sweep is inconclusive.** The [archived export summary](https://github.com/divijkulkarni/VoiceBench-AI/blob/58dface888bc63707082700b1189d13ffd05dbf1/docs/BENCHMARK_RESULTS.md#L74-L85) reports 18.18% strict WER in all seven conditions, below the 25% limit. All seven conditions shared one speaker and utterance. The cause of the constant rate is unknown. Equal WER can hide different word errors, and the summary omits the transcripts.
+
+The later [V1/S1 comparison](#findings-lab) shows noise sensitivity on a different synthetic clip. It does not explain the earlier result. Neither experiment establishes robustness across speakers, languages or acoustic environments.
 
 ## IndicVoices human speech evaluation
 
