@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="3520" height="2480" viewBox="0 0 1760 1240" role="img" aria-labelledby="title desc">
-<title id="title">VoiceBench AI Â· System architecture</title>
+<title id="title">VoiceBench AI &#183; System architecture</title>
 <desc id="desc">Browser requests cross the Railway gateway to FastAPI. Audio preparation feeds local checks and approved Sarvam workflows. SQLite reserves each provider attempt. The server routes speech, translation, cleanup, semantic verdicts and topic labels to independent evaluation and response paths. Reports return through the gateway. Saved evidence bypasses provider calls.</desc>
 <style>
 text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
@@ -31,7 +31,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 
 </g>
 <text x="473" y="65" class="h" text-anchor="start">Railway</text>
-<text x="1250" y="64" class="e" text-anchor="end">HTTPS edge   Â·   Health checks   Â·   Live cutoff</text>
+<text x="1250" y="64" class="e" text-anchor="end">HTTPS edge   &#183;   Health checks   &#183;   Live cutoff</text>
 <rect x="440" y="107" width="60" height="36" rx="3" fill="#e6efff" stroke="#e6efff" stroke-width="2" />
 <!-- https://www.docker.com/app/uploads/brand/logo/docker-mark-ether.svg -->
 <g transform="translate(444 110) scale(0.0415422)" fill="#101010">
@@ -40,7 +40,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 
 </g>
 <text x="515" y="136" class="h" text-anchor="start">Docker container</text>
-<text x="1240" y="135" class="e" text-anchor="end">Non-root process   Â·   Server-side key</text>
+<text x="1240" y="135" class="e" text-anchor="end">Non-root process   &#183;   Server-side key</text>
 <text x="1558" y="63" class="k v" text-anchor="middle">SARVAM APIs</text>
 <text x="1558" y="100" class="e" text-anchor="middle">api.sarvam.ai</text>
 <rect x="27" y="182" width="274" height="159" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
@@ -65,7 +65,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <rect x="446" y="182" width="342" height="159" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="443" y="177" width="342" height="159" rx="3" fill="#21252b" stroke="#cdd3dc" stroke-width="2" />
 <text x="614.0" y="213" class="h" text-anchor="middle">Security gateway</text>
-<text x="614.0" y="247" class="" text-anchor="middle">Origin Â· Rate limits</text>
+<text x="614.0" y="247" class="" text-anchor="middle">Origin &#183; Rate limits</text>
 <text x="614.0" y="278" class="" text-anchor="middle">Session isolation</text>
 <text x="614.0" y="309" class="" text-anchor="middle">Concurrency limits</text>
 <path d="M786 255H905" fill="none" stroke="#cdd3dc" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#b)"  marker-end="url(#b)" />
@@ -87,8 +87,8 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <text x="1096" y="375" class="e" text-anchor="start">Clip</text>
 <rect x="911" y="401" width="333" height="122" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="908" y="396" width="333" height="122" rx="3" fill="#21252b" stroke="#cdd3dc" stroke-width="2" />
-<text x="1074.5" y="432" class="h" text-anchor="middle">FFmpeg Â· Audio</text>
-<text x="1074.5" y="466" class="" text-anchor="middle">Trim Â· 16 kHz mono</text>
+<text x="1074.5" y="432" class="h" text-anchor="middle">FFmpeg &#183; Audio</text>
+<text x="1074.5" y="466" class="" text-anchor="middle">Trim &#183; 16 kHz mono</text>
 <text x="1074.5" y="497" class="" text-anchor="middle">Clean + seeded stress</text>
 <path d="M1075 518V574" fill="none" stroke="#cdd3dc" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#b)" />
 <text x="1094" y="555" class="e" text-anchor="start">PCM</text>
@@ -97,7 +97,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <text x="846" y="675" class="e g" text-anchor="middle">Reserve</text>
 <g transform="translate(443 574)" stroke="#e6c492" fill="#272624" stroke-width="2"><path d="M0 16V112a171 16 0 0 0 342 0V16"/><ellipse cx="171" cy="16" rx="171" ry="16"/></g>
 <text x="614" y="643" class="h" text-anchor="middle">SQLite usage ledger</text>
-<text x="614" y="676" class="" text-anchor="middle">Railway /data Â· Persistent</text>
+<text x="614" y="676" class="" text-anchor="middle">Railway /data &#183; Persistent</text>
 <path d="M787 637H905" fill="none" stroke="#e6c492" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#g)"  marker-end="url(#g)" />
 <rect x="911" y="582" width="333" height="122" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="908" y="577" width="333" height="122" rx="3" fill="#21252b" stroke="#c2bae3" stroke-width="2" />
@@ -109,19 +109,19 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <rect x="1399" y="166" width="325" height="91" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="1396" y="161" width="325" height="91" rx="3" fill="#21252b" stroke="#c2bae3" stroke-width="2" />
 <text x="1558.5" y="197" class="h" text-anchor="middle">Bulbul v4 Flash</text>
-<text x="1558.5" y="231" class="" text-anchor="middle">Script â†’ audio</text>
+<text x="1558.5" y="231" class="" text-anchor="middle">Script &#8594; audio</text>
 <path d="M1340 206H1393" fill="none" stroke="#c2bae3" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#v)"  marker-end="url(#v)" />
 <circle cx="1335" cy="206" r="5" fill="#c5b6ff"/>
 <rect x="1399" y="314" width="325" height="91" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="1396" y="309" width="325" height="91" rx="3" fill="#21252b" stroke="#c2bae3" stroke-width="2" />
 <text x="1558.5" y="345" class="h" text-anchor="middle">Saaras v4</text>
-<text x="1558.5" y="379" class="" text-anchor="middle">Speech â†’ text or English</text>
+<text x="1558.5" y="379" class="" text-anchor="middle">Speech &#8594; text or English</text>
 <path d="M1340 354H1393" fill="none" stroke="#c2bae3" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#v)"  marker-end="url(#v)" />
 <circle cx="1335" cy="354" r="5" fill="#c5b6ff"/>
 <rect x="1399" y="462" width="325" height="91" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="1396" y="457" width="325" height="91" rx="3" fill="#21252b" stroke="#c2bae3" stroke-width="2" />
 <text x="1558.5" y="493" class="h" text-anchor="middle">Mayura</text>
-<text x="1558.5" y="527" class="" text-anchor="middle">Native text â†’ English</text>
+<text x="1558.5" y="527" class="" text-anchor="middle">Native text &#8594; English</text>
 <path d="M1340 502H1393" fill="none" stroke="#c2bae3" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#v)"  marker-end="url(#v)" />
 <circle cx="1335" cy="502" r="5" fill="#c5b6ff"/>
 <rect x="1399" y="610" width="325" height="91" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
@@ -145,7 +145,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <rect x="1399" y="1057" width="325" height="91" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="1396" y="1052" width="325" height="91" rx="3" fill="#21252b" stroke="#c2bae3" stroke-width="2" />
 <text x="1558.5" y="1088" class="h" text-anchor="middle">Sarvam 105B</text>
-<text x="1558.5" y="1122" class="" text-anchor="middle">Question â†’ topic</text>
+<text x="1558.5" y="1122" class="" text-anchor="middle">Question &#8594; topic</text>
 <path d="M1340 1097H1393" fill="none" stroke="#c2bae3" stroke-width="2.6" stroke-linejoin="round" marker-start="url(#v)"  marker-end="url(#v)" />
 <circle cx="1335" cy="1097" r="5" fill="#c5b6ff"/>
 <text x="1570" y="289" class="e v" text-anchor="middle">Round trip via server</text>
@@ -153,11 +153,11 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <path d="M1410 252V306" fill="none" stroke="#c2bae3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#v)" />
 <path d="M1410 400V454" fill="none" stroke="#c2bae3" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#v)" />
 <text x="1558" y="882" class="e v" text-anchor="middle">Independent reviews</text>
-<text x="1558" y="1187" class="e v" text-anchor="middle">HTTPS Â· Request / reply</text>
+<text x="1558" y="1187" class="e v" text-anchor="middle">HTTPS &#183; Request / reply</text>
 <rect x="446" y="401" width="342" height="122" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="443" y="396" width="342" height="122" rx="3" fill="#21252b" stroke="#88d7cb" stroke-width="2" />
 <text x="614.0" y="432" class="h" text-anchor="middle">Acoustic analysis</text>
-<text x="614.0" y="466" class="" text-anchor="middle">Waveform Â· Quiet spans</text>
+<text x="614.0" y="466" class="" text-anchor="middle">Waveform &#183; Quiet spans</text>
 <text x="614.0" y="497" class="" text-anchor="middle">Possible clipping</text>
 <path d="M908 464H862Q851 440 840 464H788" fill="none" stroke="#88d7cb" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a)" />
 <path d="M524 518V535Q524 545 514 545H438Q428 545 428 555V783Q428 794 439 794H450" fill="none" stroke="#88d7cb" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a)" />
@@ -165,7 +165,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <rect x="453" y="753" width="792" height="199" rx="5" fill="#10191c" stroke="#518179" stroke-width="2" />
 <text x="470" y="792" class="k a" text-anchor="start">EVALUATION ENGINE</text>
 <path d="M1074 700V750" fill="none" stroke="#88d7cb" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a)" />
-<text x="1053" y="735" class="e a" text-anchor="end">Audio Â· Text Â· Verdicts Â· Topic</text>
+<text x="1053" y="735" class="e a" text-anchor="end">Audio &#183; Text &#183; Verdicts &#183; Topic</text>
 <rect x="469" y="813" width="244" height="125" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="466" y="808" width="244" height="125" rx="3" fill="#21252b" stroke="#88d7cb" stroke-width="2" />
 <text x="588.0" y="844" class="h" text-anchor="middle">Strict WER / CER</text>
@@ -174,7 +174,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <rect x="727" y="813" width="244" height="125" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="724" y="808" width="244" height="125" rx="3" fill="#21252b" stroke="#88d7cb" stroke-width="2" />
 <text x="846.0" y="844" class="h" text-anchor="middle">Script review</text>
-<text x="846.0" y="878" class="" text-anchor="middle">IndicXlit Â· Unicode</text>
+<text x="846.0" y="878" class="" text-anchor="middle">IndicXlit &#183; Unicode</text>
 <text x="846.0" y="909" class="" text-anchor="middle">Critical errors</text>
 <rect x="985" y="813" width="244" height="125" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="982" y="808" width="244" height="125" rx="3" fill="#21252b" stroke="#88d7cb" stroke-width="2" />
@@ -187,7 +187,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <text x="1115" y="993" class="e a" text-anchor="start">Topic</text>
 <g transform="translate(443 1027)" stroke="#e6c492" fill="#272624" stroke-width="2"><path d="M0 16V112a171 16 0 0 0 342 0V16"/><ellipse cx="171" cy="16" rx="171" ry="16"/></g>
 <text x="614" y="1096" class="h" text-anchor="middle">Session storage</text>
-<text x="614" y="1129" class="" text-anchor="middle">SQLite in memory Â· ~10 min</text>
+<text x="614" y="1129" class="" text-anchor="middle">SQLite in memory &#183; ~10 min</text>
 <rect x="911" y="1032" width="333" height="128" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
 <rect x="908" y="1027" width="333" height="128" rx="3" fill="#21252b" stroke="#88d7cb" stroke-width="2" />
 <text x="1074.5" y="1063" class="h" text-anchor="middle">Companion</text>
@@ -210,7 +210,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <text x="218.0" y="778" class="h" text-anchor="middle">Findings Lab</text>
 <text x="218.0" y="812" class="" text-anchor="middle">Saved cases</text>
 <text x="218.0" y="843" class="" text-anchor="middle">Bootstrap confidence</text>
-<text x="218.0" y="874" class="" text-anchor="middle">intervals Â· Offline</text>
+<text x="218.0" y="874" class="" text-anchor="middle">intervals &#183; Offline</text>
 <path d="M218 898V1011" fill="none" stroke="#88d7cb" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a)"  stroke-dasharray="9 7"/>
 <text x="232" y="960" class="e a" text-anchor="start">Saved</text>
 <rect x="27" y="448" width="274" height="132" rx="3" fill="#06090c" stroke="#06090c" stroke-width="2" />
@@ -223,5 +223,5 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:25px;fill:#d6dbe2}
 <text x="180" y="397" class="e a" text-anchor="start">Rerun</text>
 <rect x="78" y="610" width="280" height="92" rx="3" fill="#151a20" stroke="#798491" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="218" y="647" class="h" text-anchor="middle">GitHub Actions</text>
-<text x="218" y="681" class="" text-anchor="middle">CI Â· Offline checks</text>
+<text x="218" y="681" class="" text-anchor="middle">CI &#183; Offline checks</text>
 </svg>
