@@ -37,6 +37,7 @@ test("desktop workflow", async ({ page }) => {
   const dl = page.waitForEvent("download");
   await page.getByText("CSV", { exact: true }).click();
   expect((await dl).suggestedFilename()).toContain(".csv");
+  await page.locator("nav .moreToggle").click();
   await page.getByText("History", { exact: true }).click();
   await page.getByText("Pin to compare").last().click();
   await page.getByText("Replay", { exact: true }).first().click();

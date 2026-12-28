@@ -159,7 +159,9 @@ test("demo label follows home mode", async ({ page }) => {
   await studio(page);
   await page.getByLabel("Run mode").selectOption("Live");
   await page.locator(".brand").click();
-  await expect(page.getByText("Free to explore")).toBeVisible({ timeout: 2000 });
+  await expect(page.getByText("Free to explore")).toBeVisible({
+    timeout: 2000,
+  });
 });
 
 test("stress preview, threshold, retest and privacy", async ({ page }) => {
@@ -180,6 +182,7 @@ test("stress preview, threshold, retest and privacy", async ({ page }) => {
     await page.getByText("Remove", { exact: true }).first().click();
   await page.getByText("Run simulation").click();
   await expect(page.getByText(/No WER change/)).toBeVisible();
+  await page.locator("nav .moreToggle").click();
   await page.getByText("History", { exact: true }).click();
   await page.getByText("Replay", { exact: true }).first().click();
   await expect(page.getByText(/Metrics-only history/)).toBeVisible();
@@ -264,8 +267,8 @@ test("project identity, notices and print attribution", async ({ page }) => {
     "content",
     "Divij Kulkarni",
   );
-  await expect(page.locator(".hero p")).toHaveText(
-    "Benchmark Hindi and Marathi speech, including Romanized text and English code-mixing. Compare clean and noisy transcripts and review possible changes in meaning.",
+  await expect(page.locator(".hero > div > p")).toHaveText(
+    "Test Hindi, Marathi and code-mixed speech. See which words changed, check meaning and retest one setting at a time.",
   );
   await expect(page.locator(".app-footer")).toHaveText("© 2026 Divij Kulkarni");
   const schema = await (await page.request.get("/openapi.json")).json();
@@ -278,6 +281,8 @@ test("project identity, notices and print attribution", async ({ page }) => {
     "History",
     "Settings",
   ]) {
+    if (["History", "Settings"].includes(section))
+      await page.locator("nav .moreToggle").click();
     await page.getByRole("button", { name: section, exact: true }).click();
     await expect(page.locator(".brand")).toContainText("VoiceBench AI");
   }
@@ -425,6 +430,7 @@ test("script warnings, evaluation profiles and private replay", async ({
   ).toHaveCount(0);
   await expect(page.locator(".print-only").first()).toBeVisible();
   await page.emulateMedia({ media: "screen" });
+  await page.locator("nav .moreToggle").click();
   await page.getByText("History", { exact: true }).click();
   await page.getByText("Replay", { exact: true }).first().click();
   await expect(page.getByText(/Retest unavailable/)).toBeVisible();
@@ -481,6 +487,7 @@ test("comparisons require matching policies and complete paired scores", async (
   await page.route("**/api/runs", (r) => r.fulfill({ json: runs }));
   await page.goto("/");
   for (const [i, [, message]] of cases.entries()) {
+    await page.locator("nav .moreToggle").click();
     await page.getByText("History", { exact: true }).click();
     if (i === 0) await page.getByText("Pin to compare").first().click();
     await page
@@ -534,6 +541,7 @@ test("personal mode permits all conditions and keeps payment confirmation", asyn
   await page.getByRole("heading", { name: "Research tools" }).waitFor();
   await page.getByLabel("Add recordings").setInputFiles(sample);
   await expect(page.getByText("Run dataset", { exact: true })).toBeEnabled();
+  await page.locator("nav .moreToggle").click();
   await page.getByText("Settings", { exact: true }).click();
   await expect(page.getByText(/requests per run|₹ per run/)).toHaveCount(0);
 });
@@ -636,6 +644,7 @@ test("existing out-of-scope reports remain readable", async ({ page }) => {
   delete demo.simulation;
   await page.route("**/api/runs", (r) => r.fulfill({ json: [demo] }));
   await page.goto("/");
+  await page.locator("nav .moreToggle").click();
   await page.getByText("History", { exact: true }).click();
   await page.getByText("Replay", { exact: true }).click();
   await expect(page.getByText(/bn-IN is outside/)).toBeVisible();

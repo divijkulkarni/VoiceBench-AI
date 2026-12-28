@@ -117,23 +117,51 @@ export function Advice({ j, r, baseline, trial }: any) {
           : "No strict word edits here. Keep this setting as a baseline.",
       );
   }
+  const result =
+    trial && trial.id === j.id
+      ? outcome(
+          trial.baseId === baseline?.id ? baseline : undefined,
+          j,
+          trial.variable,
+        )
+      : null;
+  const previous =
+    result && result !== "Inconclusive"
+      ? baseline.rows.find((row: Obj) => row.label === r.label)
+      : undefined;
   return (
-    <article className="v12">
+    <article className="v12 advice">
       <strong>Recommended next test · {r?.label}</strong>
       {tips.map((x) => (
         <p key={x}>{x}</p>
       ))}
-      {trial?.id === j.id && (
-        <p role="status">
-          Controlled retest · {trial.variable} ·{" "}
-          {outcome(
-            trial.baseId === baseline?.id ? baseline : undefined,
-            j,
-            trial.variable,
-          )}{" "}
-          on pooled strict WER. Only comparable completed runs with one declared
-          change qualify. This applies to this clip only.
-        </p>
+      {result && (
+        <section className="pairedCheck" role="status">
+          <strong>
+            Controlled retest · {trial.variable} · {result}
+          </strong>
+          <p>
+            Based on pooled strict WER. Only comparable completed runs with one
+            declared change qualify. This applies to this clip only.
+          </p>
+          {previous && (
+            <>
+              <small>{r.label} · Strict WER for this condition</small>
+              <div className="pairedValues">
+                {[previous, r].map((row, i) => (
+                  <div key={i}>
+                    <span>
+                      {i ? "Retest" : "Baseline"}
+                      {trial.variable !== "terms" &&
+                        " · " + (i ? c : baseline.config)[trial.variable]}
+                    </span>
+                    <strong>{(row.strict.wer * 100).toFixed(2)}%</strong>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
       )}
       {c.source === "Live" && !j.replay ? (
         <small>

@@ -15,6 +15,7 @@ test("keyboard demo, local defaults and partial history notice", async ({
   await page.route("**/api/runs", (r) =>
     r.fulfill({ json: [], headers: { "x-history-skipped": "2" } }),
   );
+  await page.locator("nav .moreToggle").click();
   await page.getByText("History", { exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Skipped 2 unreadable");
 });
