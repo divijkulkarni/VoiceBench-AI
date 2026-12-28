@@ -31,9 +31,11 @@ VOICEBENCH_V9_IMPLEMENTATION_REPORT.md
 VOICEBENCH_V9_PROGRESS.md
 VOICEBENCH_V9_VALIDATION.md
 backend/__init__.py
+backend/analyst.py
 backend/audio.py
 backend/companion.py
 backend/companion_cases.json
+backend/companion_semantic_evidence.json
 backend/context.py
 backend/controlled.py
 backend/controlled_cloud.py

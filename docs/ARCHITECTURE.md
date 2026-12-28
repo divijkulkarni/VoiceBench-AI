@@ -65,9 +65,15 @@ flowchart TB
 
   subgraph Companion["VoiceBench Companion"]
     direction LR
-    Question["Approved question<br/>SQLite quota check"] --> Chat["Sarvam 105B<br/>Topic selection"]
-    Chat -->|Topic| Advice["Local response<br/>grounded in evidence"]
-    Evidence["Selected measurements"] --> Advice
+    Evidence["Saved finding or archived verdicts"] -->|Server lookup| Question["Approved analysis<br/>SQLite reservation"]
+    Question -->|One attempt| Chat["Sarvam 105B"]
+    Chat -->|Proposed finding, basis, test and focus| Guard["Local evidence checks"]
+    Guard -->|Supported plan or abstention| Advice["Local response"]
+    Guard -->|Invalid plan| Local["Deterministic fallback"]
+    Local --> Advice
+    Evidence -->|Facts and numbers| Advice
+    Routing["Approved topic-only request"] -->|Question, language and source| Chat
+    Chat -->|Topic only| Advice
   end
 
   Entry --> Live
@@ -91,7 +97,7 @@ flowchart TB
 
 1. **Route the request.** The [React client](../frontend/src/main.tsx) sends HTTPS requests through the [Railway gateway](../railhost.py). It checks the host, origin, route and workflow limits before forwarding to [FastAPI](../backend/main.py). Saved findings remain available when live access is unavailable.
 2. **Prepare a comparison.** [Audio processing](../backend/audio.py) validates the clip, converts it to mono 16 kHz and applies the selected trim. Stress Lab keeps a clean condition and adds seeded noise at selected signal-to-noise ratios. Voice Quality Lab starts from a script, measures the returned waveform locally and optionally requests a transcription.
-3. **Account for each call.** The [ledger](../railbudget.py) reserves usage in a SQLite transaction before each provider attempt, including retries, translation, Companion routing and playback. Arrows between models represent calls coordinated by FastAPI. The browser polls the run ID and each condition retains its own outcome.
+3. **Account for each call.** The [ledger](../railbudget.py) reserves usage in a SQLite transaction before each provider attempt, including retries, translation, Companion analysis, routing and playback. Arrows between models represent calls coordinated by FastAPI. The browser polls the run ID and each condition retains its own outcome.
 4. **Compare with a reference.** [Metrics](../backend/metrics.py) align the original words and Unicode code points for strict WER and CER. Unicode normalization and local [IndicXlit ONNX](../backend/xlit.py) suggestions support separate comparisons. [Multilingual analysis](../backend/multilingual.py) and [surface review](../backend/surface.py) flag changes to numbers, currency and negation without altering strict scores.
 5. **Review the evidence.** [Reports](../frontend/src/Report.tsx) display aligned edits, condition plots and export options. Session results expire from memory about ten minutes after completion or on restart. Persistent accounting excludes recordings and transcripts. Companion uses the selected evidence to explain a result.
 
@@ -104,14 +110,20 @@ Server requests use HTTPS at `api.sarvam.ai`. The [speech client](../backend/pro
 | `saaras:v4` | `/speech-to-text` | Converted audio, language, mode and optional keyterms |
 | `bulbul:v4-flash` | `/text-to-speech` | Script or approved answer, language, voice and pace |
 | `mayura:v1` | `/translate` | Native transcript and language pair |
-| `sarvam-105b` | `/v1/chat/completions` | Current question, answer language, source type and routing instructions |
+| `sarvam-105b` | `/v1/chat/completions` | Question, language, instructions and source type. Approved analysis also sends a saved case ID and limited metrics or archived reviewer labels and differences. Optional same-case follow-up sends the last validated plan. |
 | Prism (`sarvam-prism`) | `/v2/systemone` | Approved reference and transcript, five questions and allowed verdicts |
 | Dictate (`dictate-v1-2026-11-04`) | `/v2/dictate` | Decoded recording and language. The optional reference stays local to the server. |
 | Token Factory (`glm5.3-flash`) | `/v2/chat/completions` | Approved reference and transcript, independent instructions and response schema. No Prism verdict. |
 
 **Translation.** Saaras translates speech directly into English or produces a native transcript for Mayura. Compare both routes against one independently prepared English target. The intermediate transcript helps trace errors to recognition or translation.
 
-**Companion.** The [interface](../frontend/src/Labs.tsx) passes a selected finding or structured measurements. The [router](../backend/companion.py) accepts a bounded set of topic labels. VoiceBench resolves catalogue IDs, checks consistency and renders answers from evidence. A user can approve dictation, review the recognized question, then separately approve the question and playback. The chat request does not automatically include prior messages or the whole transcript. Playback sends the displayed answer, which can quote edits.
+**Companion.** The [interface](../frontend/src/Labs.tsx) keeps the existing lab endpoint. The [analyst](../backend/analyst.py) resolves saved IDs against server data. It projects scores, counts, condition and risk flags or [archived verdicts](../backend/companion_semantic_evidence.json) for SEM01–SEM20. It excludes audio, transcripts, expected labels, author judgments and chat history. The typed question itself is sent. One approved analysis reserves one provider attempt, with no automatic retry.
+
+The server sends reviewer votes separately for overall meaning and individual details, including whether the overall votes match and which details differ. Two “changed” votes count as agreement. A question about a particular dimension is checked against both recorded votes, even when the question presumes disagreement.
+
+The model chooses a finding, supporting basis, controlled check and answer focus. The server checks the tuple against the selection, rejects unsupported claims and renders trusted values. A failed analysis can fall back locally. Access and budget denials still block requests. One optional prior plan is rechecked against the same ID and evidence. An explicit follow-up intent in the latest question can override the model’s focus after validation. The renderer selects the relevant explanation, evidence, limitation or proposed check. The previous plan adds no measurements or messages. Reset, selection changes and leaving Companion clear the context.
+
+**Topic-only path.** Unverified browser measurements stay on the existing route. Saved findings also offer this privacy option. The [router](../backend/companion.py) accepts a bounded set of topic labels. VoiceBench resolves catalogue IDs, checks consistency and renders answers from evidence. A user can approve dictation, review the recognized question, then separately approve the question and playback. The chat request does not automatically include prior messages or the whole transcript. Playback sends the displayed answer, which can quote edits.
 
 ## Runtime boundaries
 
@@ -122,4 +134,4 @@ Server requests use HTTPS at `api.sarvam.ai`. The [speech client](../backend/pro
 | Results | Short-lived memory isolated by browser session | Browser-scoped SQLite records with optional text retention |
 | Durable state | Usage accounting on the mounted volume | Local database under the operator’s control |
 
-[The packager](../railpack.py) reads a pinned Git tree, prepares a temporary build, verifies model artifacts and includes the shared [Companion routing](../backend/companion.py) and applies the [public access patch](../railway-public.patch) there. The [multi-stage image](../Dockerfile.railway) builds React and serves its assets alongside FastAPI on the Railway-assigned port. A single worker holds the two workflow slots through background execution. See the [deployment guide](../RAILWAY.md) for the release procedure and cutoff.
+[The packager](../railpack.py) reads a pinned Git tree, prepares a temporary build, verifies model artifacts and includes [Companion routing](../backend/companion.py), the analyst and archived reviewer labels, then applies the [public access patch](../railway-public.patch) there. The [multi-stage image](../Dockerfile.railway) builds React and serves its assets alongside FastAPI on the Railway-assigned port. A single worker holds the two workflow slots through background execution. See the [deployment guide](../RAILWAY.md) for the release procedure and cutoff.

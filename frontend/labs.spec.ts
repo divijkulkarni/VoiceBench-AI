@@ -616,3 +616,96 @@ test("Explore Demo opens saved Sarvam observations without calling a provider", 
   ).toBeVisible();
   expect(posts).toEqual([]);
 });
+
+for (const width of [390, 1440]) {
+  test(
+    "Analyst evidence, consent and bounded follow-up at " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await simulated(page);
+      const sent: any[] = [];
+      await page.route("**/api/labs/run", async (r) => {
+        expect(r.request().headers()["x-lab-approval"]).toBe("paid");
+        const data = JSON.parse(
+          r
+            .request()
+            .postDataBuffer()!
+            .toString()
+            .split("\r\n\r\n")[1]
+            .split("\r\n")[0],
+        );
+        sent.push(data);
+        await r.fulfill({
+          json: {
+            usage: [],
+            estimate: 0,
+            seconds: 0,
+            rows: [
+              data.analysis?.id === "SEM08"
+                ? {
+                    text: "SEM08 · Prism and GLM differ",
+                    fallback: "Unverified analysis",
+                  }
+                : {
+                    text: "S1 · strict WER 66.67%",
+                    plan: {
+                      finding: "noise",
+                      basis: "pair",
+                      retest: "snr",
+                      focus: "explain",
+                    },
+                  },
+            ],
+          },
+        });
+      });
+      await nav(page, "VoiceBench Companion");
+      const pick = page.getByLabel("Analysis evidence");
+      const send = page.getByText("Approve paid run", { exact: true });
+      const question = page.getByLabel("Benchmark question");
+      await pick.selectOption("S1");
+      await expect(page.getByText(/saved scores, edit counts/)).toBeVisible();
+      await question.fill("Why did the score rise?");
+      expect(sent).toHaveLength(0);
+      await send.click();
+      await expect(page.getByText("S1 · strict WER 66.67%")).toBeVisible();
+      expect(sent[0].analysis).toEqual({ id: "S1" });
+      expect(sent[0].evidence).toEqual({ case: "S1" });
+      const follow = page.getByLabel(/Follow up on/);
+      await expect(follow).not.toBeChecked();
+      await follow.check();
+      await question.fill("What next?");
+      await send.click();
+      await expect(follow).not.toBeChecked();
+      expect(sent[1].analysis.previous_id).toBe("S1");
+      expect(JSON.stringify(sent[1])).not.toContain("Why did");
+      await pick.selectOption("SEM08");
+      await expect(follow).toHaveCount(0);
+      await expect(page.locator(".labturn")).toHaveCount(0);
+      await expect(
+        page.getByText(/archived Prism\/GLM verdicts/),
+      ).toBeVisible();
+      await question.fill("Compare.");
+      await send.click();
+      await expect(page.getByText(/Local fallback/)).toBeVisible();
+      expect(sent[2].analysis).toEqual({ id: "SEM08" });
+      expect(sent[2].evidence).toEqual({});
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      ).toBe(true);
+      await pick.selectOption("C05");
+      await page.getByLabel(/Use topic routing only/).check();
+      await question.fill("Why?");
+      await send.click();
+      await expect(page.locator(".labturn")).toHaveCount(1);
+      expect(sent[3].analysis).toBeUndefined();
+      expect(sent[3].evidence).toEqual({ case: "C05" });
+      await page.getByText("Reset conversation").click();
+      await expect(pick).toHaveValue("");
+      await expect(page.locator(".labturn")).toHaveCount(0);
+      expect(sent).toHaveLength(4);
+    },
+  );
+}

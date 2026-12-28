@@ -9,7 +9,7 @@ Evaluation focuses on Hindi, Marathi, Romanized writing and English code-mixing.
 | Stage | What happens |
 | --- | --- |
 | Upload and preview | The server receives the clip for decoding and inspection. Temporary files may be used during processing. Use only authorized, non-sensitive clips and neutral run names. |
-| Live processing | Approved requests may send audio, hints, scripts, native text, questions or displayed answers to Sarvam. Review the [provider data flow](ARCHITECTURE.md#provider-boundaries). |
+| Live processing | Approved requests may send audio, hints, scripts, native text, questions, saved metrics, archived reviewer labels, follow-up codes or displayed answers to Sarvam. Review the [provider data flow](ARCHITECTURE.md#provider-boundaries). |
 | Public history | The Railway overlay disables text retention and keeps results in memory for about ten minutes after completion, or until restart. A signed browser cookie separates visitors. People using the same browser profile may share access. |
 | Local history | SQLite can retain metrics, settings, names and pairing hashes. Text and annotations are opt-in. The local history cookie lasts up to a year. Clearing it loses access without deleting existing records. Delete unwanted runs in History first. |
 | Exports | JSON, Markdown, CSV and printed reports can include original text even when history retention is off. Keep downloads private. |
