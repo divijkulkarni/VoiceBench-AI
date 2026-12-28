@@ -137,7 +137,8 @@ Follow the gray arrows from the browser to FastAPI. Purple arrows trace approved
 
 | Evidence | Recorded result | Interpretation |
 | --- | --- | --- |
-| Hindi synthetic command | Strict WER rose from **0% to 66.67%** at 5 dB | Two edits in three words on one clip |
+| [Earlier Hindi pink-noise sweep](docs/VALIDATION.md#four-earlier-live-runs) | **18.18% strict WER** in all seven conditions | Inconclusive. The constant rate remains unexplained. |
+| [Separate synthetic Hindi command (V1/S1)](docs/VALIDATION.md#findings-lab) | Strict WER rose from **0% to 66.67%** at 5 dB SNR | Two substitutions in three words on a different clip |
 | Historical evaluator checks | **149,207 text pairs** | Text only, without speech recognition |
 | [IndicVoices human speech](docs/VALIDATION.md#indicvoices-human-speech-evaluation) | **100 recordings · 5 languages** | 20 each in Hindi, Marathi, Tamil, Telugu and Bengali. Pooled strict WER 33.65%, normalized WER 18.80% |
 | **Speech and Companion workflows** | Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B | Speech recognition, synthesis, translation and Companion routing |
