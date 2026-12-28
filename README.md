@@ -94,7 +94,11 @@ The event listed [seven separate product choices](docs/V12-EVIDENCE.md#hackathon
 
 ## System Architecture
 
-[![VoiceBench AI architecture showing the React client, Railway gateway, FastAPI, SQLite storage, seven Sarvam integrations and local evaluation paths](docs/architecture.svg)](docs/architecture.svg)
+[![VoiceBench request and response flow across React, the Railway Docker container, FastAPI, two SQLite stores and seven Sarvam APIs](docs/architecture.svg)](docs/architecture.svg)
+
+[Open the full-size diagram](docs/architecture.svg) · [Detailed Mermaid diagram](docs/ARCHITECTURE.md#from-a-clip-to-a-report)
+
+Follow the blue request path from React. Purple arrows show provider calls coordinated by FastAPI, gold marks quota checks and teal traces evaluation, reporting and retesting.
 
 1. **Choose a path.** React sends requests through Railway’s security gateway to FastAPI. Saved examples and Findings Lab open without provider calls.
 2. **Prepare the input.** Stress Lab compares clean audio with seeded noise. Voice Quality Lab sends a script to Bulbul, measures the waveform locally and can send the audio to Saaras for a round trip.
