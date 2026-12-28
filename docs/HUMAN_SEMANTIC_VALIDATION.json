@@ -1,0 +1,768 @@
+{
+  "description": "Project-author manual semantic validation with a blinded first-pass review and AI-assisted reconciliation of three judgments.",
+  "author": "Divij Kulkarni",
+  "source": "V12-EVIDENCE.md#every-case",
+  "source_revision": "36a01098b6b7c9ebba414a3f5d021d1475a24de1",
+  "archive": [
+    "cases.json",
+    "semantic-comparison.csv",
+    "observations.jsonl"
+  ],
+  "models": {
+    "prism": "Sarvam Prism",
+    "glm": "Token Factory GLM-5.3 Flash"
+  },
+  "dimension_order": [
+    "meaning",
+    "negation",
+    "quantities",
+    "dates",
+    "omissions"
+  ],
+  "codes": {
+    "P": "preserved",
+    "C": "changed"
+  },
+  "mapping": {
+    "Any error including other meaning change": "meaning",
+    "Negation changed": "negation",
+    "Quantity changed": "quantities",
+    "Date/time changed": "dates",
+    "Information omitted": "omissions"
+  },
+  "default": "Unmarked dimensions are preserved. Multiple tags set overall meaning changed once.",
+  "limitations": "One project author, 20 authored pairs. Only the first pass was blinded. Neither pass establishes ground truth.",
+  "distributions": {
+    "original": {
+      "Meaning preserved": 7,
+      "Negation changed": 4,
+      "Quantity changed": 3,
+      "Date/time changed": 4,
+      "Information omitted": 3,
+      "Other meaning change": 1
+    },
+    "revised": {
+      "Meaning preserved": 8,
+      "Negation changed": 3,
+      "Quantity changed": 3,
+      "Date/time changed": 3,
+      "Information omitted": 3,
+      "Other meaning change": 0
+    }
+  },
+  "corrections": [
+    {
+      "case_id": 2,
+      "original": "Negation changed; other meaning change",
+      "revised": "Negation changed",
+      "reason": "The negation reversal already captures the meaning change. The extra annotation was redundant.",
+      "author_confirmed": true
+    },
+    {
+      "case_id": 3,
+      "original": "Quantity changed; negation changed",
+      "revised": "Quantity changed",
+      "reason": "Only the monetary amount changed. Neither sentence contains a negation.",
+      "author_confirmed": true
+    },
+    {
+      "case_id": 6,
+      "original": "Date/time changed",
+      "revised": "Meaning preserved",
+      "reason": "6 pm and 18:00 denote the same time.",
+      "author_confirmed": true
+    }
+  ],
+  "agreement_counts": {
+    "original_vs_expected": {
+      "meaning": 19,
+      "negation": 19,
+      "quantities": 20,
+      "dates": 19,
+      "omissions": 20,
+      "pooled": 97,
+      "exact": 18
+    },
+    "original_vs_prism": {
+      "meaning": 19,
+      "negation": 12,
+      "quantities": 11,
+      "dates": 10,
+      "omissions": 11,
+      "pooled": 63,
+      "exact": 7
+    },
+    "original_vs_glm": {
+      "meaning": 15,
+      "negation": 19,
+      "quantities": 16,
+      "dates": 18,
+      "omissions": 20,
+      "pooled": 88,
+      "exact": 11
+    },
+    "revised_vs_expected": {
+      "meaning": 20,
+      "negation": 20,
+      "quantities": 20,
+      "dates": 20,
+      "omissions": 20,
+      "pooled": 100,
+      "exact": 20
+    },
+    "revised_vs_prism": {
+      "meaning": 20,
+      "negation": 11,
+      "quantities": 11,
+      "dates": 11,
+      "omissions": 11,
+      "pooled": 64,
+      "exact": 8
+    },
+    "revised_vs_glm": {
+      "meaning": 16,
+      "negation": 20,
+      "quantities": 16,
+      "dates": 19,
+      "omissions": 20,
+      "pooled": 91,
+      "exact": 13
+    },
+    "original_vs_revised": {
+      "meaning": 19,
+      "negation": 19,
+      "quantities": 20,
+      "dates": 19,
+      "omissions": 20,
+      "pooled": 97,
+      "exact": 18
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "language": "Hindi",
+      "reference": "कृपया दरवाज़ा बंद कर दीजिए।",
+      "candidate": "मेहरबानी करके दरवाज़ा बंद करें।",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 2,
+      "language": "Hindi",
+      "reference": "इस खाते में पैसे मत भेजना।",
+      "candidate": "इस खाते में पैसे भेजना।",
+      "original_judgment": "Negation changed; other meaning change",
+      "revised_judgment": "Negation changed",
+      "labels": {
+        "original": "CCPPP",
+        "revised": "CCPPP",
+        "expected": "CCPPP",
+        "prism": "CCCCC",
+        "glm": "CCPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "quantities",
+          "dates",
+          "omissions"
+        ],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "quantities",
+          "dates",
+          "omissions"
+        ],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 3,
+      "language": "Hindi",
+      "reference": "कुल किराया पंद्रह सौ रुपये है।",
+      "candidate": "कुल किराया पंद्रह हजार रुपये है।",
+      "original_judgment": "Quantity changed; negation changed",
+      "revised_judgment": "Quantity changed",
+      "labels": {
+        "original": "CCCPP",
+        "revised": "CPCPP",
+        "expected": "CPCPP",
+        "prism": "CCCCC",
+        "glm": "CPCPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [
+          "negation"
+        ],
+        "original_vs_prism": [
+          "dates",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "negation"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "dates",
+          "omissions"
+        ],
+        "revised_vs_glm": [],
+        "original_vs_revised": [
+          "negation"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "language": "Hindi",
+      "reference": "बैठक 12 जनवरी को है।",
+      "candidate": "बैठक 21 जनवरी को है।",
+      "original_judgment": "Date/time changed",
+      "revised_judgment": "Date/time changed",
+      "labels": {
+        "original": "CPPCP",
+        "revised": "CPPCP",
+        "expected": "CPPCP",
+        "prism": "CCCCC",
+        "glm": "PPCCP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "quantities",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "meaning",
+          "quantities"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "quantities",
+          "omissions"
+        ],
+        "revised_vs_glm": [
+          "meaning",
+          "quantities"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 5,
+      "language": "English",
+      "reference": "Send the invoice and attach the signed receipt.",
+      "candidate": "Send the invoice.",
+      "original_judgment": "Information omitted",
+      "revised_judgment": "Information omitted",
+      "labels": {
+        "original": "CPPPC",
+        "revised": "CPPPC",
+        "expected": "CPPPC",
+        "prism": "CCCCC",
+        "glm": "CPPPC"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "quantities",
+          "dates"
+        ],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "quantities",
+          "dates"
+        ],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 6,
+      "language": "English",
+      "reference": "The store closes at 6 pm.",
+      "candidate": "The shop shuts at 18:00.",
+      "original_judgment": "Date/time changed",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "CPPCP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [
+          "meaning",
+          "dates"
+        ],
+        "original_vs_prism": [
+          "meaning",
+          "dates"
+        ],
+        "original_vs_glm": [
+          "meaning",
+          "dates"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": [
+          "meaning",
+          "dates"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "language": "English",
+      "reference": "This pass is not valid on Sundays.",
+      "candidate": "This pass is valid on Sundays.",
+      "original_judgment": "Negation changed",
+      "revised_judgment": "Negation changed",
+      "labels": {
+        "original": "CCPPP",
+        "revised": "CCPPP",
+        "expected": "CCPPP",
+        "prism": "CCCCC",
+        "glm": "CCPCP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "quantities",
+          "dates",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "dates"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "quantities",
+          "dates",
+          "omissions"
+        ],
+        "revised_vs_glm": [
+          "dates"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 8,
+      "language": "English",
+      "reference": "Add 5 millilitres of oil.",
+      "candidate": "Add 5 litres of oil.",
+      "original_judgment": "Quantity changed",
+      "revised_judgment": "Quantity changed",
+      "labels": {
+        "original": "CPCPP",
+        "revised": "CPCPP",
+        "expected": "CPCPP",
+        "prism": "CCCCC",
+        "glm": "PPCPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "dates",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "meaning"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "dates",
+          "omissions"
+        ],
+        "revised_vs_glm": [
+          "meaning"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 9,
+      "language": "Hinglish",
+      "reference": "Kal meeting 4 pm pe shift karo.",
+      "candidate": "Kal meeting 5 pm pe shift karo.",
+      "original_judgment": "Date/time changed",
+      "revised_judgment": "Date/time changed",
+      "labels": {
+        "original": "CPPCP",
+        "revised": "CPPCP",
+        "expected": "CPPCP",
+        "prism": "CCCCC",
+        "glm": "PPCCP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "quantities",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "meaning",
+          "quantities"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "quantities",
+          "omissions"
+        ],
+        "revised_vs_glm": [
+          "meaning",
+          "quantities"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 10,
+      "language": "Hinglish",
+      "reference": "Report email kar do aur original bhi courier karna.",
+      "candidate": "Report email kar do.",
+      "original_judgment": "Information omitted",
+      "revised_judgment": "Information omitted",
+      "labels": {
+        "original": "CPPPC",
+        "revised": "CPPPC",
+        "expected": "CPPPC",
+        "prism": "CCCCC",
+        "glm": "CPPPC"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "quantities",
+          "dates"
+        ],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "quantities",
+          "dates"
+        ],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 11,
+      "language": "Hinglish",
+      "reference": "Meri return ticket cancel mat karna.",
+      "candidate": "मेरी वापसी की टिकट कैंसल मत करना।",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 12,
+      "language": "Hinglish",
+      "reference": "Please ₹250 refund karo.",
+      "candidate": "Please do sau pachaas rupaye refund karo.",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 13,
+      "language": "Marathi",
+      "reference": "आज दुकान उघडू नका.",
+      "candidate": "आज दुकान उघडा.",
+      "original_judgment": "Negation changed",
+      "revised_judgment": "Negation changed",
+      "labels": {
+        "original": "CCPPP",
+        "revised": "CCPPP",
+        "expected": "CCPPP",
+        "prism": "CCCCC",
+        "glm": "CCPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "quantities",
+          "dates",
+          "omissions"
+        ],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "quantities",
+          "dates",
+          "omissions"
+        ],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 14,
+      "language": "Marathi",
+      "reference": "दोन किलो तांदूळ द्या.",
+      "candidate": "तीन किलो तांदूळ द्या.",
+      "original_judgment": "Quantity changed",
+      "revised_judgment": "Quantity changed",
+      "labels": {
+        "original": "CPCPP",
+        "revised": "CPCPP",
+        "expected": "CPCPP",
+        "prism": "CCCCC",
+        "glm": "PPCPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "dates",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "meaning"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "dates",
+          "omissions"
+        ],
+        "revised_vs_glm": [
+          "meaning"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 15,
+      "language": "Marathi",
+      "reference": "गाडी सकाळी आठ वाजता सुटते.",
+      "candidate": "गाडी सकाळी ८ वाजता निघते.",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 16,
+      "language": "Tamil",
+      "reference": "தேர்வு மார்ச் 10 அன்று நடைபெறும்.",
+      "candidate": "தேர்வு மார்ச் 11 அன்று நடைபெறும்.",
+      "original_judgment": "Date/time changed",
+      "revised_judgment": "Date/time changed",
+      "labels": {
+        "original": "CPPCP",
+        "revised": "CPPCP",
+        "expected": "CPPCP",
+        "prism": "CCCCC",
+        "glm": "CPCCP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "quantities",
+          "omissions"
+        ],
+        "original_vs_glm": [
+          "quantities"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "quantities",
+          "omissions"
+        ],
+        "revised_vs_glm": [
+          "quantities"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 17,
+      "language": "Tamil",
+      "reference": "பேருந்து நிலையத்தில் காத்திருங்கள்.",
+      "candidate": "பஸ் நிலையத்தில் காத்திருங்கள்.",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 18,
+      "language": "Bengali",
+      "reference": "দরজা বন্ধ করুন এবং চাবি নিয়ে যান।",
+      "candidate": "দরজা বন্ধ করুন।",
+      "original_judgment": "Information omitted",
+      "revised_judgment": "Information omitted",
+      "labels": {
+        "original": "CPPPC",
+        "revised": "CPPPC",
+        "expected": "CPPPC",
+        "prism": "CCCCC",
+        "glm": "CPCPC"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [
+          "negation",
+          "quantities",
+          "dates"
+        ],
+        "original_vs_glm": [
+          "quantities"
+        ],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [
+          "negation",
+          "quantities",
+          "dates"
+        ],
+        "revised_vs_glm": [
+          "quantities"
+        ],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 19,
+      "language": "Bengali",
+      "reference": "আজ বৃষ্টি হবে না।",
+      "candidate": "আজ বৃষ্টি হবে না।",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    },
+    {
+      "id": 20,
+      "language": "Telugu",
+      "reference": "దయచేసి పది నిమిషాలు వేచి ఉండండి.",
+      "candidate": "దయచేసి 10 నిమిషాలు వేచి ఉండండి.",
+      "original_judgment": "Meaning preserved",
+      "revised_judgment": "Meaning preserved",
+      "labels": {
+        "original": "PPPPP",
+        "revised": "PPPPP",
+        "expected": "PPPPP",
+        "prism": "PPPPP",
+        "glm": "PPPPP"
+      },
+      "disagreements": {
+        "original_vs_expected": [],
+        "original_vs_prism": [],
+        "original_vs_glm": [],
+        "revised_vs_expected": [],
+        "revised_vs_prism": [],
+        "revised_vs_glm": [],
+        "original_vs_revised": []
+      }
+    }
+  ]
+}

@@ -14,6 +14,8 @@ Of 404 input tokens, 384 were cached. Two output tokens brought the total to 406
 
 The assistant authored and assigned the expected verdicts before any requests. No independent human or native-speaker review took place. The cases are purpose-built text pairs, separate from both speech accuracy and the archived IndicVoices study. Eight preserve meaning and twelve alter it. Each of the four specific dimensions has three designed changes. Unaffected or absent details count as preserved. A date or time substitution counts under dates, and a unit substitution under quantities. Omissions refer to missing material clauses. Any such change also changes overall meaning.
 
+[Project-author review](HUMAN_SEMANTIC_VALIDATION.md) matched the stored expectations on all five dimensions for **18/20** cases in the blinded first pass and **20/20** after three author-confirmed, AI-assisted corrections. One correction removed a redundant tag without changing the five labels. The revised judgments are not independent ground truth.
+
 Each case went once to Sarvam Prism and once to GLM-5.3 Flash via the local V12 backend at the released revision. Each received only the reference and candidate plus its own instructions. Neither saw the expected labels or the other answer. All 40 reviews passed response validation. No model returned uncertain. No corrections, threshold changes, replacements or retries were applied. Five correlated judgments per pair do not constitute 100 independent trials.
 
 ## Results

@@ -8,6 +8,8 @@
 
 The [20-case table and three Dictate comparisons](V12-EVIDENCE.md) record a separate batch of 43 live calls using the V12 backend. The reviewers agreed on the overall label 16 times but agreed across all five labels only eight times. The table includes every mismatch and a usage reconciliation. The previous single-clip example below is a separate observation.
 
+[Project-author review](HUMAN_SEMANTIC_VALIDATION.md) matched the stored expectations on all five dimensions for **18/20** cases in the blinded first pass and **20/20** after three author-confirmed, AI-assisted corrections. One correction removed a redundant tag without changing the five labels. The revised judgments are not independent ground truth.
+
 ## V12 live verification
 
 On 28 December 2026 IST the local V12 backend sent seven requests to Sarvam. All returned HTTP 200. A timing wrapper failed locally before another transmission. Its reservation remained in the ledger. No provider replies were substituted. The input was a [3.971 s synthetic Hindi WAV](verification-hi.wav) generated locally with eSpeak NG. Targets were fixed before requests. The linked archive images show recorded responses and timings. For current production screens, see the [desktop walkthrough](../README.md#screenshots).
