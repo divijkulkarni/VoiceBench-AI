@@ -4,6 +4,10 @@
 
 **Explore Demo** opens the saved V1 observation in **Findings Lab**. **Simulated example** opens a fixed Hinglish report. Both work without provider calls. **Live runs** send approved inputs to providers for a fresh response.
 
+## Follow-up validation on 28 December 2026
+
+The [20-case table and three Dictate comparisons](V12-EVIDENCE.md) record a separate batch of 43 live calls using the V12 backend. The reviewers agreed on the overall label 16 times but agreed across all five labels only eight times. The table includes every mismatch and a usage reconciliation. The previous single-clip example below is a separate observation.
+
 ## V12 live verification
 
 On 28 December 2026 IST the local V12 backend sent seven requests to Sarvam. All returned HTTP 200. A timing wrapper failed locally before another transmission. Its reservation remained in the ledger. No provider replies were substituted. The input was a [3.971 s synthetic Hindi WAV](verification-hi.wav) generated locally with eSpeak NG. Targets were fixed before requests. The screenshots below render recorded responses and timings, separate from browser regression fixtures.
@@ -25,7 +29,7 @@ Dictate returned the same raw and cleaned text in 1,078 ms without degradation. 
 
 Prism used 525 input tokens. GLM used 232 input and 118 output tokens including 78 reasoning tokens. Dictate reported 3.971 seconds. At [published pay-as-you-go rates](https://docs.sarvam.ai/api/getting-started/pricing), the estimated total including four speech requests was about ₹0.17 before taxes and rounding. Local reservations reached ₹0.2709. The exact account debit was unavailable.
 
-Offline V12 checks passed locally with 805 backend tests, 61 browser tests and 210 packaged tests. Suites overlap. Fixtures exercise failures, degraded cleanup, disagreement, spending limits and session isolation. See [study intervals and methodology](V12.md#reproducing-the-intervals).
+The final V12 release passed 806 backend tests, 61 browser tests and 211 packaged tests locally. Suites overlap. Fixtures exercise failures, degraded cleanup, disagreement, spending limits and session isolation. See [study intervals and methodology](V12.md#reproducing-the-intervals).
 
 ## Findings Lab
 
