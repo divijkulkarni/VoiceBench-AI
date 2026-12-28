@@ -44,6 +44,52 @@ test("controlled comparisons accept exactly one declared setting and matching ev
   expect(outcome(base, b, "model")).toBe("Inconclusive");
 });
 
+test("loud crests stay clear, flattened peaks warn and play locally", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByText("Evaluate Speech").click();
+  const file = page.locator("input[type=file]").first();
+  const waveform = page.locator("svg.signal");
+  for (const damaged of [false, true]) {
+    const buffer = Buffer.from(sample.buffer);
+    for (let i = 0; i < 32000; i++) {
+      const sine = Math.sin((2 * Math.PI * i) / 16);
+      const value =
+        damaged && i >= 8000 && i < 20000
+          ? Math.max(-0.99, Math.min(0.99, 2 * sine))
+          : 0.9995 * sine;
+      buffer.writeInt16LE(Math.round(value * 32768), 44 + i * 2);
+    }
+    await file.setInputFiles({ ...sample, buffer });
+    if (!damaged) {
+      await page.getByText(/Acoustic review/).click();
+      await expect(waveform.locator("line")).toHaveCount(180);
+      await expect(page.getByText(/No regions met/)).toBeVisible();
+      await expect(page.locator(".caution")).toHaveCount(0);
+    }
+  }
+  await expect(page.locator(".caution")).toContainText("Possible clipping");
+  if (!(await waveform.isVisible()))
+    await page.getByText(/Acoustic review/).click();
+  await expect(waveform.locator("line")).toHaveCount(180);
+  const span = waveform
+    .locator("rect")
+    .filter({ hasText: "Possible clipping" });
+  await expect(span).toBeVisible();
+  await capture(page, "rc-clipping", "details.v12");
+  await span.click();
+  const audio = page.getByLabel("Audio playback", { exact: true });
+  await expect
+    .poll(() =>
+      audio.evaluate(
+        (a: HTMLAudioElement) =>
+          a.paused && a.currentTime >= 1.24 && a.currentTime < 1.55,
+      ),
+    )
+    .toBe(true);
+});
+
 const capture = async (page: Page, name: string, selector: string) => {
   if (process.env.VB_SCREENSHOTS)
     await page

@@ -4,6 +4,12 @@
 
 **Finding.** Prism detected every designed change to meaning but gave many unrelated warnings. GLM localized the intended dimension in every changed case, yet missed four overall changes. A reviewer can flag an amount and still say the message is equivalent.
 
+## Companion routing check
+
+On 28 December 2026 at 06:28 UTC the local Companion workflow at `669f3e6` asked "Why is strict WER high?" for authored control C01. The request to `/v1/chat/completions` and response both named `sarvam-105b`. HTTP 200 returned the expected route `errors` in 327.6 ms measured by the app. The response ID matched the response header x-request-id ending in `e6bdca73`. VoiceBench rendered the explanation locally from three substitutions across three words. This checks one routing decision only.
+
+Of 404 input tokens, 384 were cached. Two output tokens brought the total to 406. At [published rates](https://www.sarvam.ai/api-pricing), (20 x 10 + 384 x 0.25 + 2 x 25) / 1,000,000 gives INR 0.000346 before tax. The app estimates INR 0.00409 using the full input rate. An earlier HTTP 200 response could not be recorded after stream consumption. Its usage is unknown. The two attempts reserved INR 0.06 combined. Exact charges are unavailable. Both attempts are separate from the 43 requests below.
+
 ## Method
 
 The assistant authored and assigned the expected verdicts before any requests. No independent human or native-speaker review took place. The cases are purpose-built text pairs, separate from both speech accuracy and the archived IndicVoices study. Eight preserve meaning and twelve alter it. Each of the four specific dimensions has three designed changes. Unaffected or absent details count as preserved. A date or time substitution counts under dates, and a unit substitution under quantities. Omissions refer to missing material clauses. Any such change also changes overall meaning.

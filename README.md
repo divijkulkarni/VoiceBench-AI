@@ -66,6 +66,8 @@ On [20 designed multilingual text pairs](docs/V12-EVIDENCE.md), Prism matched 20
 
 Three [synthetic Hindi Dictate tests](docs/V12-EVIDENCE.md#dictate) showed filler or repetition removal. One left a repeated phrase intact. These small, designed tests describe specific behaviours. They cannot predict accuracy on real speakers.
 
+A separate [Companion check](docs/V12-EVIDENCE.md#companion-routing-check) confirmed that Sarvam 105B routed a question about high strict WER to the expected error analysis. VoiceBench calculated the answer locally.
+
 The [43-request cost comparison](docs/V12-EVIDENCE.md#accounting) found ₹0.2877 in usage at published rates before GST, ₹1.6032 reserved locally and a ₹0.30 change in shared organization credits. An exact debit for the batch was unavailable.
 
 ## Sarvam APIs and models

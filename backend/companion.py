@@ -780,7 +780,7 @@ def render(e, tags, lang, case=None, *, readback=False, question=None):
                 )
             if e.clip is not None:
                 out.append(
-                    t("clip candidates", "क्लिप संकेत", "क्लिप संकेत") + " " + pct(e.clip)
+                    t("samples at or above 99.9% of full scale", "पूर्ण स्तर के 99.9% या अधिक के नमूने", "पूर्ण पातळीच्या 99.9% किंवा अधिकचे नमुने") + " " + pct(e.clip)
                 )
             if e.quiet is not None:
                 out.append(t("quiet", "मौन", "शांत भाग") + " " + pct(e.quiet))

@@ -3,11 +3,7 @@
 import numpy as np
 
 
-def cues(x, sr):
-    items = []
-    size = sr // 50
-    frames = x[: len(x) // size * size].reshape(-1, size)
-    rms = np.sqrt(np.mean(frames**2, axis=1))
+def clipping_frames(frames):
     peak = np.abs(frames)
     # Three adjacent samples with identical high magnitude and polarity.
     flat = (
@@ -16,7 +12,23 @@ def cues(x, sr):
         & (frames[:, 2:] == frames[:, 1:-1])
     )
     peaks = flat.sum(axis=1)
-    rail = (peak >= 32767 / 32768).sum(axis=1)
+    # Isolated full-scale samples can be ordinary sine crests.
+    full = peak >= 32767 / 32768
+    rail = full.sum(axis=1)
+    adjacent = (
+        full[:, :-1]
+        & full[:, 1:]
+        & (np.signbit(frames[:, :-1]) == np.signbit(frames[:, 1:]))
+    ).any(axis=1)
+    return (peaks > 0) | ((rail >= 3) & adjacent), rail, peaks
+
+
+def cues(x, sr):
+    items = []
+    size = sr // 50
+    frames = x[: len(x) // size * size].reshape(-1, size)
+    rms = np.sqrt(np.mean(frames**2, axis=1))
+    suspect, rail, peaks = clipping_frames(frames)
 
     def spans(mask, minimum, name, metric, step=0.02):
         transitions = np.flatnonzero(np.diff(np.r_[False, mask, False].astype(int)))
@@ -32,7 +44,7 @@ def cues(x, sr):
                 )
 
     spans(
-        (peaks > 0) | (rail >= 3),
+        suspect,
         1,
         "Possible clipping",
         lambda i, j: (

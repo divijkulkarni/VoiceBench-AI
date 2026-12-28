@@ -105,6 +105,9 @@ Server requests use HTTPS at `api.sarvam.ai`. The [speech client](../backend/pro
 | `bulbul:v4-flash` | `/text-to-speech` | Script or approved answer, language, voice and pace |
 | `mayura:v1` | `/translate` | Native transcript and language pair |
 | `sarvam-105b` | `/v1/chat/completions` | Current question, answer language, source type and routing instructions |
+| Prism (`sarvam-prism`) | `/v2/systemone` | Approved reference and transcript, five questions and allowed verdicts |
+| Dictate (`dictate-v1-2026-11-04`) | `/v2/dictate` | Decoded recording and language. The optional reference stays local to the server. |
+| Token Factory (`glm5.3-flash`) | `/v2/chat/completions` | Approved reference and transcript, independent instructions and response schema. No Prism verdict. |
 
 **Translation.** Saaras translates speech directly into English or produces a native transcript for Mayura. Compare both routes against one independently prepared English target. The intermediate transcript helps trace errors to recognition or translation.
 
