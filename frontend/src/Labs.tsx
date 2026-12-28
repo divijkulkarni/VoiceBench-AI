@@ -1398,6 +1398,17 @@ export function evidence(row: Obj = {}, m?: Obj, details: Obj = {}) {
   };
 }
 export function Companion({ context, ready, clear }: any) {
+  const [selected, select] = useState("");
+  const [follow, setFollow] = useState(false);
+  const { items } = useCases();
+  const [routingOnly, setRoutingOnly] = useState(false);
+  const saved = selected || context?.evidence?.case || "";
+  const scope = routingOnly ? "" : saved;
+  const archive = scope.startsWith("SEM");
+  const options = Array.from(
+    { length: 20 },
+    (_, i) => "SEM" + String(i + 1).padStart(2, "0"),
+  );
   const [lang, L] = useState("en-IN"),
     [text, T] = useState(""),
     [messages, M] = useState<Obj[]>([]),
@@ -1418,19 +1429,47 @@ export function Companion({ context, ready, clear }: any) {
       }
     };
   }, []);
+  const last = messages.at(-1);
+  const prior =
+    last && last.scope === scope && last.plan?.finding !== "insufficient"
+      ? last.plan
+      : undefined;
   async function ask() {
     const result = await lab.send({
       action: "ask",
       text,
       language: lang,
-      evidence: context?.evidence || {},
+      evidence: selected
+        ? archive
+          ? {}
+          : { case: saved }
+        : context?.evidence || {},
+      ...(scope
+        ? {
+            analysis: {
+              id: scope,
+              ...(follow && prior
+                ? { previous_id: scope, previous: prior }
+                : {}),
+            },
+          }
+        : {}),
     });
     if (result?.rows[0]?.text) {
       M((m) => [
         ...m.slice(-3),
-        { q: text, a: result.rows[0].text, language: lang },
+        {
+          q: text,
+          a: result.rows[0].text,
+          language: lang,
+          scope,
+          plan: result.rows[0].plan,
+          fallback: result.rows[0].fallback,
+          guarded: result.rows[0].guarded,
+        },
       ]);
       T("");
+      setFollow(false);
     }
   }
   async function mic() {
@@ -1506,13 +1545,81 @@ export function Companion({ context, ready, clear }: any) {
     <div className="labs">
       <article>
         <small>EXPERIMENTAL · SARVAM 105B</small>
-        <h3>{context?.title || "Choose a report for context"}</h3>
+        <h3>{selected || context?.title || "Choose a report for context"}</h3>
+        <label>
+          Analysis evidence
+          <select
+            value={selected}
+            disabled={lab.busy || rec}
+            onChange={(ev) => {
+              select(ev.target.value);
+              setRoutingOnly(false);
+              M([]);
+              T("");
+              setFollow(false);
+              lab.reset();
+              N("");
+            }}
+          >
+            <option value="">
+              {context?.title
+                ? "Current selection · " + context.title
+                : "General question · topic routing"}
+            </option>
+            <optgroup label="Saved findings and authored controls">
+              {items
+                .filter((x) => x.id !== context?.evidence?.case)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.id} · {x.title}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="Archived Prism / GLM text reviews">
+              {options.map((id, i) => (
+                <option key={id} value={id}>
+                  {id} · semantic case {i + 1}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        {saved && !saved.startsWith("SEM") && (
+          <label>
+            <input
+              type="checkbox"
+              checked={routingOnly}
+              disabled={lab.busy || rec}
+              onChange={(ev) => {
+                setRoutingOnly(ev.target.checked);
+                M([]);
+                setFollow(false);
+                lab.reset();
+              }}
+            />{" "}
+            Use topic routing only · keep measurements local
+          </label>
+        )}
         <p>
-          Each question stands alone. Sarvam 105B receives the question, answer
-          language and source type. VoiceBench explains the selected evidence
-          locally. No transcript or previous message is added automatically.
+          Each question stands alone unless you select a follow-up.
+          {scope
+            ? " The failure analyst compares saved evidence. VoiceBench checks its conclusions and supplies the figures. Suggested tests never run automatically."
+            : " Sarvam 105B selects a topic. VoiceBench explains your selection locally."}{" "}
+          No audio, reference text, transcript or earlier messages are attached.
         </p>
-        {context && (
+        {archive && (
+          <p>
+            Archived advisory labels only.{" "}
+            <a
+              href="https://github.com/divijkulkarni/VoiceBench-AI/blob/main/docs/V12-EVIDENCE.md#every-case"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              See original pairs and reviewer decisions
+            </a>
+          </p>
+        )}
+        {!selected && context && (
           <details>
             <summary>Evidence used locally for this question</summary>
             <pre>{JSON.stringify(context.evidence, null, 2)}</pre>
@@ -1521,7 +1628,16 @@ export function Companion({ context, ready, clear }: any) {
         {messages.map((m, i) => (
           <div className="labturn" key={i}>
             <strong>{m.q}</strong>
-            <p>{m.a}</p>
+            {m.scope && (
+              <small>
+                {m.fallback
+                  ? "Local fallback · " + m.fallback
+                  : m.guarded
+                    ? "Evidence limit · local check"
+                    : "105B analysis · locally validated"}
+              </small>
+            )}
+            <p style={{ whiteSpace: "pre-line" }}>{m.a}</p>
             <button
               disabled={!ready || rec || lab.busy}
               onClick={async () => {
@@ -1547,7 +1663,21 @@ export function Companion({ context, ready, clear }: any) {
           </div>
         ))}
         <div className="row">
-          {prompts.map((s) => (
+          {(archive
+            ? [
+                "Where do Prism and GLM disagree?",
+                "What should I check next?",
+                "Does this prove correctness?",
+              ]
+            : scope
+              ? [
+                  "Explain the observed failure pattern.",
+                  "Interpret WER, CER and edit counts.",
+                  "What should I test next?",
+                  "What remains uncertain?",
+                ]
+              : prompts
+          ).map((s) => (
             <button key={s} onClick={() => T(s)}>
               {s}
             </button>
@@ -1581,6 +1711,9 @@ export function Companion({ context, ready, clear }: any) {
               M([]);
               T("");
               clear();
+              select("");
+              setRoutingOnly(false);
+              setFollow(false);
               lab.reset();
               N("");
             }}
@@ -1589,11 +1722,34 @@ export function Companion({ context, ready, clear }: any) {
           </button>
         </div>
         {notice}
+        {prior && (
+          <label>
+            <input
+              type="checkbox"
+              disabled={lab.busy || rec}
+              checked={follow}
+              onChange={(e) => setFollow(e.target.checked)}
+            />{" "}
+            Follow up on {scope} · share last finding, basis, suggested test and
+            focus only
+          </label>
+        )}
         <Consent
           lab={lab}
           ready={ready}
           disabled={rec || !text.trim()}
-          text="Send this question, language and source type to Sarvam for topic selection"
+          text={
+            scope
+              ? "Send question, answer language, " +
+                scope +
+                " and " +
+                (archive
+                  ? "archived Prism/GLM verdicts"
+                  : "saved scores, edit counts, risk flags and available noise levels") +
+                (follow && prior ? ", plus the last analysis codes" : "") +
+                " to Sarvam 105B for one analysis"
+              : "Send this question, language and source type to Sarvam for topic selection"
+          }
           go={ask}
         />
       </article>

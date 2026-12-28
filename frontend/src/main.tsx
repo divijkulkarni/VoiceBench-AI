@@ -190,7 +190,7 @@ function Home({ go, demo }: any) {
           <strong>Voice Quality Lab</strong> · Bulbul synthesis
         </span>
         <span>
-          <strong>Companion</strong> · Sarvam 105B question routing
+          <strong>Companion</strong> · Sarvam 105B failure analysis
         </span>
         <span>Find both under More</span>
       </div>

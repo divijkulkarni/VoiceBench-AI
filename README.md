@@ -73,7 +73,11 @@ On [20 designed multilingual text pairs](docs/V12-EVIDENCE.md), Prism matched 20
 
 Three [synthetic Hindi Dictate tests](docs/V12-EVIDENCE.md#dictate) showed filler or repetition removal. One left a repeated phrase intact. These small, designed tests describe specific behaviours. They cannot predict accuracy on real speakers.
 
-A separate [Companion check](docs/V12-EVIDENCE.md#companion-routing-check) confirmed that Sarvam 105B routed a question about high strict WER to the expected error analysis. VoiceBench calculated the answer locally.
+**Failure analyst · local release candidate.** In Companion, select S1 and ask what changed at 5 dB. After approval, 105B compares the saved measurements and proposes a finding, evidence basis and retest. VoiceBench checks that combination and supplies every number locally. Choose SEM08 to inspect a disagreement between archived Prism and GLM judgments. An optional follow-up shares only the previous analysis codes for the same selection. Retests never run automatically.
+
+The live demo above still shows the released workflow. In the [100-request evaluation](docs/VALIDATION.md#frozen-reliability-evaluation), 105B interpreted 29/30 archived comparisons correctly. Companion answered 18/20 follow-ups relevantly and explicitly abstained on 13/20 missing-evidence or adversarial requests.
+
+An earlier [Companion check](docs/V12-EVIDENCE.md#companion-routing-check) confirmed that Sarvam 105B routed a question about high strict WER to the expected error analysis. VoiceBench calculated the answer locally.
 
 The [43-request cost comparison](docs/V12-EVIDENCE.md#accounting) found ₹0.2877 in usage at published rates before GST, ₹1.6032 reserved locally and a ₹0.30 change in shared organization credits. An exact debit for the batch was unavailable.
 
@@ -86,7 +90,7 @@ The event listed [seven separate product choices](docs/V12-EVIDENCE.md#hackathon
 | **Saaras v4** | Transcription, direct English translation and Companion dictation |
 | **Bulbul v4 Flash** | Synthetic test speech and spoken answers |
 | **Mayura v1** | Translation of the native transcript into English |
-| **Sarvam 105B** | Question routing. VoiceBench calculates and renders the answer from selected evidence. |
+| **Sarvam 105B** | Saved evidence analysis and topic routing. VoiceBench validates analysis plans and renders the answer locally. |
 | **Prism Decisions** | Advisory semantic review of a reference and transcript |
 | **Dictate** | Separate raw and cleaned transcript comparison |
 | **GLM-5.3 Flash via Token Factory** | Independent second opinion on the same pair |
@@ -106,7 +110,7 @@ These desktop captures come from the [production app](https://voicebench-product
 | Stress Lab · simulated noise settings | Voice Quality Lab · Hindi synthesis setup |
 | --- | --- |
 | [![Quick test with three noise levels plus clean audio](docs/screenshots/stress.png)](docs/screenshots/stress.png) | [![Hindi script and voice settings before approval](docs/screenshots/voice-quality.png)](docs/screenshots/voice-quality.png) |
-| **Companion · unsent question about S1** | **Findings Lab · authored negation control** |
+| **Released Companion · unsent question about S1** | **Findings Lab · authored negation control** |
 | [![Companion with the S1 finding selected and a question about noise](docs/screenshots/companion.png)](docs/screenshots/companion.png) | [![C05 highlights a missing Hindi prohibition](docs/screenshots/negation.png)](docs/screenshots/negation.png) |
 
 **Semantic comparison.** In [recorded case 8](docs/V12-EVIDENCE.md#every-case), “5 millilitres” became “5 litres.” Both reviewers flagged the quantity. Prism marked overall meaning changed, while GLM marked it preserved. These advisory labels leave strict WER and CER unchanged. The C05 screenshot above shows a separate local check.
@@ -123,7 +127,7 @@ Follow the gray arrows from the browser to FastAPI. Purple arrows trace approved
 2. **Prepare the input.** Stress Lab compares clean audio with seeded noise. Voice Quality Lab sends a script to Bulbul, measures the waveform locally and can send the audio to Saaras for a round trip.
 3. **Run approved calls.** The server reserves SQLite budget before each attempt, including retries. Saaras transcribes or translates directly. Mayura translates a native transcript for comparison.
 4. **Score and inspect.** Strict WER and CER use the original text. Separate checks review script differences and flag changes to numbers, currency and negation. Visitors can inspect and export temporary results.
-5. **Ask Companion.** Sarvam 105B selects the topic. VoiceBench builds the answer from selected evidence. Saaras can transcribe the question and Bulbul can read the answer aloud.
+5. **Ask Companion.** For selected saved cases, 105B proposes an analysis for local validation. Other questions use topic routing. Saaras can transcribe the question and Bulbul can read the answer aloud.
 
 [Architecture, data handling and provider endpoints](docs/ARCHITECTURE.md)
 
@@ -143,7 +147,7 @@ Follow the gray arrows from the browser to FastAPI. Purple arrows trace approved
 | [IndicVoices human speech](docs/VALIDATION.md#indicvoices-human-speech-evaluation) | **100 recordings · 5 languages** | 20 each in Hindi, Marathi, Tamil, Telugu and Bengali. Pooled strict WER 33.65%, normalized WER 18.80% |
 | **Speech and Companion workflows** | Saaras v4, Bulbul v4 Flash, Mayura and Sarvam 105B | Speech recognition, synthesis, translation and Companion routing |
 | **15 interactive findings** | 4 saved Sarvam observations and 11 constructed controls | The observations use two synthetic sources |
-| Companion | **18 of 20** fresh questions passed, **2 failed** | Answer usefulness on a small set of synthetic contexts |
+| Companion · historical routing | **18 of 20** fresh questions passed, **2 failed** | Answer usefulness on a small set of synthetic contexts |
 
 [See the full results and scoring criteria](docs/VALIDATION.md)
 

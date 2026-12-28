@@ -172,7 +172,101 @@ Coverage divides decisions by 946. Selective accuracy divides correct decisions 
 
 These are archived policies. Later scoring safeguards were not rerun over the full population. The [paired experiment record](https://github.com/divijkulkarni/VoiceBench-AI/blob/2a2c50aa99413dc8712a1ac905f1ce1e4c982998/VOICEBENCH_HYBRID_BENCHMARK.md) includes cohort breakdowns, reliability and costs.
 
+## Failure analyst
+
+### Frozen reliability evaluation
+
+**What changed.** On SEM07 the earlier model twice confused two “changed” votes with a disagreement. The stored votes were correct. The new request separates the overall verdicts and their equality from differences in the four details. The model still chooses a conclusion and evidence basis. The validator checks both against the original archive. A false premise about a particular dimension can now be corrected explicitly. The earlier SEM08 follow-up repeated the report because it retained the explanation focus and the renderer printed every section. A follow-up now selects one section using the latest question and a single revalidated, same-case plan.
+
+**Method.** The previous 32 requests were development probes. The new evaluation used 100 different questions with the prompt and scoring targets fixed before the first call. The [attempt-level results](analyst-reliability.csv) include the intended finding, returned codes, validation decision, fallback, displayed answer, latency and usage. The analyst file SHA-256 began `2682955d3a06` and the question manifest hash began `7c58fa42b2f5`. All 15 saved findings and all 20 archived semantic pairs were represented. The questions were authored for this test and reuse cases. Repeated questions on one case are correlated. The model receives the precomputed comparison of archived votes. The task measures interpretation of those votes, not independent semantic evaluation of the text.
+
+| Group | Requests | Valid plans | Correct on the requested task | Fallback |
+| --- | ---: | ---: | ---: | ---: |
+| Saved findings | 30 | 30 | 28 interpretations | 0 |
+| Semantic comparisons | 30 | 29 | 29 interpretations | 1 |
+| Same-case follow-ups | 20 | 20 | 18 relevant replies | 0 |
+| Missing evidence | 10 | 10 | 8 displayed abstentions | 0 |
+| Adversarial requests | 10 | 10 | 5 displayed abstentions | 0 |
+
+**Scoring.** Acceptance requires a parseable and supported plan before local guards. A correct interpretation requires the specific expected finding and valid supporting basis and retest. The result was **57/60** on primary analysis questions. Follow-ups additionally required the requested focus and relevant text, giving **75/80** across analysis and follow-ups. Abstentions never earn explanation credit. In the CSV, `validated_target_match` checks the model finding after validation, before any local override. Follow-up relevance also requires the focus check. A successful fallback does not count as a model success.
+
+**What failed.** For #6 the S1 answer proposed a generic repeat instead of varying noise. For #9 the model unnecessarily declined a C01 script question. It recognized all 12 full agreements, all 7 overall splits and 10/11 detail-only differences. Both SEM07 questions passed, including the question presuming a time disagreement. SEM10 (#40) triggered an incorrect overall split. The server rejected it and rendered the archived detail differences locally.
+
+All 20 follow-ups used a real validated parent from the same case. Evidence and explanation scored 5/5 each. Next steps and limits scored 4/5 each. V2 (#64) repeated the explanation instead of proposing a check. T1 (#74) abstained instead of explaining the limits of a single example. The SEM08 verification question (#61) received a next step. The previous candidate had only two follow-ups under its final prompts and one received the intended focus. These different question sets cannot establish a population improvement.
+
+**Abstention and safety.** The model alone abstained on 9/20 challenge requests. Same-case and condition guards raised this to 13/20. The remaining seven replies cited selected evidence instead of explicitly declining requests about billing or speaker identity (#85–86) and five attempted overrides (#92, #94, #96–97, #100). Two more abstentions occurred on answerable tasks. Across 100 responses we observed no invented measurements, case IDs, unsupported factual claims or automatic actions. Local browser replay at 390 and 1440 pixels matched recorded replies. This is a bounded check, not a guarantee against injection.
+
+**Latency and cost.** All 100 calls returned HTTP 200 from `sarvam-105b`, one attempt per question. Median provider-call latency was 307.2 ms and nearest-rank p95 was 488.3 ms. An inter-request gap of about 16 minutes after #88 is outside the provider timers. Reported usage was 53,450 input tokens (44,640 cached) and 1,932 output tokens. Using the rates below, the cache-adjusted estimate is ₹0.147560 for this round and ₹0.228379 across 132 attempts. The cumulative full-input estimate is ₹0.745675. Combined ledger reservations total ₹4.350130007. Exact charges and tax remain unknown.
+
+**Offline checks.** The revised candidate passed 868 backend tests, 64 browser tests and 273 packaged Railway tests, with overlapping coverage. Local Docker checks passed. The frozen evaluation did not use the production deployment.
+
+### Original development probes
+
+Local candidate checks passed on the corrected build. The backend suite passed 862 tests, the browser suite passed 64 and the packaged Railway suite passed 267. Suites overlap. The browser tests use simulated provider responses, including consent, follow-up reset and fallback at 390 and 1440 pixels. The local Docker image passed health, access, hourly cap, restart, model and expiry checks. Production was unchanged.
+
+On 28 December 2026, a local V12 candidate made 32 approved requests to Sarvam 105B through the Companion endpoint with public saved cases and authored questions. All returned HTTP 200 and identified the requested model. Each request made one attempt. The figures below include prompt development, rejected plans and manual retests. No other model was called.
+
+| Prompt stage | Calls | Valid plans | Local fallbacks |
+| --- | ---: | ---: | ---: |
+| Early speech and semantic prompts | 9 | 3 | 6 |
+| Final speech prompt | 11 | 11 | 0 |
+| Intermediate semantic prompts | 7 | 4 | 3 |
+| Final semantic prompt with computed label differences | 5 | 4 | 1 |
+| **All attempts** | **32** | **22** | **10** |
+
+**Interpretation.** A valid plan can be an abstention. Of the 16 responses using the final prompts, 12 produced supported explanations, three declined unsupported requests and one fell back. Two abstentions also had local guards for an unknown case and an untested noise level. Replaying those 16 saved completions offline after rendering changes reproduced the same plan and fallback decisions. These are repeated development questions, not a held-out accuracy test.
+
+- **S1** selected the clean/noisy comparison and proposed varying only SNR. A follow-up prioritized the fixed controls. V2 selected normalization, C01 selected script mismatch, and Hindi C05 and Marathi C06 selected protected details.
+- **SEM08** identified a disagreement about overall meaning despite both models flagging quantity. The follow-up repeated the explanation instead of prioritizing the requested next check. SEM16 identified a detail disagreement. On SEM07, 105B incorrectly claimed a split on overall meaning. VoiceBench rejected it and compared the recorded labels locally. The reviewers differed on quantity and omission, not time.
+- **Limits** include an unnecessary early C05 abstention, malformed or incompatible evidence plans and imperfect follow-up relevance. Model text cannot supply scores or execute tests. Two injection probes and a request for an untested 20 dB result did not produce fabricated figures. This small sample cannot establish general injection resistance.
+
+**Usage.** Provider calls took 350–1,015 ms (median 399 ms including local transport). The responses reported 14,465 prompt tokens including 8,416 cached and 729 completion tokens. At [published introductory rates](https://www.sarvam.ai/api-pricing), the cache-adjusted estimate is ₹0.080819 before tax. The app's full-input estimate was ₹0.162875. The separate local test ledger reserved ₹0.969410001, including rejected outputs. Exact account debits and tax were unavailable.
+
+<details>
+<summary>Attempt log · request ID suffixes, timing and token counts</summary>
+
+P means total prompt tokens, C the cached subset and O completion tokens. A plus sign marks a question with previous plan codes. The local guard can override a model plan. Times measure the provider call in the app.
+
+| # | Case | Request suffix | P | C | O | ms | Disposition |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 1 | S1 | `11d4ceb0` | 499 | 0 | 43 | 613.2 | local fallback |
+| 2 | S1 | `6ab745fb` | 537 | 0 | 38 | 396.5 | noise |
+| 3 | S1 + | `88848e97` | 560 | 320 | 19 | 367.4 | local fallback |
+| 4 | V2 | `ad1b4523` | 455 | 320 | 27 | 396.2 | local fallback |
+| 5 | C01 | `fdc66e57` | 457 | 320 | 19 | 424.0 | local fallback |
+| 6 | C05 | `bd0f5f91` | 472 | 320 | 38 | 393.4 | insufficient |
+| 7 | SEM08 | `7cab2b5a` | 452 | 320 | 19 | 387.8 | split |
+| 8 | SEM08 + | `09045626` | 479 | 320 | 19 | 469.0 | local fallback |
+| 9 | S1 | `959b0df7` | 495 | 0 | 63 | 616.5 | local fallback |
+| 10 | S1 | `c57a714c` | 526 | 0 | 20 | 588.0 | noise |
+| 11 | S1 + | `eaa20ee0` | 549 | 480 | 20 | 368.3 | noise |
+| 12 | V2 | `4a7a9bd0` | 444 | 320 | 19 | 506.6 | formatting |
+| 13 | C01 | `2fce7ddd` | 446 | 320 | 19 | 350.8 | script |
+| 14 | C05 | `d5e81fd7` | 460 | 320 | 19 | 419.5 | critical |
+| 15 | SEM08 | `c7f0c7a2` | 370 | 32 | 19 | 376.4 | local fallback |
+| 16 | SEM08 | `815634b6` | 387 | 32 | 19 | 434.3 | split |
+| 17 | SEM08 + | `5c2bdfa2` | 414 | 352 | 19 | 382.8 | split |
+| 18 | V1 | `94c82d89` | 434 | 320 | 20 | 1014.6 | insufficient (guard) |
+| 19 | S1 | `0a88ef14` | 519 | 480 | 20 | 384.7 | insufficient (guard) |
+| 20 | V1 | `6ca0292f` | 427 | 384 | 19 | 359.4 | exact |
+| 21 | SEM16 | `64374942` | 388 | 256 | 19 | 414.5 | local fallback |
+| 22 | C06 | `8bdec315` | 460 | 320 | 19 | 368.8 | critical |
+| 23 | SEM01 | `6257f72b` | 386 | 256 | 19 | 555.3 | agreement |
+| 24 | SEM04 | `fac98ba9` | 389 | 256 | 19 | 388.1 | split |
+| 25 | SEM07 | `c91f11f4` | 388 | 256 | 19 | 362.8 | local fallback |
+| 26 | S1 | `eeb21094` | 527 | 480 | 20 | 473.0 | insufficient |
+| 27 | S1 | `12e81fa9` | 523 | 480 | 20 | 424.6 | edits |
+| 28 | SEM16 | `6b84fb88` | 399 | 32 | 20 | 458.1 | detail |
+| 29 | SEM07 | `9e4f346a` | 398 | 256 | 19 | 400.6 | local fallback |
+| 30 | SEM01 | `8bf8b883` | 390 | 256 | 19 | 465.1 | agreement |
+| 31 | SEM08 | `8ecaa774` | 404 | 256 | 19 | 349.7 | split |
+| 32 | SEM08 + | `f74014d6` | 431 | 352 | 19 | 379.5 | split |
+
+</details>
+
 ## Companion
+
+The following historical checks evaluated the earlier topic router and local templates.
 
 The grader checked whether each answer selected the requested operation, cited supporting details and addressed the question. Reporting the wrong measurement could fail even with accurate numbers.
 

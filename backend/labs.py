@@ -16,7 +16,7 @@ import soundfile as sf
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from . import advisory, companion, provider, synthetic
+from . import advisory, analyst, companion, provider, synthetic
 from .audio import wav
 from .companion import Evidence
 from .metrics import normalize, score
@@ -255,12 +255,19 @@ class Lab(BaseModel, extra="forbid", str_strip_whitespace=True):
         default_factory=dict, max_length=4
     )
     entities: str = Field(default="", max_length=180)
+    analysis: analyst.Selection | None = None
     evidence: dict = Field(default_factory=dict, max_length=50)
 
     @model_validator(mode="after")
     def check_text(self):
         if self.action != "speak" and len(self.text) > 350:
             raise ValueError("Question or script too long")
+        if self.analysis and (
+            self.action != "ask"
+            or not self.text
+            or self.evidence.keys() - {"case", "wer"}
+        ):
+            raise ValueError("Use saved evidence only")
         return self
 
 
@@ -317,8 +324,8 @@ class Session:
         self.stop = threading.Event()
         self.start = time.monotonic()
 
-    def call(self, name, price, func, *, speech_transport=False):
-        for attempt in range(2):
+    def call(self, name, price, func, *, speech_transport=False, single=False):
+        for attempt in range(1 if single else 2):
             if self.stop.is_set():
                 raise Failure("Cancelled")
             if len(self.events) >= min(6, provider.CAP or 6) or sum(
@@ -340,7 +347,7 @@ class Session:
                 return result
             except httpx.ConnectError:
                 event["status"] = "connection failed"
-                if attempt:
+                if single or attempt:
                     raise Failure("Connection failed") from None
                 self.stop.wait(0.3)
             except provider.UsageLimit as e:
@@ -580,10 +587,93 @@ class Session:
                 item["seconds"] = time.monotonic() - t
                 item["inr"] = sum(e["inr"] for e in self.events[first_event:])
 
+    def analyze(self, c, evidence):
+        data, payload = analyst.request(c.analysis, evidence, c.text, c.language)
+        case = next((x for x in findings() if x["id"] == evidence.case), None)
+        size = len(json.dumps(payload, ensure_ascii=False).encode("utf8"))
+        ceiling = max(0.03, ((size + 512) * 10 + analyst.LIMIT * 25) / 1e6)
+        plan = None
+        try:
+            body = self.call(
+                "Sarvam 105B",
+                ceiling,
+                lambda: self.post("v1/chat/completions", payload),
+                single=True,
+            )
+        except Failure as exc:
+            # No retry. Preserve access, quota and public-demo error handling.
+            if (
+                not self.events
+                or self.events[-1]["status"] in (401, 402, 403, 429)
+                or self.stop.is_set()
+            ):
+                raise
+            failure = str(exc)
+        else:
+            if isinstance(body, dict):
+                self.record_tokens(body.get("usage"))
+            try:
+                plan = analyst.parse(body, data)
+            except (ValueError, TypeError, AttributeError, KeyError, RecursionError):
+                self.events[-1]["status"] = "invalid analysis"
+                failure = "Unverified analysis"
+        outside = analyst.outside(c.text, evidence, data)
+        if outside:
+            plan = analyst.Plan(
+                finding="insufficient", basis="none", retest="none", focus="limits"
+            )
+        follow = c.analysis.previous is not None
+        focus = analyst.requested_focus(c.text) if follow else None
+        if plan is None:
+            if follow and c.analysis.previous.finding != "insufficient":
+                local = c.analysis.previous.model_copy(
+                    update={"focus": focus or "explain"}
+                )
+                text = analyst.render(
+                    data,
+                    evidence,
+                    local,
+                    c.language,
+                    case,
+                    question=c.text,
+                    follow=True,
+                )
+            elif case:
+                text = answer(evidence, ["errors"], c.language, question=c.text)
+            else:
+                finding, basis, test = analyst.supported(data)[0]
+                local = analyst.Plan(
+                    finding=finding, basis=basis, retest=test, focus="explain"
+                )
+                text = analyst.render(
+                    data, evidence, local, c.language, None, question=c.text
+                )
+            return dict(text=text, fallback=failure, scope=c.analysis.id)
+        if focus and plan.finding != "insufficient":
+            plan = plan.model_copy(update={"focus": focus})
+        return dict(
+            text=analyst.render(
+                data, evidence, plan, c.language, case, question=c.text, follow=follow
+            ),
+            scope=c.analysis.id,
+            plan=plan.model_dump(),
+            guarded=bool(outside),
+        )
+
+    def record_tokens(self, usage):
+        if isinstance(usage, dict):
+            counts = [usage.get(k) for k in ("prompt_tokens", "completion_tokens")]
+            if all(type(x) is int and 0 <= x < 100000 for x in counts):
+                self.events[-1].update(
+                    tokens=counts, inr=(counts[0] * 10 + counts[1] * 25) / 1e6
+                )
+
     def explain(self, c):
         if not c.text:
             raise Failure("Ask a benchmark question")
         evidence = resolve_evidence(c.evidence)
+        if c.analysis:
+            return self.analyze(c, evidence)
         payload = dict(
             model="sarvam-105b",
             reasoning_effort=None,
@@ -619,12 +709,7 @@ class Session:
         size = len(json.dumps(payload, ensure_ascii=False).encode("utf8"))
         ceiling = max(0.03, ((size + 512) * 10 + 80 * 25) / 1e6)
         tags, usage = self.call("Sarvam 105B", ceiling, select)
-        if isinstance(usage, dict):
-            counts = [usage.get(k) for k in ("prompt_tokens", "completion_tokens")]
-            if all(type(x) is int and 0 <= x < 100000 for x in counts):
-                self.events[-1].update(
-                    tokens=counts, inr=(counts[0] * 10 + counts[1] * 25) / 1e6
-                )
+        self.record_tokens(usage)
         return dict(
             topic=tags[0],
             topics=tags,
@@ -678,7 +763,11 @@ async def lab_run(
         ):
             raise ValueError
         if c.action == "ask":
-            resolve_evidence(c.evidence)
+            evidence = resolve_evidence(c.evidence)
+            if c.analysis:
+                if file is not None:
+                    raise ValueError
+                analyst.request(c.analysis, evidence, c.text, c.language)
         if c.action in ("compare", "translate") and (
             c.language == "en-IN" or (c.action == "compare" and len(c.refs) < 2)
         ):

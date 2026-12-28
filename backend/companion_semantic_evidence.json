@@ -1,0 +1,82 @@
+{
+  "SEM01": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM02": {
+    "prism": "CCCCC",
+    "glm": "CCPPP"
+  },
+  "SEM03": {
+    "prism": "CCCCC",
+    "glm": "CPCPP"
+  },
+  "SEM04": {
+    "prism": "CCCCC",
+    "glm": "PPCCP"
+  },
+  "SEM05": {
+    "prism": "CCCCC",
+    "glm": "CPPPC"
+  },
+  "SEM06": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM07": {
+    "prism": "CCCCC",
+    "glm": "CCPCP"
+  },
+  "SEM08": {
+    "prism": "CCCCC",
+    "glm": "PPCPP"
+  },
+  "SEM09": {
+    "prism": "CCCCC",
+    "glm": "PPCCP"
+  },
+  "SEM10": {
+    "prism": "CCCCC",
+    "glm": "CPPPC"
+  },
+  "SEM11": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM12": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM13": {
+    "prism": "CCCCC",
+    "glm": "CCPPP"
+  },
+  "SEM14": {
+    "prism": "CCCCC",
+    "glm": "PPCPP"
+  },
+  "SEM15": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM16": {
+    "prism": "CCCCC",
+    "glm": "CPCCP"
+  },
+  "SEM17": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM18": {
+    "prism": "CCCCC",
+    "glm": "CPCPC"
+  },
+  "SEM19": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  },
+  "SEM20": {
+    "prism": "PPPPP",
+    "glm": "PPPPP"
+  }
+}
