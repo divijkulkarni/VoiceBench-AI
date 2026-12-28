@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="2280" viewBox="0 0 1600 1140" role="img" aria-labelledby="title desc">
+<title id="title">VoiceBench AI V12 system architecture</title>
+<desc id="desc">Follow requests from React through the Railway gateway to FastAPI. The server processes audio locally and reserves each approved provider attempt in SQLite. FastAPI coordinates seven Sarvam integrations. The evaluation engine keeps strict scores independent of semantic opinions. Reports return to the browser through the gateway. Saved findings and study aggregates require no provider calls.</desc>
+<style>
+text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#c9d5e8;font-size:24px}
+.title{font-size:39px;font-weight:700;fill:#f5f7ff;letter-spacing:-1px}
+.cap{font-size:21px;font-weight:700;letter-spacing:1.6px}
+.head{font-size:30px;font-weight:700;fill:#f5f7ff}
+.label{font-size:25px;font-weight:650;fill:#f1f5ff}
+.note{font-size:22px}
+.teal{fill:#69e6d0}
+.violet{fill:#c1b5ff}
+.gold{fill:#ffce83}
+.line{fill:none;stroke:#7fb4d2;stroke-width:3;stroke-linejoin:round}
+</style>
+<rect width="1600" height="1140" rx="24" fill="#0b101c"/>
+<g transform="translate(34 27) scale(1.35)" fill="none" stroke-linecap="round" stroke-width="3.3">
+ <rect width="40" height="40" rx="10" fill="#28264d"/>
+ <path stroke="#a99aff" d="M6 17v6m5-12v18m5-23v26m5-18v12"/>
+ <path stroke="#58e2cc" d="M26 10v20m5-15v10m5-6v2"/>
+</g>
+<text x="106" y="67" class="title">VoiceBench AI</text>
+<text x="425" y="66" class="head">System architecture</text>
+<text x="1222" y="63" class="cap teal">V12   /   PUBLIC DEPLOYMENT</text>
+<path stroke="#314159" stroke-width="2" d="M34 101H1566"/>
+<text x="34" y="140" class="cap teal">BROWSER</text>
+<text x="560" y="140" class="cap teal">RAILWAY   /   DOCKER</text>
+<text x="908" y="140" class="note">Non-root container   ·   HTTPS   ·   /health   ·   Live cutoff</text>
+<rect x="34" y="163" width="480" height="175" rx="16" fill="#151f31" stroke="#36455f" stroke-width="2"/>
+<text x="58" y="207" class="head">React + TypeScript</text>
+<text x="58" y="248" class="">Record, upload or select a demo</text>
+<text x="58" y="279" class="">Set language, modes and reference</text>
+<text x="58" y="310" class="">Approve live calls · Poll by run ID</text>
+<rect x="560" y="163" width="480" height="175" rx="16" fill="#151f31" stroke="#36455f" stroke-width="2"/>
+<text x="584" y="207" class="head">Security gateway</text>
+<text x="584" y="248" class="">Host, origin and route checks</text>
+<text x="584" y="279" class="">IP quotas · Two workflow slots</text>
+<text x="584" y="310" class="">Isolated visitor sessions</text>
+<rect x="1086" y="163" width="480" height="175" rx="16" fill="#151f31" stroke="#36455f" stroke-width="2"/>
+<text x="1110" y="207" class="head">FastAPI backend</text>
+<text x="1110" y="248" class="">Validate inputs · Route jobs</text>
+<text x="1110" y="279" class="">Trim and decode to 16 kHz mono</text>
+<text x="1110" y="310" class="">Keep provider keys server-side</text>
+<path d="M514 247H552" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(557 247) rotate(0)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<path d="M1040 247H1078" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(1083 247) rotate(0)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<path d="M274 414V348" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(274 341) rotate(-90)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<text x="298" y="385" class="note">Report via gateway</text>
+<path d="M1134 338V369H800V404" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(800 411) rotate(90)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<text x="831" y="399" class="note">Local inputs</text>
+<path d="M1326 338V405" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(1326 411) rotate(90)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<text x="1347" y="385" class="note">Approved calls</text>
+<rect x="34" y="414" width="480" height="682" rx="16" fill="#11262c" stroke="#31685f" stroke-width="2"/>
+<text x="58" y="461" class="head teal">Results &amp; evidence</text>
+<path stroke="#31685f" stroke-width="2" d="M58 484h432"/>
+<rect x="560" y="414" width="480" height="682" rx="16" fill="#11262c" stroke="#31685f" stroke-width="2"/>
+<text x="584" y="461" class="head teal">Evaluation engine</text>
+<path stroke="#31685f" stroke-width="2" d="M584 484h432"/>
+<path d="M1086 733H1047" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(1043 733) rotate(180)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<path d="M560 733H521" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(517 733) rotate(180)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<text x="58" y="525" class="label">Session database</text>
+<text x="58" y="558" class="">In-memory SQLite · Per visitor</text>
+<text x="58" y="589" class="">Results expire after ~10 minutes</text>
+<text x="58" y="620" class="">or on service restart.</text>
+<text x="58" y="674" class="label">Benchmark report</text>
+<text x="58" y="707" class="">Aligned edits, plots and exports</text>
+<text x="58" y="738" class="">Listen to flagged audio regions.</text>
+<text x="58" y="792" class="label">Controlled retest</text>
+<text x="58" y="825" class="">Use recommendations to change</text>
+<text x="58" y="856" class="">one setting. Keep the same clip,</text>
+<text x="58" y="887" class="">reference and conditions.</text>
+<rect x="54" y="917" width="440" height="158" rx="12" fill="#10202b" stroke="#31685f" stroke-width="2"/>
+<text x="74" y="954" class="label teal">Findings Lab · No API calls</text>
+<text x="74" y="989" class="">Saved observations and controls</text>
+<text x="74" y="1020" class="">Paired bootstrap summaries</text>
+<text x="74" y="1051" class="">100 speakers · Five languages</text>
+<text x="584" y="525" class="label">Stress Lab &amp; acoustic checks</text>
+<text x="584" y="558" class="">Clean vs. seeded noise · Speed</text>
+<text x="584" y="589" class="">Waveform, clipping and silence</text>
+<text x="584" y="635" class="label">Strict scoring</text>
+<text x="584" y="668" class="">Original vs. reference · WER / CER</text>
+<text x="584" y="699" class="">Align words and Unicode characters</text>
+<text x="584" y="746" class="label">Separate text checks</text>
+<text x="584" y="779" class="">Unicode normalization · IndicXlit</text>
+<text x="584" y="810" class="">ONNX cross-script suggestions</text>
+<text x="584" y="841" class="">Numbers, currency and negation</text>
+<text x="584" y="892" class="label">Advisory review</text>
+<text x="584" y="925" class="">Compare independent verdicts.</text>
+<text x="584" y="956" class="">Strict WER and CER stay fixed.</text>
+<text x="584" y="1005" class="label">Companion</text>
+<text x="584" y="1038" class="">Use the topic and selected metrics</text>
+<text x="584" y="1069" class="">to explain the result locally.</text>
+<rect x="1086" y="414" width="480" height="127" rx="16" fill="#2a2430" stroke="#896440" stroke-width="2"/>
+<rect x="1086" y="583" width="480" height="513" rx="16" fill="#211e39" stroke="#635894" stroke-width="2"/>
+<path d="M1326 541V573" class="line" style="stroke:#7fb4d2"/>
+<path transform="translate(1326 580) rotate(90)" fill="#7fb4d2" d="M0 0l-15 -8v16z"/>
+<text x="1110" y="630" class="head violet">Sarvam APIs</text>
+<text x="1324" y="629" class="note">HTTPS · Server only</text>
+<text x="1110" y="454" class="label gold">SQLite ledger · Railway /data</text>
+<text x="1110" y="492" class="note">Reserve before each call and retry.</text>
+<text x="1110" y="522" class="note">No recordings or transcripts.</text>
+<path d="M1110 649h432" stroke="#635894" stroke-width="2"/>
+<text x="1110" y="682" class="cap violet">SPEECH &amp; TRANSLATION</text>
+<text x="1110" y="717" class="">Bulbul v4 Flash → synthesis</text>
+<text x="1110" y="748" class="">Saaras v4 → modes or translation</text>
+<text x="1110" y="779" class="">Mayura → native text to English</text>
+<text x="1110" y="810" class="">Dictate → raw and cleaned text</text>
+<text x="1110" y="852" class="cap violet">VOICE QUALITY LAB</text>
+<text x="1110" y="886" class="note">Script → Bulbul audio → Saaras</text>
+<text x="1110" y="925" class="cap violet">TEXT REVIEW &amp; ROUTING</text>
+<text x="1110" y="962" class="">Prism → semantic decisions</text>
+<text x="1110" y="993" class="">Token Factory → GLM-5.3 Flash</text>
+<text x="1110" y="1024" class="">Sarvam 105B → Companion routing</text>
+<text x="1110" y="1066" class="note">Saaras input · Optional Bulbul playback</text>
+<text x="34" y="1127" class="note">FastAPI coordinates all calls. Prism and GLM independently review the approved reference and transcript.</text>
+</svg>
