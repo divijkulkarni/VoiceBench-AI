@@ -93,8 +93,22 @@ test("warnings follow quality boundaries and raw diagnostics stay collapsed", as
   await page.route("**/api/inspect", (route) =>
     route.fulfill({
       json: poor
-        ? { seconds: 0.4, peak: 1, rms: 0.009, silence: 0.81, clip: 0.006 }
-        : { seconds: 0.5, peak: 1, rms: 0.01, silence: 0.8, clip: 0.005 },
+        ? {
+            seconds: 0.4,
+            peak: 1,
+            rms: 0.009,
+            silence: 0.81,
+            clip: 0,
+            possibleClipping: true,
+          }
+        : {
+            seconds: 0.5,
+            peak: 1,
+            rms: 0.01,
+            silence: 0.8,
+            clip: 0.125,
+            possibleClipping: false,
+          },
     }),
   );
   const file = page.locator("input[type=file]").first();
@@ -110,7 +124,7 @@ test("warnings follow quality boundaries and raw diagnostics stay collapsed", as
     "too short",
     "Excessive silence",
     "volume is too low",
-    "clipping detected",
+    "Possible clipping",
   ])
     await expect(page.locator(".caution")).toContainText(text);
   await expect(page.locator(".workspace audio")).toHaveCount(1);

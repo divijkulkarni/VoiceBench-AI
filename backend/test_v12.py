@@ -224,6 +224,28 @@ def test_paired_bootstrap_and_validation():
         intervals.study([dict(speaker_hash="a", sha256="b")] * 100)
 
 
+@pytest.mark.parametrize(
+    "gain,limit,expected", [(0.9995, 1, False), (1, 1, False), (2, 0.99, True), (2, 1, True)]
+)
+def test_clipping_consistency(gain, limit, expected):
+    sine = np.sin(2 * np.pi * 1000 * np.arange(32000) / 16000)
+    signal = gain * sine
+    if expected:
+        signal[:8000] *= 0.1
+        signal[20000:] *= 0.1
+    data = audio.wav(np.clip(signal, -limit, limit))
+    _, meta = audio.inspect(data)
+    measurement = labs.acoustic(data)
+    assert meta["possibleClipping"] is expected
+    assert any("Possible clipping" in msg for msg in meta["issues"]) is expected
+    assert any(r["name"] == "Possible clipping" for r in measurement["regions"]) is expected
+    assert len(measurement["waveform"]) == 180
+    if gain == 0.9995:
+        assert meta["clip"] == 0.125
+    if limit == 0.99:
+        assert meta["clip"] == measurement["fullScale"] == 0
+
+
 def test_localized_audio():
     t = np.arange(32000) / 16000
     clean = 0.1 * np.sin(2 * np.pi * 220 * t)

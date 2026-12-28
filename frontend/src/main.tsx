@@ -274,7 +274,7 @@ function AudioNotes({ meta: m }: { meta: Opt }) {
     m.seconds < 0.5 && "Recording may be too short for reliable evaluation.",
     m.silence > 0.8 && "Excessive silence detected.",
     m.rms < 0.01 && "Recording volume is too low.",
-    m.clip > 0.005 && "Audio clipping detected.",
+    m.possibleClipping && "Possible clipping. Review highlighted peaks.",
   ].filter(Boolean);
   return (
     <div role="status">
@@ -288,7 +288,7 @@ function AudioNotes({ meta: m }: { meta: Opt }) {
           "RMS " + m.rms.toFixed(3),
           "Peak " + m.peak.toFixed(3),
           pct(m.silence) + " silence",
-          pct(m.clip) + " clipped",
+          pct(m.clip) + " at or above 99.9% of full scale",
         ]
           .filter(Boolean)
           .join(" · ")}

@@ -5,6 +5,8 @@ import imageio_ffmpeg
 import numpy as np
 import soundfile as sf
 
+from .regions import clipping_frames
+
 
 def convert(data, *args):
     p = subprocess.run(
@@ -69,8 +71,11 @@ def inspect(data):
     clip = float(np.mean(abs(x) >= 0.999))
     if silence > 0.8:
         issues.append("Mostly silent. Check the microphone.")
-    if clip > 0.005:
-        issues.append("Clipping detected. Reduce input gain.")
+    # Match the PCM16 representation used for the regional waveform.
+    pcm, _ = sf.read(io.BytesIO(wav(x)), dtype="float32")
+    suspect, _, _ = clipping_frames(pcm[: frames.size].reshape(frames.shape))
+    if suspect.any():
+        issues.append("Possible clipping. Review highlighted peaks.")
     if rms(x) < 0.01:
         issues.append("Low level. Move closer to the mic.")
     return x, dict(
@@ -81,6 +86,7 @@ def inspect(data):
         rms=rms(x),
         silence=silence,
         clip=clip,
+        possibleClipping=bool(suspect.any()),
         dc=float(x.mean()),
         issues=issues,
     )

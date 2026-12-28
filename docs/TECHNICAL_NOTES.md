@@ -65,7 +65,7 @@ The optional local Sarvam Transliteration and Groq review experiments can share 
 
 ### Audio and stress
 
-Clips are limited to 12 MB and 30 seconds. The decoder produces mono 16 kHz audio. Input inspection treats 20 ms frames below 0.003 RMS as quiet and absolute samples of at least 0.999 as clipping candidates. Voice Quality Lab separately measures full scale at 32767/32768, near scale from 0.98 up to that threshold, and internal quiet spans of at least 200 ms. Boundary silence is reported separately. Waveform bins show peak absolute amplitude. Listeners assess naturalness and intelligibility separately.
+Clips are limited to 12 MB and 30 seconds. The decoder produces mono 16 kHz audio. Input inspection treats 20 ms frames below 0.003 RMS as quiet and reports the fraction of samples at absolute amplitude 0.999 or higher. The [shared frame detector](V12.md) determines possible clipping independently of this fraction. Voice Quality Lab separately measures full scale at 32767/32768, near scale from 0.98 up to that threshold, and internal quiet spans of at least 200 ms. Boundary silence is reported separately. Waveform bins show peak absolute amplitude. Listeners assess naturalness and intelligibility separately.
 
 For a target SNR, the added noise RMS is `clip RMS / 10^(SNR / 20)`. White noise is seeded Gaussian noise. Pink noise uses inverse-square-root frequency shaping. Uniform gain keeps the mixture peak within 0.98. Existing noise is part of the input signal. The requested SNR describes the added perturbation, not ambient conditions.
 

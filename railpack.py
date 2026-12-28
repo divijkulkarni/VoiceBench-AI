@@ -71,7 +71,7 @@ def bundle(manifest_path=None, *, models=True):
     ):
         src = Path("frontend/src") / name
         (out / src).write_bytes(src.read_bytes())
-    for name in ("companion.py", "labs.py", "main.py", "advisory.py", "regions.py"):
+    for name in ("audio.py", "companion.py", "labs.py", "main.py", "advisory.py", "regions.py"):
         src = Path("backend") / name
         (out / src).write_bytes(src.read_bytes())
     if models:
