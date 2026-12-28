@@ -72,7 +72,7 @@ def bundle(manifest_path=None, *, models=True):
         src = Path("frontend/src") / name
         (out / src).write_bytes(src.read_bytes())
     for name in (
-        "audio.py", "companion.py", "analyst.py", "companion_semantic_evidence.json",
+        "audio.py", "companion.py", "analyst.py", "scope.py", "companion_semantic_evidence.json",
         "labs.py", "main.py", "advisory.py", "regions.py",
     ):
         src = Path("backend") / name

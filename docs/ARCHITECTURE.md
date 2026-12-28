@@ -69,6 +69,8 @@ flowchart TB
     Question -->|One attempt| Chat["Sarvam 105B"]
     Chat -->|Proposed finding, basis, test and focus| Guard["Local evidence checks"]
     Guard -->|Supported plan or abstention| Advice["Local response"]
+    Guard -->|Optional paid scope check| CheckScope["Prism · separate reservation"]
+    CheckScope -->|Allow or decline| Advice
     Guard -->|Invalid plan| Local["Deterministic fallback"]
     Local --> Advice
     Evidence -->|Facts and numbers| Advice
@@ -111,13 +113,15 @@ Server requests use HTTPS at `api.sarvam.ai`. The [speech client](../backend/pro
 | `bulbul:v4-flash` | `/text-to-speech` | Script or approved answer, language, voice and pace |
 | `mayura:v1` | `/translate` | Native transcript and language pair |
 | `sarvam-105b` | `/v1/chat/completions` | Question, language, instructions and source type. Approved analysis also sends a saved case ID and limited metrics or archived reviewer labels and differences. Optional same-case follow-up sends the last validated plan. |
-| Prism (`sarvam-prism`) | `/v2/systemone` | Approved reference and transcript, five questions and allowed verdicts |
+| Prism (`sarvam-prism`) | `/v2/systemone` | For semantic review, the approved reference, transcript and five questions. For a conditional Companion check, the question, server-resolved public record, capabilities and optional previous finding. No raw audio or conversation history. |
 | Dictate (`dictate-v1-2026-11-04`) | `/v2/dictate` | Decoded recording and language. The optional reference stays local to the server. |
 | Token Factory (`glm5.3-flash`) | `/v2/chat/completions` | Approved reference and transcript, independent instructions and response schema. No Prism verdict. |
 
 **Translation.** Saaras translates speech directly into English or produces a native transcript for Mayura. Compare both routes against one independently prepared English target. The intermediate transcript helps trace errors to recognition or translation.
 
-**Companion.** The [interface](../frontend/src/Labs.tsx) keeps the existing lab endpoint. The [analyst](../backend/analyst.py) resolves saved IDs against server data. It projects scores, counts, condition and risk flags or [archived verdicts](../backend/companion_semantic_evidence.json) for SEM01–SEM20. It excludes audio, transcripts, expected labels, author judgments and chat history. The typed question itself is sent. One approved analysis reserves one provider attempt, with no automatic retry.
+**Companion.** The [interface](../frontend/src/Labs.tsx) keeps the existing lab endpoint. The [analyst](../backend/analyst.py) resolves saved IDs against server data. It projects scores, counts, condition and risk flags or [archived verdicts](../backend/companion_semantic_evidence.json) for SEM01–SEM20. It excludes audio, transcripts, expected labels, author judgments and chat history. The typed question itself is sent. A saved analysis reserves one 105B attempt. When the approval includes `verify_scope`, [local checks](../backend/scope.py) can refuse an action or request a separate Prism decision. Each provider attempt requires its own reservation. Neither call retries automatically. Clients without this flag retain the single-call workflow.
+
+A Prism denial probability of at least 0.80 triggers abstention. Prism cannot turn a rejected finding into an answer. A timeout or invalid response leaves the locally validated answer in place with a fallback notice. Authorization and quota denials still stop the workflow. [See the paired evaluation](VALIDATION.md#v121-paired-confirmation).
 
 The server sends reviewer votes separately for overall meaning and individual details, including whether the overall votes match and which details differ. Two “changed” votes count as agreement. A question about a particular dimension is checked against both recorded votes, even when the question presumes disagreement.
 
