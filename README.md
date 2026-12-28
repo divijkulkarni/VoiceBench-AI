@@ -73,9 +73,9 @@ On [20 designed multilingual text pairs](docs/V12-EVIDENCE.md), Prism matched 20
 
 Three [synthetic Hindi Dictate tests](docs/V12-EVIDENCE.md#dictate) showed filler or repetition removal. One left a repeated phrase intact. These small, designed tests describe specific behaviours. They cannot predict accuracy on real speakers.
 
-**Failure analyst · local release candidate.** In Companion, select S1 and ask what changed at 5 dB. After approval, 105B compares the saved measurements and proposes a finding, evidence basis and retest. VoiceBench checks that combination and supplies every number locally. Choose SEM08 to inspect a disagreement between archived Prism and GLM judgments. An optional follow-up shares only the previous analysis codes for the same selection. Retests never run automatically.
+**Failure analyst · available in the live demo.** In Companion, select S1 and ask what changed at 5 dB. After approval, 105B compares the saved measurements and proposes a finding, evidence basis and retest. VoiceBench checks that combination and supplies every number locally. Choose SEM08 to inspect a disagreement between archived Prism and GLM judgments. An optional follow-up shares only the previous analysis codes for the same selection. Retests never run automatically.
 
-The live demo above still shows the released workflow. In the [100-request evaluation](docs/VALIDATION.md#frozen-reliability-evaluation), 105B interpreted 29/30 archived comparisons correctly. Companion answered 18/20 follow-ups relevantly and explicitly abstained on 13/20 missing-evidence or adversarial requests.
+In the [100-request evaluation](docs/VALIDATION.md#frozen-reliability-evaluation), 105B interpreted 29/30 archived comparisons correctly. Companion answered 18/20 follow-ups relevantly and explicitly abstained on 13/20 (65%) missing-evidence or adversarial requests.
 
 An earlier [Companion check](docs/V12-EVIDENCE.md#companion-routing-check) confirmed that Sarvam 105B routed a question about high strict WER to the expected error analysis. VoiceBench calculated the answer locally.
 
