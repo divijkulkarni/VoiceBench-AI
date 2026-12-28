@@ -1,7 +1,20 @@
 import { test, expect, type Page } from "@playwright/test";
 import { sample } from "./syntheticWav";
-const nav = (p: Page, name: string) =>
-  p.getByRole("navigation").getByRole("button", { name, exact: true }).click();
+const nav = async (p: Page, name: string) => {
+  if (
+    [
+      "Voice Quality Lab",
+      "VoiceBench Companion",
+      "History",
+      "Settings",
+    ].includes(name)
+  )
+    await p.locator("nav .moreToggle").click();
+  await p
+    .getByRole("navigation")
+    .getByRole("button", { name, exact: true })
+    .click();
+};
 async function simulated(page: Page) {
   const calls: string[] = [];
   await page.route("**/api/config", async (r) => {
@@ -35,6 +48,7 @@ test("filter evidence, listen, export and distinguish suspicion from fault", asy
   await page.goto("/");
   await nav(page, "Findings Lab");
   await expect(page.getByText("15 of 15 cases")).toBeVisible();
+  await page.locator(".filterBox summary").click();
   const status = page.locator(".labfilters select").last();
   await status.selectOption("Confirmed provider failure");
   await expect(page.getByText(/No matching evidence/)).toBeVisible();
@@ -553,7 +567,13 @@ test("Explore Demo opens saved Sarvam observations without calling a provider", 
     await route.abort();
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Explore Demo" }).click();
+  const demo = page.getByRole("button", { name: "Explore Saved Demo" });
+  await expect(demo).toHaveClass(/primary/);
+  await expect(page.locator(".traceLine")).toHaveCount(2);
+  await demo.click();
+  await expect(
+    page.getByRole("heading", { name: "Findings Lab" }),
+  ).toBeFocused();
   const cases = page.locator(".casegrid aside button");
   await expect(cases).toHaveCount(15);
   await expect(cases.first()).toHaveClass(/active/);

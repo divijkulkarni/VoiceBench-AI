@@ -3,7 +3,7 @@ import "./labs.css";
 import study from "./indicvoices.json";
 function StudyIntervals() {
   return (
-    <details className="v12">
+    <details className="v12 studyReadout">
       <summary>
         IndicVoices · {study.n} speakers · 95% confidence intervals
       </summary>
@@ -29,12 +29,22 @@ function StudyIntervals() {
                 }
               </small>
               <b>{fmt(value)}</b>
-              <br />
+              <div className="ciTrack" aria-hidden="true">
+                <i
+                  style={{ left: lo * 100 + "%", width: (hi - lo) * 100 + "%" }}
+                />
+                <span style={{ left: value * 100 + "%" }} />
+              </div>
               95% CI {fmt(lo)} – {fmt(hi)}
             </div>
           );
         })}
       </div>
+      <p>
+        Bars span 0–100% for WER and 0–100 percentage points for the difference.
+        Dots mark estimates. Normalization changes the score on the same
+        transcripts.
+      </p>
       <p>
         Paired percentile bootstrap · {study.iterations.toLocaleString("en-US")}{" "}
         draws · NumPy PCG64 seed {study.seed}. Resample speakers within each
@@ -196,6 +206,66 @@ function useCases() {
   return { items, error };
 }
 const observationOrder = ["V1", "S1", "V2", "T1"];
+export function HeroEvidence() {
+  const { items, error } = useCases();
+  const clean = items.find((t) => t.id === "V1"),
+    noise = items.find((t) => t.id === "S1");
+  return (
+    <article
+      className="tracePanel"
+      aria-busy={!error && !items.length}
+      aria-label="Saved Hindi comparison"
+    >
+      <div className="traceTitle">
+        <strong>Hindi · Noise test</strong>
+        <small>Saved evidence</small>
+      </div>
+      {clean && noise ? (
+        <>
+          {[clean, noise].map((t, index) => (
+            <div className="traceLine" key={t.id}>
+              <div className="traceMeta">
+                <span>
+                  {t.id} / {index ? "5 dB pink noise" : "Clean"}
+                </span>
+                <span>
+                  Strict <abbr title="Word error rate">WER</abbr>{" "}
+                  <strong>{pct(t.row.strict?.wer)}</strong>
+                </span>
+              </div>
+              {t.measurements?.waveform && (
+                <svg viewBox="0 0 540 56" aria-hidden="true">
+                  {t.measurements.waveform.map((v: number, i: number) => (
+                    <line
+                      key={i}
+                      x1={3 * i + 1}
+                      x2={3 * i + 1}
+                      y1={28 - 26 * v}
+                      y2={28 + 26 * v}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  ))}
+                </svg>
+              )}
+              <div lang="hi">{t.row.text}</div>
+            </div>
+          ))}
+          <footer>
+            <strong>“Lamp” became “island” in noise.</strong> One synthetic
+            Bulbul clip transcribed by Saaras.
+          </footer>
+        </>
+      ) : (
+        <p role="status">
+          {error || items.length
+            ? "Saved comparison unavailable. You can still evaluate a clip."
+            : "Loading saved comparison…"}
+        </p>
+      )}
+    </article>
+  );
+}
 function findingRank(item: Obj) {
   const rank = observationOrder.indexOf(item.id);
   return rank < 0 ? observationOrder.length : rank;
@@ -212,41 +282,54 @@ export function Findings({ ask }: any) {
       .sort((a, b) => findingRank(a) - findingRank(b)),
     x = list.find((t) => t.id === id) || list[0];
   return (
-    <div className="labs">
-      <p>
-        Compare clean Hindi (V1) with 5 dB noise (S1), then check Marathi
-        punctuation (V2). Saved Sarvam outputs and constructed controls use no
-        API calls.
+    <div className="labs catalogue">
+      <p className="caseIntro">
+        Compare V1 (clean Hindi) with S1 (5 dB noise). V2 shows how Marathi
+        punctuation changes the score. No API calls.
       </p>
-      <StudyIntervals />
-      <div className="labfilters">
-        {["language", "product", "severity", "category", "status"].map((k) => (
-          <label key={k}>
-            {k}
-            <select
-              value={filters[k] || ""}
-              onChange={(e) => F({ ...filters, [k]: e.target.value })}
-            >
-              <option value="">All</option>
-              {Array.from(
-                new Set([
-                  ...items.map((t) => t[k]),
-                  ...(k === "status"
-                    ? ["Confirmed provider failure", "Unresolved"]
-                    : []),
-                ]),
-              ).map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
-      <div className="row split">
-        <p>
-          {list.length} of {items.length} cases
-        </p>
-        {items.length > 0 && <Exports items={items} label="All cases" />}
+      <div className="caseTools">
+        <StudyIntervals />
+        {items.length > 0 && (
+          <div className="toolRow">
+            <span role="status">
+              {list.length} of {items.length} cases
+            </span>
+            <details className="filterBox">
+              <summary>
+                Filters {Object.values(filters).some(Boolean) ? "· Active" : ""}
+              </summary>
+              <div className="labfilters">
+                {["language", "product", "severity", "category", "status"].map(
+                  (k) => (
+                    <label key={k}>
+                      {k}
+                      <select
+                        value={filters[k] || ""}
+                        onChange={(e) => F({ ...filters, [k]: e.target.value })}
+                      >
+                        <option value="">All</option>
+                        {Array.from(
+                          new Set([
+                            ...items.map((t) => t[k]),
+                            ...(k === "status"
+                              ? ["Confirmed provider failure", "Unresolved"]
+                              : []),
+                          ]),
+                        ).map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ),
+                )}
+              </div>
+            </details>
+            <details className="exportBox">
+              <summary>Export all</summary>
+              <Exports items={items} label="All cases" />
+            </details>
+          </div>
+        )}
       </div>
       {!x ? (
         <p role="status">
@@ -263,6 +346,7 @@ export function Findings({ ask }: any) {
               <button
                 className={x.id === t.id ? "active" : ""}
                 key={t.id}
+                aria-pressed={x.id === t.id}
                 onClick={() => I(t.id)}
               >
                 <small>
@@ -273,7 +357,7 @@ export function Findings({ ask }: any) {
               </button>
             ))}
           </aside>
-          <article key={x.id}>
+          <article key={x.id} aria-label={x.id + " finding"}>
             <small>
               {x.id.startsWith("C")
                 ? "Constructed example"
@@ -282,9 +366,9 @@ export function Findings({ ask }: any) {
             </small>
             <h3>{x.title}</h3>
             <p>{x.origin}</p>
+            <Pair row={x.row} control={x.id.startsWith("C")} />
             {x.measurements && <Signal data={x} />}
             {x.kind === "translation" && <TranslationEvidence saved />}
-            <Pair row={x.row} control={x.id.startsWith("C")} />
             {x.extra?.map((r: Obj, i: number) => (
               <div key={i}>
                 <h4>{r.label}</h4>
@@ -884,6 +968,13 @@ function TranslationRows({ rows, ask, language, cost }: any) {
   );
 }
 const aspects = ["meaning", "negation", "quantities", "dates", "omissions"];
+function verdictDiffers(a: Obj | undefined, b: Obj | undefined, k: string) {
+  const left = a?.labels?.[k],
+    right = b?.labels?.[k];
+  return (
+    left && right && left !== right && ![left, right].includes("uncertain")
+  );
+}
 export function agreement(a?: Obj, b?: Obj) {
   if (!a?.labels || !b?.labels)
     return "Unavailable · both completed reviews required";
@@ -906,10 +997,14 @@ export function Semantic({ target, hypothesis, ready }: any) {
     second = useLab(scope);
   const a = first.result?.rows[0],
     b = second.result?.rows[0];
+  const status = agreement(a, b);
   if (!target?.trim() || !hypothesis?.trim()) return null;
   return (
     <details className="labs v12">
-      <summary>Meaning preservation · optional text review</summary>
+      <summary>
+        Meaning preservation · optional text review{" "}
+        <span className="reviewModels">Prism / GLM</span>
+      </summary>
       <div className="labcols">
         <p>
           <strong>Reference</strong>
@@ -954,8 +1049,14 @@ export function Semantic({ target, hypothesis, ready }: any) {
       </div>
       {(a || b) && (
         <>
+          <p
+            role="status"
+            className={status.startsWith("Disagreement") ? "caution" : "info"}
+          >
+            {status}
+          </p>
           <div className="scroll">
-            <table>
+            <table aria-label="Independent advisory verdicts">
               <thead>
                 <tr>
                   <th>Check</th>
@@ -965,8 +1066,14 @@ export function Semantic({ target, hypothesis, ready }: any) {
               </thead>
               <tbody>
                 {aspects.map((k) => (
-                  <tr key={k}>
-                    <td>{k}</td>
+                  <tr
+                    key={k}
+                    className={verdictDiffers(a, b, k) ? "verdictDiff" : ""}
+                  >
+                    <th scope="row">
+                      {k}
+                      {verdictDiffers(a, b, k) && <span>Disagree</span>}
+                    </th>
                     <td>
                       {a?.labels
                         ? a.labels[k] +
@@ -980,7 +1087,6 @@ export function Semantic({ target, hypothesis, ready }: any) {
               </tbody>
             </table>
           </div>
-          <p role="status">{agreement(a, b)}</p>
         </>
       )}
     </details>

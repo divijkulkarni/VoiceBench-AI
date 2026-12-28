@@ -1,5 +1,6 @@
 import {
   Signal,
+  HeroEvidence,
   Findings,
   Voice,
   Companion,
@@ -7,7 +8,7 @@ import {
   Saved,
   evidence,
 } from "./Labs";
-import { Telescope, Radio, MessagesSquare } from "lucide-react";
+import { Telescope, Radio, MessagesSquare, ChevronDown } from "lucide-react";
 import { Dataset } from "./Dataset";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -121,34 +122,83 @@ function Home({ go, demo }: any) {
   const [pos, set] = useState(0.48);
   return (
     <main>
-      <section className="hero">
+      <section className="hero intro">
         <div>
           <small>
-            <b /> SARVAM AI　 /　 SPEECH EVALUATION
+            <b /> SARVAM AI / SPEECH EVALUATION
           </small>
-          <h1>
-            Find where
-            <br />
+          <h1 tabIndex={-1}>
+            Find where <br />
             speech AI <em>breaks.</em>
           </h1>
           <p>
-            Benchmark Hindi and Marathi speech, including Romanized text and
-            English code-mixing. Compare clean and noisy transcripts and review
-            possible changes in meaning.
+            Test Hindi, Marathi and code-mixed speech. See which words changed,
+            check meaning and retest one setting at a time.
           </p>
-          <div className="row">
-            <button className="primary" onClick={() => go("Studio")}>
+          <div className="row startActions">
+            <button className="primary" onClick={() => go("Findings Lab")}>
+              <Play />
+              Explore Saved Demo
+            </button>
+            <button onClick={() => go("Studio")}>
               Run a Benchmark <ArrowRight />
             </button>
-            <button onClick={() => go("Findings Lab")}>
-              <Play /> Explore Demo
-            </button>
           </div>
+          <span className="freeHint">
+            No upload or API charge for the saved demo.
+          </span>
         </div>
+        <HeroEvidence />
+      </section>
+      <section className="homeTools" aria-label="Evaluation workflows">
+        <div>
+          <small>
+            <Mic />
+            01 / TEST
+          </small>
+          <h3>Compare transcripts</h3>
+          <p>
+            Inspect audio for clipping and quiet sections. Compare three Saaras
+            modes, Mayura translation or Dictate cleanup.
+          </p>
+        </div>
+        <div>
+          <small>
+            <SlidersHorizontal />
+            02 / REVIEW
+          </small>
+          <h3>Check meaning</h3>
+          <p>
+            After a scored live run, review Prism and Token Factory (GLM)
+            verdicts independently. Each review needs approval.
+          </p>
+        </div>
+        <div>
+          <small>
+            <Layers3 />
+            03 / RETEST
+          </small>
+          <h3>Verify a change</h3>
+          <p>
+            Follow a recommendation and compare one setting. Explore confidence
+            intervals for 100 speakers in Findings Lab.
+          </p>
+        </div>
+      </section>
+      <div className="moreTools">
+        <span>
+          <strong>Voice Quality Lab</strong> · Bulbul synthesis
+        </span>
+        <span>
+          <strong>Companion</strong> · Sarvam 105B question routing
+        </span>
+        <span>Find both under More</span>
+      </div>
+      <div className="illustration">
         <article className="scope">
           <div className="row split">
             <small>
-              <Activity /> SIGNAL EXPLORER
+              <Activity /> ILLUSTRATIVE SIGNAL
             </small>
             <button className="tag" onClick={demo}>
               Simulated example →
@@ -186,27 +236,14 @@ function Home({ go, demo }: any) {
               ))}
           </div>
         </article>
-      </section>
-      <section className="steps">
-        {[
-          [Mic, "Record speech", "Capture a clip or upload audio."],
-          [
-            SlidersHorizontal,
-            "Simulate conditions",
-            "Vary noise, speed and bandwidth.",
-          ],
-          [Activity, "Measure failures", "Trace edits to individual words."],
-          [Layers3, "Improve settings", "Retest with language hints."],
-        ].map(([Icon, title, line]: any, i) => (
-          <div key={title}>
-            <small>
-              <Icon /> 0{i + 1}
-            </small>
-            <h3>{title}</h3>
-            {line}
-          </div>
-        ))}
-      </section>
+        <div>
+          <h3>Try a simulated report</h3>
+          <p>
+            Explore a fixed Hinglish transcript and its word alignment. The
+            signal is illustrative and uses no provider measurements.
+          </p>
+        </div>
+      </div>
     </main>
   );
 }
@@ -300,6 +337,17 @@ const researchHost = ["localhost", "127.0.0.1", "[::1]"].includes(
   location.hostname,
 );
 function App() {
+  const [more, setMore] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    function close(e: PointerEvent) {
+      if (!moreRef.current?.contains(e.target as Node)) setMore(false);
+    }
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [more]);
   const [start, Start] = useState(0),
     [end, End] = useState(0);
   const [context, Context] = useState<Opt>();
@@ -345,7 +393,13 @@ function App() {
         "",
         location.pathname + location.search,
       );
+    setMore(false);
     P(p);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>("main [data-page-title],main h1")
+        ?.focus({ preventScroll: true }),
+    );
     E("");
     window.scrollTo(0, 0);
     if (p === "History") {
@@ -599,6 +653,33 @@ function App() {
     Datasets: "Research tools",
     Results: "Benchmark Results",
   };
+  const primary = [
+    ["Studio", Mic],
+    ["Stress Lab", FlaskConical],
+    ["Findings Lab", Telescope],
+    ["Results", Activity],
+  ];
+  const secondary = [
+    ["Voice Quality Lab", Radio],
+    ["VoiceBench Companion", MessagesSquare],
+    ["History", History],
+    ["Settings", Settings2],
+  ];
+  const navButton = ([p, Icon]: any) => (
+    <button
+      key={p}
+      aria-current={page === p ? "page" : undefined}
+      className={page === p ? "active" : ""}
+      disabled={busy || !!record}
+      onClick={() => {
+        if (p === "Stress Lab" && !c.levels.length) patch({ levels: quick });
+        go(p);
+      }}
+    >
+      <Icon />
+      {p === "Results" ? "Results" : (sections[p] ?? p)}
+    </button>
+  );
   const sourceLabel = () => {
     switch (page) {
       case "Home":
@@ -631,31 +712,39 @@ function App() {
             <img src="/voicebench.svg" width="34" height="34" alt="" />
             VoiceBench <em>AI</em>
           </button>
-          {[
-            ["Studio", Mic],
-            ["Stress Lab", FlaskConical],
-            ["Findings Lab", Telescope],
-            ["Voice Quality Lab", Radio],
-            ["VoiceBench Companion", MessagesSquare],
-            ["Results", Activity],
-            ["History", History],
-            ["Settings", Settings2],
-          ].map(([p, Icon]: any) => (
+          {primary.map(navButton)}
+          <div
+            className="moreNav"
+            ref={moreRef}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node))
+                setMore(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setMore(false);
+                moreButton.current?.focus();
+              }
+            }}
+          >
             <button
-              key={p}
-              aria-current={page === p ? "page" : undefined}
-              className={page === p ? "active" : ""}
+              type="button"
+              className={
+                "moreToggle" +
+                (secondary.some(([name]) => name === page) ? " active" : "")
+              }
+              ref={moreButton}
               disabled={busy || !!record}
-              onClick={() => {
-                if (p === "Stress Lab" && !c.levels.length)
-                  patch({ levels: quick });
-                go(p);
-              }}
+              aria-expanded={more}
+              aria-controls="other-pages"
+              onClick={() => setMore(!more)}
             >
-              <Icon />
-              {p === "Results" ? "Results" : (sections[p] ?? p)}
+              More <ChevronDown />
             </button>
-          ))}
+            <div id="other-pages" hidden={!more}>
+              {secondary.map(navButton)}
+            </div>
+          </div>
           <small className="tag">{sourceLabel()}</small>
         </nav>
       </header>
@@ -674,7 +763,9 @@ function App() {
       ) : (
         <main>
           <div className="row split">
-            <h2>{sections[page] ?? page}</h2>
+            <h2 data-page-title tabIndex={-1}>
+              {sections[page] ?? page}
+            </h2>
             {["Studio", "Stress Lab"].includes(page) && (
               <div className="runMode">
                 {field("source", "Run mode", ["Live", "Sample"])}
@@ -688,6 +779,7 @@ function App() {
               (file ||
                 (job.config.source === "Sample" && job.id !== "example")) && (
                 <button
+                  className="primary"
                   onClick={() => {
                     declareChange("");
                     if (!job.replay && job.id !== "example") {
@@ -718,10 +810,15 @@ function App() {
             <article>
               <h3>No benchmark loaded</h3>
               <p>
-                Run a benchmark or open a saved result from History. Explore
-                Demo opens saved Sarvam observations in Findings Lab.
+                Explore saved observations in Findings Lab, evaluate a clip or
+                reopen a run from More → History.
               </p>
-              <button onClick={() => go("Studio")}>Evaluate a clip</button>
+              <div className="row">
+                <button className="primary" onClick={() => go("Findings Lab")}>
+                  Explore Saved Demo
+                </button>
+                <button onClick={() => go("Studio")}>Evaluate a clip</button>
+              </div>
             </article>
           )}
 
@@ -1422,7 +1519,14 @@ function App() {
               {!historyPending &&
                 !err &&
                 !history.length &&
-                !skippedHistory && <p>Run a benchmark to see results here.</p>}
+                !skippedHistory && (
+                  <p>
+                    Run a benchmark to see results here.{" "}
+                    <button onClick={() => go("Findings Lab")}>
+                      Explore Saved Demo
+                    </button>
+                  </p>
+                )}
               {history
                 .filter((j) =>
                   j.config.name.toLowerCase().includes(search.toLowerCase()),

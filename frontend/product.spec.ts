@@ -16,12 +16,21 @@ test("eight destinations, script hints and keyboard mode selection", async ({
     "Evaluate Speech",
     "Stress Lab",
     "Findings Lab",
+    "Results",
+    "More",
     "Voice Quality Lab",
     "VoiceBench Companion",
-    "Results",
     "History",
     "Settings",
   ]);
+  const toggle = page.locator("nav .moreToggle");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#other-pages button:visible")).toHaveCount(4);
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByText("Research tools")).not.toBeVisible();
   await expect(page.locator(".modeOptions button")).toHaveCount(4);
   await expect(page.locator(".modeOptions button").first()).toHaveAttribute(
@@ -64,6 +73,7 @@ test("settings govern the session without enabling sharing", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.locator("nav .moreToggle").click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByLabel("Default language").selectOption("mr-IN");
   await page.getByLabel("Default output mode").selectOption("codemix");

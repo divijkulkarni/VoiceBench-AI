@@ -783,19 +783,13 @@ export function Report({
           <br />© 2026 Divij Kulkarni
         </div>
       </div>
-      {r && <Advice j={j} r={r} baseline={baseline} trial={trial} />}
-      {r?.strict && c.source === "Live" && !j.replay && !j.dataset && (
-        <Semantic
-          key={i}
-          target={c.reference}
-          hypothesis={r.text}
-          ready={ready}
-        />
-      )}
       <div className="row split reportHead">
         <div>
           <h3>
-            {c.name} · {j.state}
+            {c.name} ·{" "}
+            <span className={j.state === "complete" ? "doneState" : ""}>
+              {j.state}
+            </span>
           </h3>
           <span>
             {c.source === "Sample" ? "Simulated text" : c.model} ·{" "}
@@ -949,6 +943,16 @@ export function Report({
           )}
         </div>
       </div>
+      {r && !r.error && <Summary row={r} mode={mode} />}
+      {r && <Advice j={j} r={r} baseline={baseline} trial={trial} />}
+      {r?.strict && c.source === "Live" && !j.replay && !j.dataset && (
+        <Semantic
+          key={i}
+          target={c.reference}
+          hypothesis={r.text}
+          ready={ready}
+        />
+      )}
       <Trends
         rows={rows}
         mode={mode}
@@ -975,7 +979,6 @@ export function Report({
         </p>
       ) : r ? (
         <>
-          <Summary row={r} mode={mode} />
           {risk > 0 && rows.length > 1 && (
             <p className="caution">
               {risk} review flags across conditions. Select a flagged condition
