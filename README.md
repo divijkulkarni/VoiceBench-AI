@@ -69,6 +69,8 @@ VoiceBench aligns a transcript with a checked reference, shows the edits behind 
 
 On [20 designed multilingual text pairs](docs/V12-EVIDENCE.md), Prism matched 20 overall meaning labels and GLM-5.3 Flash matched 16. Across all five dimensions, Prism matched 64 of 100 labels and GLM matched 91. An AI assistant assigned the expected labels before testing, without independent human review. Prism also flagged **all five dimensions on every changed pair**, including unrelated dimensions. GLM caught a change from 5 millilitres to 5 litres but still labelled overall meaning preserved. The reviewers disagreed on at least one dimension in 12 pairs. Use these flags to decide what to check by ear. Both reviews leave strict WER and CER unchanged.
 
+[Project-author review](docs/HUMAN_SEMANTIC_VALIDATION.md) matched the stored expectations on all five dimensions for **18/20** cases in the blinded first pass and **20/20** after three author-confirmed, AI-assisted corrections. One correction removed a redundant tag without changing the five labels. The revised judgments are not independent ground truth.
+
 Three [synthetic Hindi Dictate tests](docs/V12-EVIDENCE.md#dictate) showed filler or repetition removal. One left a repeated phrase intact. These small, designed tests describe specific behaviours. They cannot predict accuracy on real speakers.
 
 A separate [Companion check](docs/V12-EVIDENCE.md#companion-routing-check) confirmed that Sarvam 105B routed a question about high strict WER to the expected error analysis. VoiceBench calculated the answer locally.
