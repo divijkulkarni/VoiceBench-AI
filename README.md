@@ -98,7 +98,7 @@ The event listed [seven separate product choices](docs/V12-EVIDENCE.md#hackathon
 
 [Open the full-size diagram](docs/architecture.svg) · [Detailed Mermaid diagram](docs/ARCHITECTURE.md#from-a-clip-to-a-report)
 
-Follow the blue request path from React. Purple arrows show provider calls coordinated by FastAPI, gold marks quota checks and teal traces evaluation, reporting and retesting.
+Follow the gray arrows from the browser to FastAPI. Purple arrows trace approved Sarvam requests and replies. Gold marks storage and budget reservations. Teal shows how evidence reaches the report and feeds a controlled retest. GitHub Actions runs offline checks outside the request path.
 
 1. **Choose a path.** React sends requests through Railway’s security gateway to FastAPI. Saved examples and Findings Lab open without provider calls.
 2. **Prepare the input.** Stress Lab compares clean audio with seeded noise. Voice Quality Lab sends a script to Bulbul, measures the waveform locally and can send the audio to Saaras for a round trip.
