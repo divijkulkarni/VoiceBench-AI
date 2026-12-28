@@ -16,7 +16,7 @@ import soundfile as sf
 from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from . import advisory, analyst, companion, provider, synthetic
+from . import advisory, analyst, companion, provider, scope, synthetic
 from .audio import wav
 from .companion import Evidence
 from .metrics import normalize, score
@@ -255,6 +255,7 @@ class Lab(BaseModel, extra="forbid", str_strip_whitespace=True):
         default_factory=dict, max_length=4
     )
     entities: str = Field(default="", max_length=180)
+    verify_scope: bool = Field(default=False, strict=True)
     analysis: analyst.Selection | None = None
     evidence: dict = Field(default_factory=dict, max_length=50)
 
@@ -262,6 +263,8 @@ class Lab(BaseModel, extra="forbid", str_strip_whitespace=True):
     def check_text(self):
         if self.action != "speak" and len(self.text) > 350:
             raise ValueError("Question or script too long")
+        if self.verify_scope and not self.analysis:
+            raise ValueError("Select saved analysis")
         if self.analysis and (
             self.action != "ask"
             or not self.text
@@ -388,7 +391,13 @@ class Session:
             "https://api.sarvam.ai/" + path,
             json=payload,
             headers={"api-subscription-key": provider.key()},
-            timeout=min(45, provider.TIMEOUT),
+            timeout=min(
+                4
+                if payload.get("model") == "sarvam-prism"
+                and "scope" in payload.get("questions", {})
+                else 45,
+                provider.TIMEOUT,
+            ),
         ) as r:
             r.raise_for_status()
             data = bytearray()
@@ -587,6 +596,36 @@ class Session:
                 item["seconds"] = time.monotonic() - t
                 item["inr"] = sum(e["inr"] for e in self.events[first_event:])
 
+    def check_scope(self, t, data):
+        payload = scope.payload(t, data)
+        price = (len(json.dumps(payload, ensure_ascii=False).encode()) + 1024) * 4 / 1e6
+        start = len(self.events)
+        try:
+            body = self.call(
+                "Sarvam Prism",
+                price,
+                lambda: self.post("v2/systemone", payload),
+                single=True,
+            )
+        except Failure:
+            if (
+                len(self.events) == start
+                or self.stop.is_set()
+                or self.events[-1]["status"] in (401, 402, 403, 429)
+            ):
+                raise
+            return None
+        try:
+            result = scope.decision(body)
+            count = body["usage"]["input_tokens"]
+            if type(count) is not int or not 0 <= count < 100000:
+                raise ValueError
+            self.events[-1].update(tokens=[count, 0], inr=count * 4 / 1e6)
+            return result
+        except (ValueError, TypeError, KeyError, AttributeError):
+            self.events[-1]["status"] = "invalid verification"
+            return None
+
     def analyze(self, c, evidence):
         data, payload = analyst.request(c.analysis, evidence, c.text, c.language)
         case = next((x for x in findings() if x["id"] == evidence.case), None)
@@ -618,6 +657,27 @@ class Session:
                 self.events[-1]["status"] = "invalid analysis"
                 failure = "Unverified analysis"
         outside = analyst.outside(c.text, evidence, data)
+        refusal = False
+        unavailable = False
+        if c.verify_scope:
+            prior = c.analysis.previous
+            t = dict(q=c.text, prior=prior.model_dump() if prior else None)
+            state = scope.inspect_request(
+                t, data, dict(plan=plan.model_dump() if plan else None)
+            )
+            refusal = state == "refuse"
+            if refusal:
+                outside = True
+            elif (
+                not outside
+                and plan
+                and plan.finding != "insufficient"
+                and state != "qualified"
+                and scope.verify_needed(t, data)
+            ):
+                check = self.check_scope(t, data)
+                outside = check is True
+                unavailable = check is None
         if outside:
             plan = analyst.Plan(
                 finding="insufficient", basis="none", retest="none", focus="limits"
@@ -652,7 +712,10 @@ class Session:
         if focus and plan.finding != "insufficient":
             plan = plan.model_copy(update={"focus": focus})
         return dict(
-            text=analyst.render(
+            **({"fallback": "Scope check unavailable"} if unavailable else {}),
+            text=scope.refusal(data["case"], c.language)
+            if refusal
+            else analyst.render(
                 data, evidence, plan, c.language, case, question=c.text, follow=follow
             ),
             scope=c.analysis.id,

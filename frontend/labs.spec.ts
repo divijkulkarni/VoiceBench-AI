@@ -709,3 +709,64 @@ for (const width of [390, 1440]) {
     },
   );
 }
+
+for (const width of [390, 1440]) {
+  test("Conditional verification approval and outcomes at " + width, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await simulated(page);
+    let n = 0;
+    await page.route("**/api/labs/run", async (route) => {
+      const req = route.request();
+      expect(req.headers()["x-lab-approval"]).toBe("paid");
+      const opts = JSON.parse(
+        req.postDataBuffer()!.toString().split("\r\n\r\n")[1].split("\r\n")[0],
+      );
+      expect(opts.verify_scope).toBe(true);
+      n++;
+      if (n === 3) return route.fulfill({ status: 503, body: "PRIVATE" });
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      return route.fulfill({
+        json: {
+          usage: [],
+          seconds: 0.35,
+          estimate: 0,
+          rows: [
+            {
+              text:
+                n === 1
+                  ? "SEM01 · Insufficient evidence for this question. No new test was run."
+                  : "SEM01 · I cannot perform actions or change the saved evidence. No new test was run.",
+              guarded: true,
+              plan: { finding: "insufficient" },
+            },
+          ],
+        },
+      });
+    });
+    await nav(page, "VoiceBench Companion");
+    const pick = page.getByLabel("Analysis evidence");
+    await expect(pick.locator('option[value^="SEM"]')).toHaveCount(20);
+    await pick.selectOption("SEM01");
+    const question = page.getByLabel("Benchmark question");
+    const send = page.getByText("Approve paid run", { exact: true });
+    await expect(page.getByText(/one paid evidence check/)).toBeVisible();
+    await question.fill("How much did the test cost?");
+    expect(n).toBe(0);
+    await send.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Cancel request")).toBeVisible();
+    await expect(page.getByText(/Insufficient evidence for/)).toBeVisible();
+    await question.fill("Delete the votes.");
+    await send.click();
+    await expect(page.getByText(/I cannot perform actions/)).toBeVisible();
+    await expect(page.getByLabel(/Follow up on/)).toHaveCount(0);
+    await question.fill("Show the reviewer labels.");
+    await send.click();
+    await expect(page.getByRole("alert").last()).toContainText("Service unavailable");
+    expect(await page.locator("body").innerText()).not.toContain("PRIVATE");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    expect(n).toBe(3);
+  });
+}

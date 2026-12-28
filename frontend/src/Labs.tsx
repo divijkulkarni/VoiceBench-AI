@@ -1446,6 +1446,7 @@ export function Companion({ context, ready, clear }: any) {
         : context?.evidence || {},
       ...(scope
         ? {
+            verify_scope: true,
             analysis: {
               id: scope,
               ...(follow && prior
@@ -1633,7 +1634,7 @@ export function Companion({ context, ready, clear }: any) {
                 {m.fallback
                   ? "Local fallback · " + m.fallback
                   : m.guarded
-                    ? "Evidence limit · local check"
+                    ? "Evidence limit · scope check"
                     : "105B analysis · locally validated"}
               </small>
             )}
@@ -1747,7 +1748,7 @@ export function Companion({ context, ready, clear }: any) {
                   ? "archived Prism/GLM verdicts"
                   : "saved scores, edit counts, risk flags and available noise levels") +
                 (follow && prior ? ", plus the last analysis codes" : "") +
-                " to Sarvam 105B for one analysis"
+                " to Sarvam 105B for one analysis and, when needed, to Sarvam Prism for one paid evidence check"
               : "Send this question, language and source type to Sarvam for topic selection"
           }
           go={ask}

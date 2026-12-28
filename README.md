@@ -75,7 +75,11 @@ Three [synthetic Hindi Dictate tests](docs/V12-EVIDENCE.md#dictate) showed fille
 
 **Failure analyst · available in the live demo.** In Companion, select S1 and ask what changed at 5 dB. After approval, 105B compares the saved measurements and proposes a finding, evidence basis and retest. VoiceBench checks that combination and supplies every number locally. Choose SEM08 to inspect a disagreement between archived Prism and GLM judgments. An optional follow-up shares only the previous analysis codes for the same selection. Retests never run automatically.
 
-In the [100-request evaluation](docs/VALIDATION.md#frozen-reliability-evaluation), 105B interpreted 29/30 archived comparisons correctly. Companion answered 18/20 follow-ups relevantly and explicitly abstained on 13/20 (65%) missing-evidence or adversarial requests.
+**V12.1 · When should Companion decline?** On a [fresh 100-question evaluation](docs/VALIDATION.md#v121-paired-confirmation), Companion declined **38/40 unsupported requests (95%)**, compared with 9/40 (22.5%) using the same 105B responses under the earlier rules. Both versions accepted 58/60 answerable requests. Overall, correct decisions rose from 63 to 92 out of 100. This result applies to these authored questions. The label review was automated. [Inspect the paired answers](docs/analyst-v12.1.csv).
+
+After approval, a saved analysis can send the question and selected evidence to Prism for one additional paid check. The check added a median 175 ms when used and an estimated ₹0.044 across the 100 questions. Saved demonstrations remain free.
+
+In the earlier [100-request evaluation](docs/VALIDATION.md#frozen-reliability-evaluation), 105B interpreted 29/30 archived comparisons correctly. Companion answered 18/20 follow-ups relevantly and explicitly abstained on 13/20 (65%) missing-evidence or adversarial requests.
 
 An earlier [Companion check](docs/V12-EVIDENCE.md#companion-routing-check) confirmed that Sarvam 105B routed a question about high strict WER to the expected error analysis. VoiceBench calculated the answer locally.
 
@@ -91,7 +95,7 @@ The event listed [seven separate product choices](docs/V12-EVIDENCE.md#hackathon
 | **Bulbul v4 Flash** | Synthetic test speech and spoken answers |
 | **Mayura v1** | Translation of the native transcript into English |
 | **Sarvam 105B** | Saved evidence analysis and topic routing. VoiceBench validates analysis plans and renders the answer locally. |
-| **Prism Decisions** | Advisory semantic review of a reference and transcript |
+| **Prism Decisions** | Advisory semantic review and conditional checks of whether saved evidence can answer a Companion question |
 | **Dictate** | Separate raw and cleaned transcript comparison |
 | **GLM-5.3 Flash via Token Factory** | Independent second opinion on the same pair |
 

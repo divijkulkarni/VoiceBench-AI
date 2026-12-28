@@ -32,6 +32,7 @@ VOICEBENCH_V9_PROGRESS.md
 VOICEBENCH_V9_VALIDATION.md
 backend/__init__.py
 backend/analyst.py
+backend/scope.py
 backend/audio.py
 backend/companion.py
 backend/companion_cases.json
@@ -72,6 +73,7 @@ backend/test_companion.py
 backend/test_contract.py
 backend/test_hybrid.py
 backend/test_labs.py
+backend/test_scope.py
 backend/test_limits.py
 backend/test_metrics.py
 backend/test_multilingual.py
