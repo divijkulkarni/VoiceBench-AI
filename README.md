@@ -8,7 +8,7 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
 
 <p align="center">
   <a href="https://voicebench-production-a387dab8.up.railway.app/">
-    <img src="docs/screenshots/workspace.png" alt="VoiceBench AI homepage with the speech benchmark controls and Signal Explorer" width="100%">
+    <img src="docs/screenshots/workspace.png" alt="VoiceBench landing page comparing saved clean and noisy Hindi waveforms" width="100%">
   </a>
 </p>
 
@@ -28,7 +28,12 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
 
 [Recorded responses and limitations](docs/VALIDATION.md#v12-live-verification) · [Seven feature workflows](docs/V12.md) · [Architecture](docs/ARCHITECTURE.md)
 
-![Recorded API results for the Hindi configuration comparison](docs/screenshots/live-recognition.png)
+| Controlled comparison · same clip | Returned language | Strict WER | CER |
+| --- | --- | ---: | ---: |
+| Auto detect | en-IN | 100% | 93.48% |
+| Hindi selected | hi-IN | 27.27% | 8.70% |
+
+[Archived recognition results](docs/screenshots/live-recognition.png) · The original verification ran Hindi first. The walkthrough above reverses the order to demonstrate the retest.
 
 ## Live Demo
 
@@ -86,11 +91,23 @@ The event listed [seven separate product choices](docs/V12-EVIDENCE.md#hackathon
 
 ## Screenshots
 
-![Findings Lab showing the S1 waveform and two Hindi substitutions](docs/screenshots/findings.png)
+These desktop captures come from the [production app](https://voicebench-production-a387dab8.up.railway.app/). Select an image to inspect it at full size.
 
-| Start a benchmark | Compare the illustrative 5 dB result |
+**Findings Lab** shows two substitutions in the saved S1 Hindi recording with 5 dB noise.
+
+[![S1 reference, transcript, aligned edits and archived waveform](docs/screenshots/findings.png)](docs/screenshots/findings.png)
+
+**Results** suggests what to retest. This fixed Hinglish simulation shows four flags at 5 dB. A controlled retest requires the original live audio.
+
+[![Strict word and character match rates and recommended next test for the simulated 5 dB condition](docs/screenshots/results.png)](docs/screenshots/results.png)
+
+| Stress Lab · simulated noise settings | Voice Quality Lab · Hindi synthesis setup |
 | --- | --- |
-| [![VoiceBench workspace](docs/screenshots/workspace.png)](docs/screenshots/workspace.png) | [![Stress Lab sample report](docs/screenshots/stress.png)](docs/screenshots/stress.png) |
+| [![Quick test with three noise levels plus clean audio](docs/screenshots/stress.png)](docs/screenshots/stress.png) | [![Hindi script and voice settings before approval](docs/screenshots/voice-quality.png)](docs/screenshots/voice-quality.png) |
+| **Companion · unsent question about S1** | **Findings Lab · authored negation control** |
+| [![Companion with the S1 finding selected and a question about noise](docs/screenshots/companion.png)](docs/screenshots/companion.png) | [![C05 highlights a missing Hindi prohibition](docs/screenshots/negation.png)](docs/screenshots/negation.png) |
+
+**Semantic comparison.** In [recorded case 8](docs/V12-EVIDENCE.md#every-case), “5 millilitres” became “5 litres.” Both reviewers flagged the quantity. Prism marked overall meaning changed, while GLM marked it preserved. These advisory labels leave strict WER and CER unchanged. The C05 screenshot above shows a separate local check.
 
 ## System Architecture
 
