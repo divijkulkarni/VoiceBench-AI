@@ -116,13 +116,76 @@ Select a capture to enlarge it. The [documentation gallery](docs/V12.md#applicat
 
 ## System Architecture
 
-[![VoiceBench request and response flow across React, the Railway Docker container, FastAPI, two SQLite stores and seven Sarvam APIs](docs/architecture.svg)](docs/architecture.svg)
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 18
+    wrappingWidth: 320
+    rankSpacing: 38
+    padding: 8
+    curve: linear
+    subGraphTitleMargin:
+      bottom: 18
+---
+flowchart TB
+  UI["React · Record, upload or open a demo"] --> API["Railway gateway · FastAPI"]
+  API -.->|Per Sarvam attempt| Ledger["SQLite<br/>Usage reservations"]
 
-[Open the full-size diagram](docs/architecture.svg) · [Detailed Mermaid diagram](docs/ARCHITECTURE.md#from-a-clip-to-a-report)
+  subgraph Live["Speech benchmarks"]
+    TTS["Bulbul<br/>Test speech"] --> STT
+    Audio["Trim · 16 kHz mono<br/>Optional seeded noise"] --> STT["Saaras<br/>Transcribe or translate"]
+    Audio --> Clean["Dictate<br/>Raw and cleaned text"]
+    STT --> MT["Mayura<br/>Text to English"]
+    STT --> Score
+    MT --> Score
+    Clean --> Score
+    Score["Reference alignment<br/>WER / CER<br/>Cross-script review<br/>Critical error flags"]
+    Score --> Runs["Temporary session results"]
+  end
 
-Gray arrows connect React to FastAPI through the Railway gateway. Purple shows approved Sarvam requests and replies. Gold marks SQLite storage and budget reservations before each attempt, including retries. Teal follows the evidence into the report and a controlled retest.
+  subgraph Meaning["Semantic error analysis"]
+    Pair["Approved reference<br/>and transcript"] --> Votes["Prism · Token Factory<br/>Independent reviews"]
+    Votes --> Compare["Check agreement<br/>on meaning and details"]
+  end
 
-Saved examples run without provider calls. On a live run, VoiceBench keeps temporary results separate from persistent usage accounting. [Architecture and provider boundaries](docs/ARCHITECTURE.md)
+  Evidence["Findings Lab · Saved demos<br/>Paired bootstrap intervals"]
+
+  subgraph Analyst["Evidence-Grounded Failure Analyst"]
+    Model["Sarvam 105B<br/>Propose a plan"] --> Verify["Validate against evidence"]
+    Verify --> Scope["Prism<br/>Optional scope check"]
+    Scope --> Answer["Answer or abstain"]
+    Verify --> Answer
+  end
+
+  API --> TTS
+  API --> Audio
+  API --> Meaning
+  API --> Evidence
+  Evidence -->|Approved question| Analyst
+  Runs --> Report["Scores · Reports · Exports<br/>Paired retest checks"]
+  Compare --> Report
+  Evidence --> Report
+  Answer --> Insights["Failure insights<br/>Suggested retest"]
+
+  classDef app fill:#30363d,stroke:#858e99,color:#f0f3f6
+  classDef sarvam fill:#46341e,stroke:#c09657,color:#ffdfaa
+  classDef local fill:#153e33,stroke:#5caa8c,color:#c9f4df
+  classDef data fill:#1b334b,stroke:#7097c2,color:#d1e8ff
+  classDef output fill:#48242a,stroke:#c97980,color:#ffdadd
+  class UI,API app
+  class STT,TTS,Clean,MT,Votes,Model,Scope sarvam
+  class Audio,Score,Pair,Compare,Verify,Answer local
+  class Ledger,Evidence,Runs data
+  class Report,Insights output
+  style Live fill:#8b949e18,stroke:#808890
+  style Meaning fill:#8b949e18,stroke:#808890
+  style Analyst fill:#8b949e18,stroke:#808890
+```
+
+**Legend** · Amber — Sarvam APIs · Green — VoiceBench checks · Grey — Application layers · Blue — Storage and evidence · Red — Results and insights
+
+Saved demos open without provider calls. Semantic reviews do not change WER or CER. [Detailed request flow](docs/ARCHITECTURE.md#from-a-clip-to-a-report) · [Provider boundaries](docs/ARCHITECTURE.md#provider-boundaries)
 
 ## Technical Innovation
 
