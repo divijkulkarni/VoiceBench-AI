@@ -4,7 +4,7 @@
 
 Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing**. Built by Divij Kulkarni for the Sarvam Year-End Hackathon.
 
-![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-B94712?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) [![CI](https://img.shields.io/github/actions/workflow/status/divijkulkarni/VoiceBench-AI/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/divijkulkarni/VoiceBench-AI/actions/workflows/check.yml) [![MIT License](https://img.shields.io/badge/MIT%20License-475569?style=flat-square)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-087F5B?style=flat-square)](https://voicebench-production-a387dab8.up.railway.app/)
+![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-B94712?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) [![CI](https://img.shields.io/github/actions/workflow/status/divijkulkarni/VoiceBench-AI/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/divijkulkarni/VoiceBench-AI/actions/workflows/check.yml) [![MIT License](https://img.shields.io/badge/MIT%20License-475569?style=flat-square)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-087F5B?style=flat-square)](https://voicebench-production-a387dab8.up.railway.app/) [![Demo Video](https://img.shields.io/badge/Demo%20Video-CC0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/Z1-MpujGvgg)
 
 <p align="center">
   <a href="https://voicebench-production-a387dab8.up.railway.app/">
@@ -13,7 +13,8 @@ Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing
 </p>
 
 <p align="center">
-  <strong><a href="https://voicebench-production-a387dab8.up.railway.app/">🚀 Try VoiceBench AI Live</a></strong><br>
+  <strong><a href="https://voicebench-production-a387dab8.up.railway.app/">🚀 Try VoiceBench AI Live</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://youtu.be/Z1-MpujGvgg">▶ Watch the Demo Video</a></strong><br>
   No installation. No sign-in. Explore saved examples for free.
 </p>
 
