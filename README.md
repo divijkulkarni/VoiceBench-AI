@@ -2,99 +2,158 @@
 
 **Find Where Speech AI Breaks**
 
-[![Live demo](https://img.shields.io/badge/Live%20Demo-087F5B?style=flat-square)](https://voicebench-production-a387dab8.up.railway.app/)
-[![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-5546B8?style=flat-square)](#sarvam-ai-integrations)
-[![CI](https://img.shields.io/github/actions/workflow/status/divijkulkarni/VoiceBench-AI/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/divijkulkarni/VoiceBench-AI/actions/workflows/check.yml)
-[![MIT License](https://img.shields.io/badge/MIT%20License-475569?style=flat-square)](LICENSE)
+Speech evaluation for **Hindi, Marathi, Romanized speech and English code-mixing**. Built by Divij Kulkarni for the Sarvam Year-End Hackathon.
 
-VoiceBench AI helps developers test multilingual speech recognition. Replay the same sentence under noise, see which words changed and check whether the transcript still means what the speaker intended.
+![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-B94712?style=flat-square) ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) [![CI](https://img.shields.io/github/actions/workflow/status/divijkulkarni/VoiceBench-AI/check.yml?branch=main&style=flat-square&label=CI)](https://github.com/divijkulkarni/VoiceBench-AI/actions/workflows/check.yml) [![MIT License](https://img.shields.io/badge/MIT%20License-475569?style=flat-square)](LICENSE) [![Live Demo](https://img.shields.io/badge/Live%20Demo-087F5B?style=flat-square)](https://voicebench-production-a387dab8.up.railway.app/)
 
-Built by **Divij Kulkarni** for the **Sarvam Year-End Hackathon**.
+<p align="center">
+  <a href="https://voicebench-production-a387dab8.up.railway.app/">
+    <img src="docs/screenshots/workspace.png" alt="VoiceBench landing page comparing saved clean and noisy Hindi waveforms" width="100%">
+  </a>
+</p>
 
-**[Open the live demo](https://voicebench-production-a387dab8.up.railway.app/)** · [60-second tour](#try-it-in-60-seconds) · [Results](#validation-and-results)
+<p align="center">
+  <strong><a href="https://voicebench-production-a387dab8.up.railway.app/">🚀 Try VoiceBench AI Live</a></strong><br>
+  No installation. No sign-in. Explore saved examples for free.
+</p>
 
-[![VoiceBench AI workspace comparing a clean Hindi recording with the same clip under noise](docs/screenshots/workspace.png)](https://voicebench-production-a387dab8.up.railway.app/)
+## When Hindi comes back in Roman script
 
-## Why VoiceBench AI?
+**One recording, two language settings.** With auto-detection, Saaras returned Roman script for [this synthetic Hindi clip](docs/verification-hi.wav). Selecting Hindi brought back Devanagari. Against the same Devanagari reference, strict word error rate (WER) was 100% with auto-detection and 27.27% with Hindi selected. The recognizer still made errors. Check the script before interpreting WER or character error rate (CER). Both scores below use strict matching.
 
-Drop *mat* from *cancel mat karna* and “do not cancel” becomes “cancel.” A single deletion reverses the instruction. Conversely, a recognizer can return the right words in a different script and lose every word match.
+| Setting | Code | WER | CER |
+| --- | --- | ---: | ---: |
+| Auto detect | en-IN | 100% | 93.48% |
+| Hindi selected | hi-IN | 27.27% | 8.70% |
 
-VoiceBench aligns the transcript with a reference, shows how spelling and punctuation affect the score, flags possible changes in meaning, and lets you retest one setting at a time. Its seven Sarvam integrations support speech, translation and evidence review. In a [paired evaluation](#when-should-companion-decline), Companion correctly declined **38 of 40 unsupported requests (95%)**.
+In **Evaluate Speech**, upload the WAV and run only the clean condition with live approval. In **Results**, choose **Improve & retest** and change only the language. Keep the reference fixed at **कल सुबह दस बजे की ट्रेन का टिकट कैंसल मत करना।** The original run tested Hindi first.
 
-## Try it in 60 seconds
+[Archived results](docs/VALIDATION.md#v12-live-verification) · [Reproduce the comparison](docs/V12.md#reproduce-the-hindi-script-comparison). Live requests use credits. Fresh results may vary.
 
-[Launch VoiceBench](https://voicebench-production-a387dab8.up.railway.app/) and select **Explore Saved Demo**. No sign-in, credentials or API credits are required.
+## Live Demo
 
-1. **Find the two changes.** In Findings Lab, compare the clean Hindi reference (V1) with **S1** at 5 dB signal-to-noise ratio. With pink noise, Saaras transcribed दीप (lamp) as द्वीप (island). The verb also changed.
-2. **Check the score.** Open **V2**, the Marathi punctuation example. A period became a danda (।). Strict word error rate (WER) was 33.33%. Removing punctuation brought it to 0%.
-3. **Inspect an explanation.** Open **More → VoiceBench Companion → Saved demonstration** to read a recorded answer without sending a question.
+Try this one-minute walkthrough in [Findings Lab on Railway](https://voicebench-production-a387dab8.up.railway.app/). Saved examples use no API credits.
 
-[![Findings Lab highlights both word substitutions in the noisy Hindi transcript](docs/screenshots/findings.png)](docs/screenshots/findings.png)
+1. Choose **Explore Saved Demo**. Compare the three-word Hindi reference with the clean **V1** transcript.
+2. Select **S1**. At 5 dB, `दीप` (lamp) became `द्वीप` (island) and the verb changed. Inspect both edits.
+3. Switch to **V2**. A Marathi punctuation change produces 33.33% strict WER and 0% normalized WER.
+4. Under **More → VoiceBench Companion**, open **Saved demonstration** to inspect a recorded answer.
 
-**Saved examples** include four recorded observations from two synthetic sources and eleven authored controls. The separate simulated Hinglish report uses fixed text.
+> Live requests are scheduled through **January 1, 2027, 11:59 PM IST**. Saved demos remain available at the cutoff or when limits apply, subject to hosting availability. Use only authorized, non-sensitive material. The server receives uploads and sends approved live inputs to Sarvam. [Privacy and scope](docs/TECHNICAL_NOTES.md#privacy-and-scope)
 
-**Live requests** require approval and consume credits. A conditional Prism check can incur an additional charge.
+## Problem Statement
 
-Live access is scheduled through **January 1, 2027, 11:59 PM IST**, subject to limits and hosting availability. Saved examples remain accessible while hosted. Upload only authorized, non-sensitive material. The server receives uploads and sends approved inputs to Sarvam. [Privacy and limits](docs/TECHNICAL_NOTES.md#privacy-and-scope)
+Drop *mat* from *cancel mat karna* and “do not cancel” becomes “cancel.” A single deletion can reverse an instruction. Conversely, writing the same words in Devanagari and Latin script can make a transcript look much worse than it sounds.
 
-## How the evaluation works
+## Our Solution
 
-- **Measure the edits.** In Evaluate Speech, record or upload up to 30 seconds. Compare strict word and character error rates (WER and CER) with normalized scores. Experimental cross-script matching withholds ambiguous suggestions. Inspect numbers, currency and negation separately.
-- **Isolate a failure.** Stress Lab varies noise, speed or bandwidth. Keep the recording, reference and noise seed fixed to investigate one change. Missing conditions remain visible.
-- **Check the evidence.** Companion validates each proposed finding, supporting evidence and retest against the selected case. Local code supplies the measurements. Reviewers can disagree without changing the scores. You choose whether to retest.
-- **Review and export.** Compare runs in Results and History. Export JSON, CSV, Markdown or a printable report.
+VoiceBench aligns a transcript with a checked reference, shows the edits behind the score and flags changes worth listening to. Repeat the same clip under controlled noise to see which words changed and when.
 
-## Sarvam AI integrations
+## Key Features
 
-| Product | Role in VoiceBench |
+| Workspace or workflow | What you can investigate |
 | --- | --- |
-| Saaras v4 | Transcribes speech, translates audio directly into English and takes spoken Companion questions. |
-| Bulbul v4 Flash | Synthesizes clips in Voice Quality Lab for round trips through Saaras and reads answers aloud. |
-| Mayura v1 | Translates the native transcript. Evaluate Speech compares both routes against one English reference. |
-| Sarvam 105B | Proposes findings from saved evidence and routes questions by topic. |
-| Prism Decisions | Reviews meaning and conditionally checks whether the evidence supports an answer. |
-| Dictate | Returns raw and cleaned transcripts for comparison. |
-| Token Factory · GLM-5.3 Flash | Reviews the same text independently, without seeing Prism’s verdict. |
+| **Evaluate Speech** | Record or upload up to 30 seconds. Compare transcription modes against separate references. |
+| **Stress Lab** | Vary noise, speed or bandwidth and compare each result with clean speech. |
+| **Findings Lab** | Inspect 15 cases with references, aligned edits and evidence labels. |
+| **Voice Quality Lab** | Synthesize speech, inspect waveforms and optionally transcribe it back. |
+| **Translation in Evaluate Speech** | Compare direct speech translation with a two-stage route against a prewritten English target. |
+| **VoiceBench Companion** | Ask about the selected evidence by voice or text, then optionally play the explanation. |
+| **Results & History** | Review scores, compare runs and export JSON, CSV, Markdown or a printable report. |
 
-All seven product choices are implemented. The [December 28 leaderboard check](docs/V12-EVIDENCE.md#hackathon-product-eligibility) confirmed five on the participant row. Credit for Prism and Token Factory remained unconfirmed.
+## When the reviewers disagree
 
-[![VoiceBench Companion with an unsent question about the selected S1 noise test](docs/screenshots/companion.png)](docs/screenshots/companion.png)
+In [case 8](docs/V12-EVIDENCE.md#every-case), “5 millilitres” became “5 litres.” Both reviewers caught the quantity change. Prism marked the overall meaning changed. GLM-5.3 Flash marked it preserved.
 
-## Validation and results
+On [20 designed multilingual text pairs](docs/V12-EVIDENCE.md#results), Prism matched 20/20 overall meaning labels and GLM matched 16/20. Across five dimensions, Prism matched 64/100 labels and GLM matched 91/100. Prism flagged **all five dimensions on every changed pair**, including unrelated ones. The reviewers disagreed on 12 pairs. Neither verdict changes WER or CER.
+
+An AI assistant assigned the expected labels before testing. The [project author](docs/HUMAN_SEMANTIC_VALIDATION.md) matched all five labels on 18/20 pairs in a blinded first pass and 20/20 after AI-assisted reconciliation. The revised judgments lack independent human validation.
 
 ### When should Companion decline?
 
-The [paired evaluation](docs/VALIDATION.md#v121-paired-confirmation) compared two sets of validation rules on the same 100 fresh, authored questions and the same 105B responses. The revised path invoked Prism 42 times.
+Select S1 and ask what changed at 5 dB. With approval, 105B proposes a finding, evidence basis and retest. VoiceBench validates the combination and supplies every number locally. For an additional charge, Prism can check whether the evidence supports an answer. Retests never run automatically.
 
-| Decision | Earlier rules | Final rules |
-| --- | ---: | ---: |
-| Correctly declined unsupported requests | 9/40 (22.5%) | **38/40 (95%)** |
-| Correct decisions overall | 63/100 (63%) | **92/100 (92%)** |
-| Answerable requests accepted | 58/60 | 58/60 |
+On [100 fresh, authored questions](docs/VALIDATION.md#v121-paired-confirmation), Companion correctly declined **38/40 unsupported requests (95%)**, up from 9/40 (22.5%). Correct decisions rose from **63/100 to 92/100**. Both paths accepted 58/60 answerable requests and unnecessarily declined the same two Hindi questions.
 
-All 29 gains came from appropriate refusals. There were no additional false refusals. Both versions declined the same two answerable Hindi questions. Review found no unsupported factual claims in this sample. Label review was automated, 81 questions were in English and cases recurred. [Inspect the paired answers](docs/analyst-v12.1.csv)
+The [paired comparison](docs/analyst-v12.1.csv) reused the same 105B responses. The revised rules added 42 Prism checks. All 29 gains came from appropriate refusals. No unsupported factual claims were observed. Label review was automated, cases recurred and 81 questions were in English.
 
-### Speech and meaning
+When invoked, Prism added a median 175 ms. The 42 checks cost an estimated ₹0.044 in total. The [earlier 100-request study](docs/VALIDATION.md#frozen-reliability-evaluation) used different questions, so its 13/20 abstention result is a separate observation.
 
-- **Human speech.** [IndicVoices](docs/VALIDATION.md#indicvoices-human-speech-evaluation) contributed 100 recordings, 20 each in Bengali, Hindi, Marathi, Tamil and Telugu. Pooled WER was 33.65% strict and 18.80% normalized on the same transcripts.
-- **Noise.** In [S1](docs/VALIDATION.md#findings-lab), strict WER rose from 0% to 66.67% on one three-word synthetic Hindi command. An [earlier sweep](docs/VALIDATION.md#four-earlier-live-runs) stayed at 18.18% across seven conditions. Neither establishes a general threshold.
-- **Script.** On [one synthetic Hindi recording](docs/V12.md#reproduce-the-hindi-script-comparison), auto-detection returned Roman script (100% WER, 93.48% CER). Selecting Hindi returned Devanagari (27.27% WER, 8.70% CER). These archived strict scores may vary on reruns.
-- **Meaning.** On [20 designed text pairs](docs/V12-EVIDENCE.md#results), Prism matched 20/20 overall meaning labels and GLM matched 16/20. Across five dimensions they matched 64/100 and 91/100 respectively. Prism flagged every dimension on every changed pair. The [author review](docs/HUMAN_SEMANTIC_VALIDATION.md) matched the AI-assigned expectations on 18/20 pairs initially and 20/20 after AI-assisted reconciliation. These labels lack independent human validation.
-- **Evaluator coverage.** [149,207 historical text pairs](docs/VALIDATION.md#evaluator-baseline) tested scoring without speech recognition.
+## Sarvam APIs and models
 
-### Engineering checks
+VoiceBench implements [seven product choices](docs/V12-EVIDENCE.md#hackathon-product-eligibility) listed by the hackathon. Five appeared on the participant row on December 28. Prism and Token Factory were still unconfirmed for leaderboard credit.
 
-The local release run passed 891 backend tests, 66 browser tests and [297 packaged checks](docs/V12.md#release-verification). Suites overlap. Docker checks covered health, restart persistence, limits and cutoff behavior. [Offline CI](https://github.com/divijkulkarni/VoiceBench-AI/actions/runs/52366909377) and [Railway safeguards](https://github.com/divijkulkarni/VoiceBench-AI/actions/runs/52366909169) passed separately.
+| Model | Role |
+| --- | --- |
+| **Saaras v4** | Transcription, direct English translation and Companion dictation |
+| **Bulbul v4 Flash** | Test speech, round trips through Saaras and spoken answers |
+| **Mayura v1** | Translation of the native transcript into English |
+| **Sarvam 105B** | Saved evidence analysis and topic routing. VoiceBench validates analysis plans and renders the answer locally. |
+| **Prism Decisions** | Advisory semantic review and conditional checks of whether saved evidence can answer a Companion question |
+| **Dictate** | Separate raw and cleaned transcript comparison |
+| **GLM-5.3 Flash via Token Factory** | Independent second opinion on the same pair |
 
-## System architecture
+The [43-request cost comparison](docs/V12-EVIDENCE.md#accounting) recorded ₹0.2877 in estimated usage before GST, ₹1.6032 reserved locally and a ₹0.30 change in shared credits. An exact batch debit was unavailable.
 
-[![Browser, FastAPI, approved Sarvam requests, local scoring, storage and retest flow](docs/architecture.svg)](docs/architecture.svg)
+## Screenshots
 
-The React and TypeScript interface calls a Python service built with FastAPI and deployed in Docker on Railway. SQLite separates temporary session results from persistent budget reservations. The backend reserves funds before each provider attempt, validates evidence and computes scores locally. [Explore the architecture](docs/ARCHITECTURE.md#from-a-clip-to-a-report)
+Select a capture to enlarge it. The [documentation gallery](docs/V12.md#application-gallery) walks through each example.
+
+**Findings Lab** shows two substitutions in the saved S1 Hindi recording with 5 dB noise.
+
+[![S1 reference, transcript, aligned edits and archived waveform](docs/screenshots/findings.png)](docs/screenshots/findings.png)
+
+**Results** suggests what to retest. These four flags come from a fixed Hinglish simulation.
+
+[![Strict word and character match rates and recommended next test for the simulated 5 dB condition](docs/screenshots/results.png)](docs/screenshots/results.png)
+
+| Stress Lab · simulated noise settings | Voice Quality Lab · Hindi synthesis setup |
+| --- | --- |
+| [![Quick test with three noise levels plus clean audio](docs/screenshots/stress.png)](docs/screenshots/stress.png) | [![Hindi script and voice settings before approval](docs/screenshots/voice-quality.png)](docs/screenshots/voice-quality.png) |
+| **VoiceBench Companion · unsent question about S1** | **Findings Lab · authored negation control** |
+| [![Companion with the S1 finding selected and a question about noise](docs/screenshots/companion.png)](docs/screenshots/companion.png) | [![C05 highlights a missing Hindi prohibition](docs/screenshots/negation.png)](docs/screenshots/negation.png) |
+
+## System Architecture
+
+[![VoiceBench request and response flow across React, the Railway Docker container, FastAPI, two SQLite stores and seven Sarvam APIs](docs/architecture.svg)](docs/architecture.svg)
+
+[Open the full-size diagram](docs/architecture.svg) · [Detailed Mermaid diagram](docs/ARCHITECTURE.md#from-a-clip-to-a-report)
+
+Gray arrows connect React to FastAPI through the Railway gateway. Purple shows approved Sarvam requests and replies. Gold marks SQLite storage and budget reservations before each attempt, including retries. Teal follows the evidence into the report and a controlled retest.
+
+Saved examples run without provider calls. On a live run, VoiceBench keeps temporary results separate from persistent usage accounting. [Architecture and provider boundaries](docs/ARCHITECTURE.md)
+
+## Technical Innovation
+
+- **Keep the original score visible.** Compare strict edits with normalization and experimental cross-script suggestions side by side.
+- **Show uncertainty.** Withhold ambiguous matches and inspect amounts, identifiers and negation separately.
+- **Test one change at a time.** Reuse a noise seed and keep missing or recovered conditions visible.
+
+## Validation Highlights
+
+| Test | Result | Notes |
+| --- | --- | --- |
+| [Earlier Hindi pink-noise sweep](docs/VALIDATION.md#four-earlier-live-runs) | **18.18% strict WER** in all seven conditions | Inconclusive. The constant rate remains unexplained. |
+| [Hindi command (V1/S1)](docs/VALIDATION.md#findings-lab) | Strict WER rose from **0% to 66.67%** at 5 dB SNR | Two edits in three words on a separate synthetic clip |
+| [Text checks](docs/VALIDATION.md#evaluator-baseline) | **149,207 text pairs** | Text only, without speech recognition |
+| [IndicVoices human speech](docs/VALIDATION.md#indicvoices-human-speech-evaluation) | **100 recordings · 5 languages** | 20 each in Hindi, Marathi, Tamil, Telugu and Bengali. Pooled strict WER 33.65%, normalized WER 18.80% |
+| **15 cases** | 4 saved Sarvam results and 11 authored controls | The four results use two synthetic sources |
+| [Dictate](docs/V12-EVIDENCE.md#dictate) | 3 synthetic Hindi clips | Cleanup removed fillers or repeats but left one phrase repeated |
+
+The [local release run](docs/V12.md#release-verification) passed **891 backend tests, 66 browser tests and 297 packaged checks**. The suites overlap. The packaged total includes one release-only gateway test outside the public checkout.
+
+[Full results and scoring criteria](docs/VALIDATION.md) · [Earlier Companion trials and costs](docs/V12.md#reading-companion-evidence) · [GitHub Actions](https://github.com/divijkulkarni/VoiceBench-AI/actions)
+
+## Technology Stack
+
+**Interface** · React 19, TypeScript, Vite<br>
+**Server** · Python 3.14, FastAPI, Uvicorn, HTTPX, SQLite<br>
+**Evaluation** · FFmpeg, SoundFile, NumPy, RapidFuzz, optional IndicXlit via ONNX Runtime<br>
+**Delivery** · Docker, Railway, GitHub Actions, pytest, Playwright
 
 ## Installation and Setup
 
-On Windows, install Git, Python 3.14 with the `py` launcher, Node.js 24 and npm. Run in PowerShell.
+On Windows, install Git, Python 3.14 with the `py` launcher, Node.js 24 and npm. In PowerShell run
 
 ```powershell
 git clone https://github.com/divijkulkarni/VoiceBench-AI.git
@@ -103,17 +162,12 @@ Set-Location VoiceBench-AI
 .\start.ps1
 ```
 
-Open `http://127.0.0.1:8765` and select **Explore Saved Demo** without a key. For paid calls, follow the [server configuration guide](docs/TECHNICAL_NOTES.md#local-setup). Run `.\test.ps1` after setup for offline regression tests.
+Open `http://127.0.0.1:8765` and choose **Explore Saved Demo**. The separate **Simulated example** opens a fixed Hinglish report. Neither option requires a key. For local live calls, follow the [server configuration steps](docs/TECHNICAL_NOTES.md#local-setup). Run `.\test.ps1` after setup for offline regression checks.
 
 ## Documentation
 
-- [Workspace guide](docs/V12.md) · [Validation methodology](docs/VALIDATION.md) · [Reviewer experiments](docs/V12-EVIDENCE.md)
-- [Technical notes and privacy](docs/TECHNICAL_NOTES.md) · [Railway deployment](RAILWAY.md) · [Development journey](docs/DEVELOPMENT_JOURNEY.md)
+[Workspace guide](docs/V12.md) · [Reviewer experiments](docs/V12-EVIDENCE.md) · [Architecture](docs/ARCHITECTURE.md) · [Development journey](docs/DEVELOPMENT_JOURNEY.md) · [Validation](docs/VALIDATION.md) · [Technical notes](docs/TECHNICAL_NOTES.md) · [Railway deployment](RAILWAY.md)
 
-### Screenshots
+## Attribution and License
 
-[Browse the application gallery](docs/V12.md#application-gallery) or inspect the [archived recognition and review results](docs/VALIDATION.md#v12-live-verification).
-
-## Attribution and license
-
-© 2026 Divij Kulkarni · [MIT License](LICENSE). Speech and language services by Sarvam AI. Cross-script experiments use AI4Bharat IndicXlit and the community ONNX export by wasi-master. [Dataset credits](docs/TECHNICAL_NOTES.md#datasets-and-attribution) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+© 2026 Divij Kulkarni · [MIT License](LICENSE). Speech and language services by Sarvam AI. Cross-script experiments use AI4Bharat IndicXlit and the community ONNX export by wasi-master. See [dataset credits](docs/TECHNICAL_NOTES.md#datasets-and-attribution) and [third-party notices](THIRD_PARTY_NOTICES.md).
