@@ -82,7 +82,7 @@ When invoked, Prism added a median 175 ms. The 42 checks cost an estimated ₹0.
 
 ## Sarvam APIs and models
 
-VoiceBench implements [seven product choices](docs/V12-EVIDENCE.md#hackathon-product-eligibility) listed by the hackathon. Five appeared on the participant row on December 28. Prism and Token Factory were still unconfirmed for leaderboard credit.
+VoiceBench AI integrates seven Sarvam products: Saaras, Bulbul, Mayura, Sarvam 105B, Prism, Dictate and Token Factory.
 
 | Model | Role |
 | --- | --- |
