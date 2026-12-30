@@ -40,7 +40,7 @@ Try this one-minute walkthrough in [Findings Lab on Railway](https://voicebench-
 3. Switch to **V2**. A Marathi punctuation change produces 33.33% strict WER and 0% normalized WER.
 4. Under **More → VoiceBench Companion**, open **Saved demonstration** to inspect a recorded answer.
 
-> Live requests are scheduled through **January 1, 2027, 11:59 PM IST**. Saved demos remain available at the cutoff or when limits apply, subject to hosting availability. Use only authorized, non-sensitive material. The server receives uploads and sends approved live inputs to Sarvam. [Privacy and scope](docs/TECHNICAL_NOTES.md#privacy-and-scope)
+> Live requests are scheduled through **January 20, 2027, 11:59 PM IST**. Saved demos remain available at the cutoff or when limits apply, subject to hosting availability. Use only authorized, non-sensitive material. The server receives uploads and sends approved live inputs to Sarvam. [Privacy and scope](docs/TECHNICAL_NOTES.md#privacy-and-scope)
 
 ## Problem Statement
 
